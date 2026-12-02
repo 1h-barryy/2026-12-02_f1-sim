@@ -1,0 +1,33 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Secrets (none needed now, but just in case)
+.env
+.env.*
+!.env.example
+
+# Node / Vite
+node_modules/
+.pnpm-store/
+dist/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Art pipeline: outputs are rebuilt from scripts, not committed
+art/exports/
+art/reports/
+art/.cache/
+*.blend1
+*.blend2
+__pycache__/
+*.pyc
+
+# Agents
+.claude/settings.local.json
+.worktrees/
