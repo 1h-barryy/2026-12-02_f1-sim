@@ -8,6 +8,7 @@ import { advanceWeeks, newWeek } from "./rollover";
 export { newWeek } from "./rollover";
 import { demoPreset, seedDemo } from "./demo";
 const demo = demoPreset(location.search);
+const storageKey = demo ? "f1-world-v2-demo-" + demo : "f1-world-v2";
 const params = new URLSearchParams(location.search);
 const initialOffset =
   params.get("debug") === "1" ? Number(params.get("offset") || 0) : 0;
@@ -111,7 +112,7 @@ export const useStore = create<State>()(
       };
     },
     {
-      name: demo ? "f1-world-v2-demo-" + demo : "f1-world-v2",
+      name: storageKey,
       version: 2,
       partialize: (s) => ({
         weeks: s.weeks,
@@ -123,5 +124,4 @@ export const useStore = create<State>()(
 );
 
 // Materialize a new demo save even when the first screen is only viewed.
-if (demo && !localStorage.getItem(useStore.persist.getOptions().name))
-  useStore.setState({});
+if (demo && !localStorage.getItem(storageKey)) useStore.setState({});
