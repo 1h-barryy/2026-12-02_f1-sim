@@ -14,3 +14,11 @@
 - Independent review passed on round two after opening the garage bay and moving both parking spots inside.
 - Used cumulative-time gaps with small rank spacing for ties. Optional pit drag deferred. Shader remains Barry's placeholder.
 - M1-01 dev CI passed.
+
+## M1-03 - Done
+
+- Branch a/M1-03-screens. Added responsive setup, editable daily check-in, day strip, wear gauge, results, carry line and three stats charts.
+- pnpm check passed: 12 passed, 8 todo. Chrome screenshots cover 390 px setup and check-in plus desktop stats.
+- Independent review passed on round two. Watch starts at day zero; a saved new setup stays active after reload. Added regression coverage for both.
+- Debug finish and automatic rollover feed the same result card. DNF displays its running position separately.
+- M1-02 dev CI passed. No open screen review findings.
