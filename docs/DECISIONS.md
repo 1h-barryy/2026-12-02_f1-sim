@@ -72,3 +72,5 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: A dedicated brief can capture its aero detail while keeping it reproducible.
 - 2026-12-02: Build the first asset batch side by side in Codex and Claude Code.
   Why: Barry can compare the same checks and camera views.
+- 2026-12-02: Bake ambient occlusion and an up-normal sky gradient into COLOR_0.
+  Why: modules rotate along the track, and the real-time light already gives direction.
