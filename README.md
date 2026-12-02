@@ -11,3 +11,8 @@ Status: early development.
 - [docs/art-direction.md](docs/art-direction.md): how it should look and how art gets checked
 - [docs/SETUP.md](docs/SETUP.md): tools and repo setup
 - [docs/DECISIONS.md](docs/DECISIONS.md): design decision log
+
+## Run it
+
+Use Node 24 and pnpm. Run `pnpm install`, then `pnpm dev` to open the app.
+Run `pnpm check` for lint, types, tests and the production build.

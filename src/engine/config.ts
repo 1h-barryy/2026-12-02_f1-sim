@@ -1,0 +1,23 @@
+export const config = {
+  score: {
+    rest: 1,
+    missedRest: 0.4,
+    yes: 1,
+    partly: 0.6,
+    no: 0.2,
+    easyRest: 0.9,
+    otherRest: 0.6,
+    missing: 0.3,
+  },
+  rate: { push: 0.25, balanced: 0.18, easy: 0.12 },
+  dailyWear: 0.05,
+  recovery: 0.6,
+  threshold: 0.7,
+  maxPenalty: 0.15,
+  base: 90,
+  factor: 1.15,
+  reward: 0.3,
+  minDays: 3,
+  podium: 3,
+  rookie: 0.6,
+};
