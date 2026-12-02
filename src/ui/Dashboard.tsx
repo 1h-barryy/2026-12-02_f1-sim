@@ -29,10 +29,13 @@ export function Dashboard() {
   const week = useMemo(() => saved ?? newWeek(id), [id, saved]);
   const dates = weekDates(id),
     day = dates.indexOf(date) + 1;
-  const [panel, open] = useState("home"),
+  const [panel, open] = useState(location.hash === "#setup" ? "setup" : "home"),
+    [homeView, setHomeView] = useState<"track" | "garage">("track"),
     [edit, setEdit] = useState(date),
     [watch, showRace] = useState(false),
-    [resultId, showResult] = useState("");
+    [resultId, showResult] = useState(
+      location.hash.startsWith("#result/") ? location.hash.slice(8) : "",
+    );
   const priorId = weekId(subWeeks(parseISO(date), 1)),
     prior = s.weeks.find((w) => w.id === priorId);
   const { history: all, grid: nextGrid } = useMemo(
@@ -61,6 +64,11 @@ export function Dashboard() {
     s.rollover(id);
     showRace(false);
     showResult(hadHistory ? priorId : "");
+    window.history.replaceState(
+      null,
+      "",
+      hadHistory ? "#result/" + priorId : "#setup",
+    );
     open("setup");
   }, [saved, id, priorId, s.weeks, s.rollover]);
   function next() {
@@ -68,6 +76,8 @@ export function Dashboard() {
       s.nextWeek();
       s.rollover(weekId(parseISO(today(useStore.getState().offset))));
     }
+    window.history.replaceState(null, "", "#setup");
+    setHomeView("garage");
     showResult("");
     showRace(false);
     play(false);
@@ -104,9 +114,11 @@ export function Dashboard() {
         view={
           outcome === "podium"
             ? "podium"
-            : outcome || (!watch && panel === "setup")
+            : outcome
               ? "garage"
-              : "track"
+              : watch
+                ? "track"
+                : homeView
         }
         result={watch && finished ? finished.result : result}
         ghostTimes={watch && finished ? finished.grid : grid}
@@ -201,6 +213,11 @@ export function Dashboard() {
             carry={prior?.carryLine}
             onSave={(m, d) => {
               s.setSetup(m, d);
+              window.history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
               open("home");
             }}
           />
@@ -211,6 +228,12 @@ export function Dashboard() {
             entry={week.checkIns.find((c) => c.date === edit)}
             onSave={(c) => {
               s.checkIn(c);
+              setHomeView("track");
+              window.history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
               open("home");
             }}
             onClose={() => open("home")}
