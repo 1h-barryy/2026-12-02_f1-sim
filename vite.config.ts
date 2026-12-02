@@ -1,4 +1,4 @@
 import { defineConfig } from "vite";
-export default defineConfig(({ command }) => ({
-  base: command === "build" ? "/2026-12-02_f1-sim/" : "/",
+export default defineConfig(({ command, isPreview }) => ({
+  base: command === "build" || isPreview ? "/2026-12-02_f1-sim/" : "/",
 }));
