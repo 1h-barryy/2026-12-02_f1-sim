@@ -49,3 +49,12 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Zero check-ins: finished the next week, watched DNF, saved "Rest on Thursday", continued and saw the line in setup. Stats showed both finished weeks.
 - Full carry path with history: reset, chose Push and a Friday pit, filled six past weeks, then logged three low-energy days. Reloaded and finished P4. Watched the garage finish, saved "Keep Friday free" and verified it in next week's setup. Position and planned-rest charts included the finished week.
 - Edited a missed Monday. Advanced an empty week over the Monday boundary. The production preview at 390 px kept its DNF result and carry action after reload. Continue opened the next setup, which also survived reload.
+
+# Round 2
+
+## M1-06 - Done
+
+- Branch a/M1-06-fixes.
+- Best Week selects the fastest classified week. A fourth-place finisher beats a faster DNF in the regression fixture. Clarified engine formulas and config. No lap replaces the previous day-strip label.
+- pnpm check passed: 15 tests passed, 8 todo. Searched UI copy. Production Chrome requested zero Stats chunks initially and one after Stats opened. See agents/screenshots/M1-06-stats.jpg.
+- Independent review passed on round two after clarifying mode rates and the four-week average. Existing hook and bundle warnings recorded. Barry's score remains 0.5.
