@@ -49,11 +49,16 @@ export function Terrain() {
       <Road a={-0.025} b={0.025} y={0.012} color={p.kerbWhite} />
       <Road a={0.8} b={0.9} y={0.006} color={p.kerbRed} />
       <Block pos={[-2, 0.015, 2.35]} size={[6, 0.04, 1.15]} color={p.asphalt} />
-      <Block pos={[-3, 0.7, 0.65]} size={[3, 1.4, 1.7]} color={p.concrete} />
+      <Block pos={[-3, 0.7, -0.17]} size={[3, 1.4, 0.14]} color={p.concrete} />
       <Block
-        pos={[-3, 0.54, 1.52]}
-        size={[2.35, 1.05, 0.06]}
-        color={p.asphalt}
+        pos={[-4.44, 0.7, 0.65]}
+        size={[0.12, 1.4, 1.7]}
+        color={p.concrete}
+      />
+      <Block
+        pos={[-1.56, 0.7, 0.65]}
+        size={[0.12, 1.4, 1.7]}
+        color={p.concrete}
       />
       <Block pos={[-3, 1.45, 0.78]} size={[3.25, 0.12, 2]} color={p.concrete} />
       {podium.map(([x, y, z]) => (
@@ -94,7 +99,7 @@ export function Car({
     rank = result.positionsByDay[id][6];
   const { progress, lane } = carDay(result, times, id, day),
     { position, direction } = pointAt(progress, lane);
-  const target = new Vector3(-3, 0.08, 1.85);
+  const target = new Vector3(-3, 0.08, 0.75);
   useFrame((_, dt) => {
     const car = group.current!;
     if (outcome === "podium" && rank <= 3) {
@@ -104,7 +109,7 @@ export function Car({
     } else if (outcome === "finish" && player) {
       car.position.lerp(target, 1 - Math.exp(-dt * 2));
     } else if (outcome === "dnf" && player) {
-      car.position.set(-3.4, 0.09, 1.8);
+      car.position.set(-3.4, 0.09, 0.85);
       car.rotation.y = 0.25;
     } else {
       car.position.copy(position);
@@ -168,7 +173,7 @@ export function Camera({ view }: { view: View }) {
     if (view === "free") return;
     const eyes: Record<Exclude<View, "free">, XYZ> = {
       track: [11, 17, 19],
-      garage: [2, 7, 11],
+      garage: [-2, 2.7, 9],
       podium: [6, 4, 8],
     };
     const targets: Record<Exclude<View, "free">, XYZ> = {
