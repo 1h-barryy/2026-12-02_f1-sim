@@ -108,3 +108,23 @@ it("keeps the intro available until dismissed and shows setup on dismissal", () 
   render(<Dashboard />);
   expect(screen.queryByText("Your week is a race.")).toBeNull();
 });
+
+it("allows debug scrubbing and hides controls when a normal replay ends", () => {
+  window.history.replaceState(null, "", "/?debug=1");
+  useStore.getState().setSetup("easy", []);
+  render(<Dashboard />);
+  fireEvent.change(screen.getByRole("slider", { name: "Replay day" }), {
+    target: { value: "4.5" },
+  });
+  expect(screen.getByText("4.5 / 7")).toBeTruthy();
+  cleanup();
+  window.history.replaceState(null, "", "/");
+  useStore.getState().finishWeek();
+  render(<Dashboard />);
+  click("Watch the race");
+  fireEvent.change(screen.getByRole("slider", { name: "Replay day" }), {
+    target: { value: "7" },
+  });
+  expect(screen.queryByRole("region", { name: "Replay controls" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Watch the race" })).toBeTruthy();
+});
