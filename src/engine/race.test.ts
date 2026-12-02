@@ -67,3 +67,19 @@ it("keeps only the latest bad week as an individual ghost", () => {
     ),
   );
 });
+
+it("selects a fourth-place finisher over a faster DNF for Best Week", () => {
+  const prior = { ...w, checkIns: w.checkIns.slice(0, 2) };
+  const next = {
+    ...w,
+    id: "2026-W51",
+    checkIns: weekDates("2026-W51").map((date) => ({ ...w.checkIns[0], date })),
+  };
+  const score = (week: Week) => (week.id === prior.id ? 1 : 0);
+  const result = race(next, ghosts([prior], score), score);
+  expect(result.outcome).toBe("finish");
+  expect(result.finalPosition).toBe(4);
+  expect(ghosts([prior, next], score).bestWeek).toEqual(
+    totals(result.lapTimes),
+  );
+});

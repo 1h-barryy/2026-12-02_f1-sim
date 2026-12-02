@@ -1,59 +1,66 @@
 import type { CarId, Week, RaceResult } from "../data/types";
 import { weekDates } from "../data/dates";
 import { lapScore, type Score } from "./lapScore";
-import { config as c } from "./config";
+import { config } from "./config";
 import { wearByDay } from "./wear";
 export type GhostTimes = Partial<Record<Exclude<CarId, "you">, number[]>>;
 export function lapTime(score: number, wear: number) {
+  const excessWear = Math.max(0, wear - config.wearPenaltyStart);
+  const penalty =
+    (config.wearPenaltyMax * excessWear) / (1 - config.wearPenaltyStart);
   return (
-    c.base *
-    (c.factor -
-      c.reward * score +
-      (c.maxPenalty * Math.max(0, wear - c.threshold)) / (1 - c.threshold))
+    config.baseLapSeconds *
+    (config.lapTimeStart - config.scoreWeight * score + penalty)
   );
 }
 export function totals(laps: number[]) {
-  let sum = 0;
-  return laps.map((lap) => (sum += lap));
+  let elapsed = 0;
+  return laps.map((lap) => {
+    elapsed += lap;
+    return elapsed;
+  });
 }
-export function weekLaps(week: Week, score: Score = lapScore) {
-  const wear = wearByDay(week);
-  return weekDates(week.id).map((date, i) =>
-    lapTime(
-      score(
-        week,
-        date,
-        week.checkIns.find((d) => d.date === date),
-      ),
-      wear[i],
-    ),
-  );
+export function weekLaps(
+  week: Week,
+  score: Score = lapScore,
+  wear = wearByDay(week),
+) {
+  return weekDates(week.id).map((date, index) => {
+    const entry = week.checkIns.find((day) => day.date === date);
+    return lapTime(score(week, date, entry), wear[index]);
+  });
 }
 export function race(
   week: Week,
   ghosts: GhostTimes = {},
   score: Score = lapScore,
 ): RaceResult {
-  const lapTimes = weekLaps(week, score),
-    entries = Object.entries({ you: totals(lapTimes), ...ghosts });
+  const wear = wearByDay(week);
+  const lapTimes = weekLaps(week, score, wear);
+  const cars = Object.entries({ you: totals(lapTimes), ...ghosts });
   const positionsByDay: Record<string, number[]> = {};
-  for (let i = 0; i < 7; i++)
-    entries
-      .slice()
-      .sort((a, b) => a[1][i] - b[1][i])
-      .forEach(([id], rank) => (positionsByDay[id] ??= []).push(rank + 1));
+  for (const [id] of cars) {
+    positionsByDay[id] = [];
+  }
+  for (let day = 0; day < 7; day++) {
+    const order = cars.slice().sort((a, b) => a[1][day] - b[1][day]);
+    order.forEach(([id], index) => {
+      positionsByDay[id].push(index + 1);
+    });
+  }
   const finalPosition = positionsByDay.you[6];
+  let outcome: RaceResult["outcome"] = "finish";
+  if (week.checkIns.length < config.dnfMinCheckIns) {
+    outcome = "dnf";
+  } else if (finalPosition <= config.podiumPlaces) {
+    outcome = "podium";
+  }
   return {
     weekId: week.id,
     lapTimes,
-    wearByDay: wearByDay(week),
+    wearByDay: wear,
     positionsByDay,
     finalPosition,
-    outcome:
-      week.checkIns.length < c.minDays
-        ? "dnf"
-        : finalPosition <= c.podium
-          ? "podium"
-          : "finish",
+    outcome,
   };
 }
