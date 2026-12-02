@@ -134,3 +134,19 @@ it("gives one tires line ahead of a planned stop, and breaks reset the streak", 
     "You have a pit stop planned tomorrow.",
   );
 });
+
+it("applies wear in sector order and penalizes a worn-out lap", () => {
+  const week: Week = {
+    ...w,
+    checkIns: days.map((date) => ({
+      date,
+      sectors: Object.fromEntries(
+        sectorIds.map((id) => [id, { feel: "drained", isBreak: false }]),
+      ),
+    })),
+  };
+  const r = race(week, {}, () => 0.5);
+  expect(r.wearByDay[0]).toBeCloseTo(0.735);
+  expect(r.lapTimes[0]).toBeCloseTo(91.575);
+  expect(r.lapTimes[1]).toBeCloseTo(103.5);
+});
