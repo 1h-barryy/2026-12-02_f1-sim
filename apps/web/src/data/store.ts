@@ -6,12 +6,14 @@ import { today, weekId } from "./dates";
 import { fakeHistory } from "./fakeHistory";
 import { advanceWeeks, newWeek } from "./rollover";
 export { newWeek } from "./rollover";
+import { demoPreset, seedDemo } from "./demo";
+const demo = demoPreset(location.search);
 const params = new URLSearchParams(location.search);
 const initialOffset =
   params.get("debug") === "1" ? Number(params.get("offset") || 0) : 0;
 function debugOffset(offset: number) {
   const url = new URL(location.href);
-  if (url.searchParams.get("debug") === "1") {
+  if (!demo && url.searchParams.get("debug") === "1") {
     if (offset) url.searchParams.set("offset", String(offset));
     else url.searchParams.delete("offset");
     window.history.replaceState(null, "", url);
@@ -69,10 +71,10 @@ export const useStore = create<State>()(
         );
       }
       return {
-        introSeen: false,
+        ...(demo
+          ? seedDemo(demo)
+          : { weeks: [], introSeen: false, offset: initialOffset }),
         dismissIntro: () => set({ introSeen: true }),
-        weeks: [],
-        offset: initialOffset,
         setSetup: (mode, focus, pitSectors) =>
           update((w) => ({ ...w, mode, focus: focus.slice(0, 3), pitSectors })),
         logSector: (date, sector, entry) =>
@@ -109,9 +111,17 @@ export const useStore = create<State>()(
       };
     },
     {
-      name: "f1-world-v2",
+      name: demo ? "f1-world-v2-demo-" + demo : "f1-world-v2",
       version: 2,
-      partialize: (s) => ({ weeks: s.weeks, introSeen: s.introSeen }),
+      partialize: (s) => ({
+        weeks: s.weeks,
+        introSeen: s.introSeen,
+        ...(demo ? { offset: s.offset } : {}),
+      }),
     },
   ),
 );
+
+// Materialize a new demo save even when the first screen is only viewed.
+if (demo && !localStorage.getItem(useStore.persist.getOptions().name))
+  useStore.setState({});
