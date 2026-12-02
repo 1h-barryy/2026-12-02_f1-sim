@@ -34,3 +34,9 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: Compare tools on real work before committing
 - 2026-12-02: Separate Agent R generates reference images for Barry to review
   Why: Lock the look before building models
+- 2026-12-02: Move the Vite app into apps/web in a pnpm workspace.
+  Why: A future phone app can sit beside the web app and share root checks.
+- 2026-12-02: Remove temporary outputs, failed variants and scratch scripts after approval.
+  Why: Keep the fewest files needed to regenerate the approved work.
+- 2026-12-02: Keep each approved .glb under 500 KB, the complete models folder under 10 MB and each hand-made source under 20 MB. Use only the palette texture. Keep .blend files out of git and use no Git LFS.
+  Why: Limit download size and keep art reproducible from small sources.

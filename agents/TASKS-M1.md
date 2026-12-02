@@ -39,8 +39,8 @@ These apply when one lead agent runs all four tasks without Barry.
 - At the very end, add a short summary at the top: what's done, what isn't, and the 3 most important things for Barry to look at.
 
 **Never touch**
-- `art/`, `references/`, `public/models/`
-- Barry's files beyond creating the placeholders described here: `src/engine/lapScore.ts`, `src/world/shaders/tireMarks*`
+- `art/`, `references/`, `apps/web/public/models/`
+- Barry's files beyond creating the placeholders described here: `apps/web/src/engine/lapScore.ts`, `apps/web/src/world/shaders/tireMarks*`
 - `docs/`: don't edit docs; put notes in agents/NIGHT-LOG.md instead
 
 ---
@@ -60,13 +60,13 @@ Branch: `a/M1-01-setup`. Read AGENTS.md Part A and design.md sections 5, 7, 9.
 **B. CI**
 - `.github/workflows/ci.yml`: runs on push to `main` and `dev`, and on every pull request. Steps: checkout, set up pnpm and Node LTS with cache, `pnpm install --frozen-lockfile`, `pnpm check`.
 
-**C. Data (`src/data/`)**
+**C. Data (`apps/web/src/data/`)**
 - `types.ts`: exactly the types in design.md 9.5 (Mode, DayCheckIn, Week, RaceResult), plus `CarId = 'you' | 'lastWeek' | 'bestWeek' | 'average' | 'rookie'`.
 - `dates.ts`: helpers with date-fns: week id like "2026-W50" (ISO week, Monday start), the 7 dates of a week, today's date in local time (respecting the debug day offset).
 - `store.ts`: Zustand store saved to localStorage (key "f1-world-v1", with a version number for future migrations). Saves weeks only; results are never saved. Actions: setSetup(mode, pitDays), checkIn(DayCheckIn) (adds or replaces that day), setCarryLine(text), finishWeek(), debug day offset.
 - `fakeHistory.ts`: generate N finished past weeks from a seed (same seed gives the same weeks).
 
-**D. Race engine (`src/engine/`)**: plain functions only, no React, no storage, no randomness.
+**D. Race engine (`apps/web/src/engine/`)**: plain functions only, no React, no storage, no randomness.
 - `config.ts`: all numbers from design.md section 7.
 - `lapScore.ts`: Barry's file. Create a placeholder that returns 0.5 for every day, with the comment "TODO(Barry): implement per design.md section 7" and an exported `LAP_SCORE_IS_PLACEHOLDER = true`. Don't implement the real rules.
 - `wear.ts`: tire wear by day.
@@ -84,7 +84,7 @@ Branch: `a/M1-01-setup`. Read AGENTS.md Part A and design.md sections 5, 7, 9.
 
 **F. Temporary screen**
 - App shows as plain text: current week id, today's date, mode, pit days, check-ins so far, current positions from the engine.
-- `src/world/index.tsx`: a placeholder `<Canvas>` with one grey box, to prove the 3D libraries build.
+- `apps/web/src/world/index.tsx`: a placeholder `<Canvas>` with one grey box, to prove the 3D libraries build.
 - Debug panel, shown when the URL has `?debug=1`: "Next day", "Fill 6 fake past weeks", "Finish week now", "Reset everything", and a line saying whether lapScore is still the placeholder.
 
 ---
@@ -98,16 +98,16 @@ The world only **shows** data it receives as props. It never reads the store and
 **Scene**
 - Full-screen R3F canvas behind the 2D UI.
 - A small diorama: ground plate, a closed track (CatmullRomCurve3, closed) drawn as a flat ribbon with two lanes, a pit lane beside the start straight, a garage block, a podium (three blocks, heights 1st > 2nd > 3rd).
-- Temporary flat colors in `src/world/palette.ts` (asphalt, kerb red/white, grass, concrete, team color, ghost tint). No textures. Clearly placeholder, but tidy.
+- Temporary flat colors in `apps/web/src/world/palette.ts` (asphalt, kerb red/white, grass, concrete, team color, ghost tint). No textures. Clearly placeholder, but tidy.
 - Soft lighting: hemisphere light + one directional light with soft shadows on cars only.
 
-**Track helpers** (`src/world/track.ts`, plain functions, tested)
+**Track helpers** (`apps/web/src/world/track.ts`, plain functions, tested)
 - `pointAt(progress, lane)`: position and direction on the track; progress 0..1 is one lap and wraps.
 
 **Cars**
 - Five simple box cars with four wheel blocks, created from one component. `you` is solid team color; ghosts are translucent (about 40% opacity, no depth write) with a small text label (Last Week, Best Week, Average, Rookie).
 
-**Race playback** (`src/world/playback.ts` + a hook)
+**Race playback** (`apps/web/src/world/playback.ts` + a hook)
 - Input: a RaceResult plus each ghost's per-day running totals.
 - Time runs from day 0 to day 7 (one lap per day). At each whole day, the order on track must match positionsByDay exactly.
 - Between days, cars move smoothly. Gaps on track reflect time gaps.
@@ -125,13 +125,13 @@ The world only **shows** data it receives as props. It never reads the store and
 
 **Tire marks slot (Barry's shader)**
 - A `TireMarks` component: a thin ribbon on the track surface, taking `weeks: { ageInWeeks: number; quality: number }[]` (quality 0..1).
-- Its material comes from `src/world/shaders/tireMarksMaterial.ts`. Create that file as a placeholder: a basic transparent material whose opacity drops with age, with the comment "TODO(Barry): replace with the fading tire-mark shader". Keep the interface simple so Barry can swap it.
+- Its material comes from `apps/web/src/world/shaders/tireMarksMaterial.ts`. Create that file as a placeholder: a basic transparent material whose opacity drops with age, with the comment "TODO(Barry): replace with the fading tire-mark shader". Keep the interface simple so Barry can swap it.
 
 **Debug**
 - With `?debug=1`: an on-screen readout of fps, draw calls and triangles (from `gl.info`), and a playback scrubber.
 
 **Public API**
-- `src/world/index.tsx` exports `<World view result ghostTimes playback outcome tireMarks onCarClick />`. Replace the M1-01 placeholder.
+- `apps/web/src/world/index.tsx` exports `<World view result ghostTimes playback outcome tireMarks onCarClick />`. Replace the M1-01 placeholder.
 
 **Tests**
 - track: pointAt(0) equals pointAt(1); positions are continuous (no jumps) across 200 samples; lanes are offset sideways.

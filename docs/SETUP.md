@@ -22,7 +22,9 @@ No API keys are needed for the course version.
 
 ## 2. Repo rules
 
-- **No Git LFS.** Art is made by scripts, so we commit the scripts, specs and palette (all small), not big `.blend` files. Exported `.glb` files are small and only approved ones are committed. Hard limit: nothing over 20 MB.
+- Run `pnpm install` and `pnpm check` from the workspace root. The web source is in `apps/web/src/`. Only approved models go in `apps/web/public/models/`.
+
+- **No Git LFS.** Art is made by scripts, so we commit the scripts, specs and palette (all small), never `.blend` files. Exported `.glb` files are small and only approved ones are committed. Hard limit: nothing over 20 MB.
 - **Secrets:** none right now. If one is ever added, it goes in `.env` (ignored by git) with an example in `.env.example`.
 - One task = one branch = one pull request.
 

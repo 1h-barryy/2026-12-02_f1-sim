@@ -14,5 +14,7 @@ Status: early development.
 
 ## Run it
 
-Use Node 24 and pnpm. Run `pnpm install`, then `pnpm dev` to open the app.
-Run `pnpm check` for lint, types, tests and the production build.
+From the repo root, use Node 24 and pnpm. Run `pnpm install`, then `pnpm dev`.
+The Vite app lives in `apps/web/`. Run `pnpm check` to lint, type check, test
+and build all workspace apps. Run `pnpm preview` to serve the production build
+at `/2026-12-02_f1-sim/`.
