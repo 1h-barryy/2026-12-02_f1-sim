@@ -40,10 +40,30 @@ it("wear is bounded and rest recovers grip", () => {
 });
 it("fewer than three laps is a dnf", () =>
   expect(race({ ...w, checkIns: w.checkIns.slice(0, 2) }).outcome).toBe("dnf"));
-it("rookie leaves after two weeks and a DNF cannot become best", () => {
-  const first = { ...w, checkIns: [] };
-  expect(ghosts([first]).bestWeek).toBeUndefined();
-  expect(ghosts([first]).lastWeek).toBeDefined();
-  expect(ghosts([first]).rookie).toBeDefined();
-  expect(ghosts([first, { ...w, id: "2026-W51" }]).rookie).toBeUndefined();
+it("keeps only the latest bad week as an individual ghost", () => {
+  const history = [45, 46, 47, 48, 49].map((n, i) => {
+    const id = "2026-W" + n;
+    return {
+      ...w,
+      id,
+      checkIns: weekDates(id)
+        .slice(0, i === 0 ? 1 : 7)
+        .map((date) => ({ ...w.checkIns[0], date })),
+    };
+  });
+  const score = (week: Week) => Number(week.id.slice(-2)) / 100;
+  const bad = ghosts(history.slice(0, 1), score);
+  expect(bad.bestWeek).toBeUndefined();
+  expect(bad.lastWeek).toBeDefined();
+  expect(bad.rookie).toBeDefined();
+  expect(ghosts(history.slice(0, 2), score).rookie).toBeUndefined();
+  const grid = ghosts(history, score);
+  const times = history.map((week) => totals(race(week, {}, score).lapTimes));
+  expect(grid.lastWeek).toEqual(times[4]);
+  expect(grid.bestWeek).toEqual(times[4]);
+  times[4].forEach((_, d) =>
+    expect(grid.average![d]).toBeCloseTo(
+      times.slice(1).reduce((sum, t) => sum + t[d], 0) / 4,
+    ),
+  );
 });
