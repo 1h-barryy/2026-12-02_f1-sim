@@ -13,7 +13,8 @@ import { race } from "../engine/race";
 import { season } from "../engine/ghosts";
 import { Setup, CheckIn, dayName } from "./Forms";
 import { AnswerCard, type Answer } from "./Answer";
-import { sectorIds } from "../data/types";
+import { sectorForHour } from "../world/sectors";
+import { sectorIds, type DayCheckIn, type SectorId } from "../data/types";
 import { engineerLine } from "../engine/engineer";
 import { Result } from "./Result";
 
@@ -25,6 +26,8 @@ import "./style.css";
 const Stats = lazy(() => import("./Stats"));
 
 export function Dashboard() {
+  const [lap, setLap] = useState<DayCheckIn>();
+  const [pitSector, setPitSector] = useState<SectorId>();
   const [answer, setAnswer] = useState<Answer>();
   const dismissAnswer = useCallback(() => setAnswer(undefined), []);
   useEffect(() => {
@@ -114,6 +117,7 @@ export function Dashboard() {
     open("check");
   }, [date]);
   const pitDrag = useCallback(() => {
+    setPitSector(sectorForHour(new Date().getHours()));
     setEdit(date);
     open("pit");
   }, [date]);
@@ -140,6 +144,7 @@ export function Dashboard() {
   return (
     <>
       <World
+        checkInLap={lap}
         playback={playback}
         view={
           outcome === "podium"
@@ -288,7 +293,7 @@ export function Dashboard() {
             ) : panel === "check" || panel === "pit" ? (
               <CheckIn
                 key={panel + edit}
-                pitSector={panel === "pit" ? "evening" : undefined}
+                pitSector={panel === "pit" ? pitSector : undefined}
                 focus={week.focus}
                 date={edit}
                 entry={week.checkIns.find((c) => c.date === edit)}
@@ -303,6 +308,7 @@ export function Dashboard() {
                     .weeks.find((w) => w.id === week.id)!;
                   const after = race(updated, grid);
                   const i = dates.indexOf(c.date);
+                  setLap(c);
                   setAnswer({
                     day: c,
                     position: [

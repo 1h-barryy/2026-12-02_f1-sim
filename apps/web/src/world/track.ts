@@ -25,12 +25,18 @@ export function pointAt(progress: number, lane: number) {
     .addScaledVector(new Vector3(-direction.z, 0, direction.x), lane);
   return { position, direction };
 }
-export function ribbon(left: number, right: number) {
+export function ribbon(left: number, right: number, start = 0, end = 1) {
   const vertices: number[] = [],
     indices: number[] = [];
-  for (let i = 0; i <= 160; i++) {
+  const segments = Math.max(1, Math.ceil((end - start) * 160));
+  for (let i = 0; i <= segments; i++) {
     for (const lane of [left, right])
-      vertices.push(...pointAt(i / 160, lane).position.toArray());
+      vertices.push(
+        ...pointAt(
+          start + ((end - start) * i) / segments,
+          lane,
+        ).position.toArray(),
+      );
     if (i) {
       const n = 2 * i;
       indices.push(n - 2, n - 1, n, n, n - 1, n + 1);
