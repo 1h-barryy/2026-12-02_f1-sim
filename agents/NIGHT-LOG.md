@@ -1,3 +1,40 @@
+# Round 2
+
+M1-06 through M1-09 passed independent review, merged into `dev` in order with `--no-ff`, and were pushed. Local checks and GitHub Actions passed. The final suite has 19 passing tests and 8 todo cases for Barry's lap scoring.
+
+1. **Race and replay.** Best Week now uses the fastest non-DNF finish, including fourth place. The day strip says "No lap", Stats loads on demand, and the first-run card opens setup. Replay has a scrubber and 1x, 2x and 4x speeds.
+2. **Pit drag.** Chrome mouse and emulated touch tests passed. A pit drop opens today's sheet with rest checked. A new entry still needs energy, plan and Save. A physical-phone gesture check remains for Barry.
+3. **Publishing.** In repository Settings -> Pages -> Source, select **GitHub Actions**. The production build was verified locally. The first live deployment awaits that setting and Barry's merge to `main`. [Expected site URL](https://1h-barryy.github.io/2026-12-02_f1-sim/)
+
+## M1-06 - Done
+
+- Branch a/M1-06-fixes.
+- Best Week selects the fastest classified week. A fourth-place finisher beats a faster DNF in the regression fixture. Clarified engine formulas and config. No lap replaces the previous day-strip label.
+- pnpm check passed: 15 tests passed, 8 todo. Searched UI copy. Production Chrome requested zero Stats chunks initially and one after Stats opened. See agents/screenshots/M1-06-stats.jpg.
+- Independent review passed on round two after clarifying mode rates and the four-week average. Existing hook and bundle warnings recorded. Barry's score remains 0.5.
+
+## M1-07 - Done
+
+- Branch b/M1-07-pit-drag.
+- Added player drag to the visible pit box, snap-back outside the lane and a rested check-in draft. A new pit entry requires both energy and plan before Save.
+- pnpm check passed: 17 passed, 8 todo. Chrome mouse and emulated touch reached the same target without moving the camera. Cancel left the draft unsaved. See agents/screenshots/M1-07-pit.jpg.
+- Independent review passed on round two after adding a release-above-horizon regression. No open pit findings. Physical touch hardware was unavailable. M1-06 dev CI passed.
+
+## M1-08 - Done
+
+- Branch a/M1-08-intro.
+- Added the requested first-run card and persisted introSeen. Existing weeks bypass the card. Debug reset clears dismissal. Replaced the old World controls with a matching UI panel.
+- pnpm check passed: 19 passed, 8 todo. Tests cover rehydration, debug visibility, pause/play, scrubbing, speed and day 7. Chrome at 390 px confirmed the intro, setup, reload and natural replay completion at 4x. Screenshots in agents/screenshots/M1-08*.jpg.
+- Independent review passed after additional slider and visibility coverage. Controls stay available while paused so the user can resume. M1-07 dev CI passed.
+
+## M1-09 - Done
+
+- Branch a/M1-09-deploy.
+- Added the main-push and manual Pages workflow. The build uploads dist; the dependent deploy job uses the github-pages environment. Existing CI stays in ci.yml.
+- Frozen install and pnpm check passed: 19 passed, 8 todo. Parsed workflow triggers and artifact path. Verified every versioned action manifest exists. Production Chrome loaded the app and Stats under /2026-12-02_f1-sim/.
+- Independent review passed on round one. M1-08 dev CI passed. Live publication awaits Barry's main merge and the Pages setting.
+- Barry: open repository Settings -> Pages -> Source and choose "GitHub Actions". Expected site URL: https://1h-barryy.github.io/2026-12-02_f1-sim/.
+
 # Overnight summary
 
 M1-01, M1-02, M1-03 and M1-05 are complete on `dev`. All four task branches passed independent review and were merged in order with `--no-ff`. Local checks and GitHub Actions passed. The final suite has 14 passing tests and 8 scoring cases reserved for Barry.
@@ -49,34 +86,3 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Zero check-ins: finished the next week, watched DNF, saved "Rest on Thursday", continued and saw the line in setup. Stats showed both finished weeks.
 - Full carry path with history: reset, chose Push and a Friday pit, filled six past weeks, then logged three low-energy days. Reloaded and finished P4. Watched the garage finish, saved "Keep Friday free" and verified it in next week's setup. Position and planned-rest charts included the finished week.
 - Edited a missed Monday. Advanced an empty week over the Monday boundary. The production preview at 390 px kept its DNF result and carry action after reload. Continue opened the next setup, which also survived reload.
-
-# Round 2
-
-## M1-06 - Done
-
-- Branch a/M1-06-fixes.
-- Best Week selects the fastest classified week. A fourth-place finisher beats a faster DNF in the regression fixture. Clarified engine formulas and config. No lap replaces the previous day-strip label.
-- pnpm check passed: 15 tests passed, 8 todo. Searched UI copy. Production Chrome requested zero Stats chunks initially and one after Stats opened. See agents/screenshots/M1-06-stats.jpg.
-- Independent review passed on round two after clarifying mode rates and the four-week average. Existing hook and bundle warnings recorded. Barry's score remains 0.5.
-
-## M1-07 - Done
-
-- Branch b/M1-07-pit-drag.
-- Added player drag to the visible pit box, snap-back outside the lane and a rested check-in draft. A new pit entry requires both energy and plan before Save.
-- pnpm check passed: 17 passed, 8 todo. Chrome mouse and emulated touch reached the same target without moving the camera. Cancel left the draft unsaved. See agents/screenshots/M1-07-pit.jpg.
-- Independent review passed on round two after adding a release-above-horizon regression. No open pit findings. Physical touch hardware was unavailable. M1-06 dev CI passed.
-
-## M1-08 - Done
-
-- Branch a/M1-08-intro.
-- Added the requested first-run card and persisted introSeen. Existing weeks bypass the card. Debug reset clears dismissal. Replaced the old World controls with a matching UI panel.
-- pnpm check passed: 19 passed, 8 todo. Tests cover rehydration, debug visibility, pause/play, scrubbing, speed and day 7. Chrome at 390 px confirmed the intro, setup, reload and natural replay completion at 4x. Screenshots in agents/screenshots/M1-08*.jpg.
-- Independent review passed after additional slider and visibility coverage. Controls stay available while paused so the user can resume. M1-07 dev CI passed.
-
-## M1-09 - Done
-
-- Branch a/M1-09-deploy.
-- Added the main-push and manual Pages workflow. The build uploads dist; the dependent deploy job uses the github-pages environment. Existing CI stays in ci.yml.
-- Frozen install and pnpm check passed: 19 passed, 8 todo. Parsed workflow triggers and artifact path. Verified every versioned action manifest exists. Production Chrome loaded the app and Stats under /2026-12-02_f1-sim/.
-- Independent review passed on round one. M1-08 dev CI passed. Live publication awaits Barry's main merge and the Pages setting.
-- Barry: open repository Settings -> Pages -> Source and choose "GitHub Actions". Expected site URL: https://1h-barryy.github.io/2026-12-02_f1-sim/.
