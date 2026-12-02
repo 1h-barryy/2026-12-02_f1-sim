@@ -215,7 +215,7 @@ export function Dashboard() {
             <strong>Demo</strong>
             <button
               onClick={() => {
-                useStore.persist.clearStorage();
+                useStore.persist?.clearStorage();
                 location.replace(exitDemoUrl(location.href));
               }}
             >

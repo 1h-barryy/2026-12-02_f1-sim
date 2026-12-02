@@ -62,3 +62,21 @@ it("ignores unknown presets and seeds Sunday results in the correct ISO week", (
     "2026-W53",
   );
 });
+
+it("keeps the demo calendar day on reload across a real Monday rollover", async () => {
+  vi.useFakeTimers();
+  try {
+    vi.setSystemTime(new Date(2026, 11, 2, 15));
+    window.history.replaceState(null, "", "/?demo=midweek");
+    const original = (await import("./store")).useStore;
+    original.getState().nextDay();
+    const date = today(original.getState().offset);
+    vi.setSystemTime(new Date(2026, 11, 14, 9));
+    vi.resetModules();
+    const restored = (await import("./store")).useStore;
+    expect(today(restored.getState().offset)).toBe(date);
+    expect(restored.getState().weeks.at(-1)?.status).toBe("open");
+  } finally {
+    vi.useRealTimers();
+  }
+});

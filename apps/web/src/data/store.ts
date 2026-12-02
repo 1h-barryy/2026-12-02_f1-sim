@@ -114,14 +114,31 @@ export const useStore = create<State>()(
     {
       name: storageKey,
       version: 2,
+      merge: (persisted, initial) => {
+        const saved = persisted as
+          | (Partial<Pick<State, "weeks" | "introSeen">> & {
+              demoDate?: string;
+            })
+          | undefined;
+        if (!saved) return initial;
+        const { demoDate, ...data } = saved;
+        return {
+          ...initial,
+          ...data,
+          offset:
+            demo && demoDate
+              ? differenceInCalendarDays(parseISO(demoDate), new Date())
+              : initial.offset,
+        };
+      },
       partialize: (s) => ({
         weeks: s.weeks,
         introSeen: s.introSeen,
-        ...(demo ? { offset: s.offset } : {}),
+        ...(demo ? { demoDate: today(s.offset) } : {}),
       }),
     },
   ),
 );
 
 // Materialize a new demo save even when the first screen is only viewed.
-if (demo && !localStorage.getItem(storageKey)) useStore.setState({});
+if (demo) useStore.setState({});
