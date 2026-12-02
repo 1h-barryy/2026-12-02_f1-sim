@@ -50,6 +50,8 @@ interface Props {
   outcome?: RaceResult["outcome"];
   tireMarks?: Mark[];
   onCarClick?: () => void;
+  onPitDrag?: () => void;
+  inPit?: boolean;
 }
 export function World({
   view = "track",
@@ -59,6 +61,8 @@ export function World({
   outcome,
   tireMarks = [],
   onCarClick,
+  onPitDrag,
+  inPit = false,
 }: Props) {
   const debug = new URLSearchParams(location.search).get("debug") === "1";
   return (
@@ -86,6 +90,8 @@ export function World({
               day={controls.day}
               outcome={outcome}
               onClick={onCarClick}
+              onPitDrag={onPitDrag}
+              inPit={inPit}
             />
           ))}
           {outcome === "podium" && <Confetti />}

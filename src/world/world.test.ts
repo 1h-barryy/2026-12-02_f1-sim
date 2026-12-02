@@ -34,3 +34,16 @@ it("matches changing race order on all seven days", () => {
     carDay(result, { rookie }, "you", 1).lane,
   );
 });
+
+import { insidePitLane } from "./pit";
+it("accepts drops inside the pit lane and rejects drops beyond its ends and sides", () => {
+  expect(insidePitLane(-2, 2.35)).toBe(true);
+  expect(insidePitLane(1, 2.35)).toBe(true);
+  for (const [x, z] of [
+    [-5.01, 2.35],
+    [1.01, 2.35],
+    [-2, 1.77],
+    [-2, 2.93],
+  ])
+    expect(insidePitLane(x, z)).toBe(false);
+});
