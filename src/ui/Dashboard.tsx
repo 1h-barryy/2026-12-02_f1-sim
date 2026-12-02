@@ -8,6 +8,7 @@ import { Setup, CheckIn, dayName } from "./Forms";
 import { Result } from "./Result";
 import { Stats } from "./Stats";
 import { World } from "../world";
+import { usePlayback } from "../world/usePlayback";
 import { Debug } from "./Debug";
 import "./style.css";
 export function Dashboard() {
@@ -19,6 +20,7 @@ export function Dashboard() {
   const [panel, open] = useState("home"),
     [edit, setEdit] = useState(date),
     [watch, showRace] = useState(false);
+  const playback = usePlayback();
   const dates = weekDates(id),
     history = s.weeks.filter((w) => w.status === "finished" && w.id < id),
     grid = ghosts(history),
@@ -39,7 +41,7 @@ export function Dashboard() {
     finished =
       week.status === "finished"
         ? week
-        : prior?.status === "finished" && prior.id !== dismissed
+        : !saved && prior?.status === "finished" && prior.id !== dismissed
           ? prior
           : undefined;
   const viewing = finished && finished.id !== dismissed,
@@ -61,6 +63,7 @@ export function Dashboard() {
   return (
     <>
       <World
+        playback={playback}
         view={watch ? "track" : "garage"}
         result={watch ? finishedRace : result}
         ghostTimes={watch ? finishedGrid : grid}
@@ -132,8 +135,13 @@ export function Dashboard() {
             week={finished}
             result={finishedRace}
             save={(line) => s.setCarryLine(line, finished.id)}
-            watch={() => showRace(true)}
+            watch={() => {
+              playback.seek(0);
+              playback.play(true);
+              showRace(true);
+            }}
             next={() => {
+              playback.play(false);
               showRace(false);
               dismiss(finished.id);
               open("home");

@@ -5,7 +5,11 @@ import { subWeeks, parseISO } from "date-fns";
 import { Dashboard } from "./Dashboard";
 import { today, weekId } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
-vi.mock("../world", () => ({ World: () => null }));
+vi.mock("../world", () => ({
+  World: ({ playback }: { playback: { playing: boolean } }) => (
+    <output>{playback.playing ? "Race playing" : "Race paused"}</output>
+  ),
+}));
 afterEach(() => {
   cleanup();
   useStore.getState().reset();
@@ -47,4 +51,19 @@ it("shows the prior carry line in the next setup", () => {
   click("Continue");
   expect(screen.getByText("Rest on Thursday")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Save setup" })).toBeTruthy();
+});
+
+it("starts playback and keeps a saved new setup open after reload", () => {
+  const w = newWeek(weekId(subWeeks(parseISO(today()), 1)));
+  useStore.setState({ weeks: [{ ...w, status: "finished" }] });
+  render(<Dashboard />);
+  click("Watch the race");
+  expect(screen.getByText("Race playing")).toBeTruthy();
+  click("Continue");
+  click("Save setup");
+  cleanup();
+  render(<Dashboard />);
+  expect(screen.queryByText("Watch the race")).toBeNull();
+  click("Daily check-in");
+  expect(screen.getByText("Save check-in")).toBeTruthy();
 });
