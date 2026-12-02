@@ -27,6 +27,11 @@ const Stats = lazy(() => import("./Stats"));
 export function Dashboard() {
   const [answer, setAnswer] = useState<Answer>();
   const dismissAnswer = useCallback(() => setAnswer(undefined), []);
+  useEffect(() => {
+    if (!answer) return;
+    const timer = window.setTimeout(dismissAnswer, 6500);
+    return () => window.clearTimeout(timer);
+  }, [answer, dismissAnswer]);
   const s = useStore();
   const intro = !s.weeks.length && !s.introSeen;
   const debug = new URLSearchParams(location.search).get("debug") === "1";

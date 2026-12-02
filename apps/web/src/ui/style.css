@@ -440,6 +440,10 @@ button.feel[aria-pressed="true"] {
   display: grid;
   gap: 6px;
 }
+.answer-content {
+  display: grid;
+  gap: 6px;
+}
 .answer button span {
   font-size: 13px;
 }
