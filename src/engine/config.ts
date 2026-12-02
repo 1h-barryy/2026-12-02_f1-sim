@@ -16,7 +16,11 @@ export const config = {
   wearPenaltyMax: 0.15, // design.md section 7: penalty at full wear.
   dailyWear: 0.05, // design.md section 7: baseline wear per active day.
   restRecovery: 0.6, // design.md section 7: wear removed on a rest day.
-  modeWearRate: { push: 0.25, balanced: 0.18, easy: 0.12 }, // design.md section 7: energy-related wear by mode.
+  modeWearRate: {
+    push: 0.25, // design.md section 7: energy-related wear in Push.
+    balanced: 0.18, // design.md section 7: energy-related wear in Balanced.
+    easy: 0.12, // design.md section 7: energy-related wear in Easy.
+  },
   missingCheckInEnergy: 3, // design.md section 7: midpoint used when energy is absent from the wear formula.
   dnfMinCheckIns: 3, // design.md section 7: minimum entries to finish.
   podiumPlaces: 3, // design.md section 7: top finishing places.

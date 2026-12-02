@@ -19,9 +19,11 @@ export function season(weeks: Week[], score: Score = lapScore) {
     if (recent.length > 4) recent.shift();
     grid = {
       lastWeek: times,
-      average: times.map(
-        (_, d) => recent.reduce((sum, t) => sum + t[d], 0) / recent.length,
-      ),
+      average: times.map((_, day) => {
+        let dailyTotal = 0;
+        for (const weekTimes of recent) dailyTotal += weekTimes[day];
+        return dailyTotal / recent.length;
+      }),
     };
     if (best) grid.bestWeek = best;
     if (history.length < 2) grid.rookie = rookie;
