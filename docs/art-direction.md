@@ -81,7 +81,6 @@ Agents use references to **extract a principle**, never to copy a design. Each r
 ### 3.3 Lighting & materials
 - Unlit/flat-shaded base + **baked AO into vertex colors** (multiplied over palette albedo) for static assets.
 - One **directional light with soft shadows** for moving objects (cars, crew). Hemisphere light for fill.
-- Optional later: lightmap atlas (UV1) baked in Blender for the static world.
 - Time of day / weather changes **light color and sky**, never asset colors.
 - No PBR roughness/metal maps in v1. Material count per asset: 1.
 
@@ -127,7 +126,7 @@ Agents use references to **extract a principle**, never to copy a design. Each r
   - Tri budget: <= 800
   - Notes: Minimal rig (Barry)
 
-**Scene budgets (in the browser, also on a phone browser):** at most 150k triangles visible, at most 80 draw calls, at most 2 textures (palette + optional lightmap), 55+ frames per second on a laptop and smooth on a recent phone.
+**Scene budgets (in the browser, also on a phone browser):** at most 150k triangles visible, at most 80 draw calls, one palette texture, 55+ frames per second on a laptop and smooth on a recent phone.
 
 ## 5. Verification pipeline
 
@@ -144,13 +143,16 @@ Like the environment-asset pipeline from Birdie's Chirp: **hard gates are automa
 - **Palette UVs**: Every UV island fits inside a single palette cell (with 1 px inset); every used cell exists in `palette.json`
 - Chamfers: Hard silhouette edges have a bevel (heuristic: no edges with dihedral angle > 75° and length > 20% of bbox without an adjacent bevel face). Warn-only; reviewed in Level 2
 - Naming: `family_name_variant` convention; mesh and file names match
-- Export: GLB loads in three.js (`gltf-validator` with 0 errors), file size within budget
+- Export: GLB loads in three.js (`gltf-validator` with 0 errors), each approved .glb must be under 500 KB
+- Combined size: all files in `apps/web/public/models/` together must be under 10 MB.
+- Texture: the palette is the only texture an approved asset may use.
+- Source files: each hand-made source must be under 20 MB. Never commit .blend files. This repo uses no Git LFS.
 
 Output: `art/reports/<asset>/gates.json` + pass/fail summary.
 
 ### 5.2 Level 2 - Render checks (automated renders, partly scored)
 
-Standard render rig in `art/verify/render_rig.blend`: fixed lights, fixed camera set, neutral background.
+Standard local render rig in `art/verify/render_rig.blend`: fixed lights, fixed camera set, neutral background.
 
 - Turntable
   - How: 4 angles + 3/4 hero view
@@ -190,7 +192,7 @@ Standard render rig in `art/verify/render_rig.blend`: fixed lights, fixed camera
 
 ### 5.5 Level 5 - Barry's review
 
-Barry reviews the contact sheet (assets) or canonical shots (scenes) and scores the review table in section 6. **Only Barry can mark an art item `approved`.** Approved assets move to `public/models/`; approved scene screenshots become the new comparison images.
+Barry reviews the contact sheet (assets) or canonical shots (scenes) and scores the review table in section 6. **Only Barry can mark an art item `approved`.** Approved assets move to `apps/web/public/models/`; approved scene screenshots become the new comparison images.
 
 ## 6. Art review rubric (1-5 each)
 

@@ -75,7 +75,7 @@ Ghosts are see-through and never collide with anything.
 
 ## 7. The race engine (how results are calculated)
 
-All of this is plain TypeScript in `src/engine/`, with no screen or storage code inside. **Numbers are starting values we'll tune.**
+All of this is plain TypeScript in `apps/web/src/engine/`, with no screen or storage code inside. **Numbers are starting values we'll tune.**
 
 **Daily lap score `s` (between 0 and 1)** - *Barry writes this function (`lapScore.ts`).*
 
@@ -162,7 +162,7 @@ No server, no database, no API keys. Everything runs in the browser.
 
 - Brand-new project: New repo
 - About 8+ hours of new work: Planned at 10-20 hours
-- Some code written or seriously changed by Barry: `src/engine/lapScore.ts` and the tire-mark shader in `src/world/shaders/`
+- Some code written or seriously changed by Barry: `apps/web/src/engine/lapScore.ts` and the tire-mark shader in `apps/web/src/world/shaders/`
 - 3-5 meaningful automated tests: Race engine tests (see 9.6)
 - GitHub Actions CI, passing on the final commit: CI workflow from the first task
 - Multiple commits: One branch and PR per task
@@ -174,19 +174,25 @@ No server, no database, no API keys. Everything runs in the browser.
 
 ```
 f1-world/
-├─ src/
-│  ├─ engine/          # Race engine: plain functions, fully tested
-│  │  └─ lapScore.ts   # ← Barry writes this
-│  ├─ data/            # Types, saved state (Zustand + localStorage), fake history, debug tools
-│  ├─ ui/              # Screens and panels: setup, check-in, results, stats
-│  ├─ world/           # The 3D scene: track, cars, ghosts, camera, playback, podium
-│  │  └─ shaders/      # ← Barry's tire-mark shader lives here
-│  └─ main.tsx
-├─ public/models/      # Approved .glb models only
-├─ art/                # Blender scripts, asset specs, palette, checking scripts
-├─ references/         # Reference images (mood/style only, never shipped)
-├─ docs/               # These docs + DECISIONS.md
-└─ .github/workflows/  # CI (GitHub requires this exact folder); added in M1-01
+  apps/web/
+    package.json       # Vite app scripts and dependencies
+    src/
+      engine/          # Plain TypeScript race engine
+        lapScore.ts    # Barry's scoring function
+      data/            # Types, saved weeks, fake history and debug actions
+      ui/              # Setup, check-in, results and stats
+      world/           # Scene, track, cars, camera and playback
+        shaders/       # Barry's tire-mark shader
+      main.tsx
+    public/models/     # Approved .glb models
+  package.json         # Commands run from the repo root
+  pnpm-workspace.yaml
+  pnpm-lock.yaml
+  art/                 # Blender scripts, specs, palette and checks
+  references/          # Mood and style references
+  docs/                # Design, setup and decisions
+  agents/              # Tasks and handoffs
+  .github/workflows/   # CI and Pages deployment
 ```
 
 ### 9.5 Saved data (in the browser)

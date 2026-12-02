@@ -23,6 +23,7 @@ coverage/
 art/exports/
 art/reports/
 art/.cache/
+*.blend
 *.blend1
 *.blend2
 __pycache__/
