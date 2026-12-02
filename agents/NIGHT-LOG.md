@@ -58,3 +58,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Best Week selects the fastest classified week. A fourth-place finisher beats a faster DNF in the regression fixture. Clarified engine formulas and config. No lap replaces the previous day-strip label.
 - pnpm check passed: 15 tests passed, 8 todo. Searched UI copy. Production Chrome requested zero Stats chunks initially and one after Stats opened. See agents/screenshots/M1-06-stats.jpg.
 - Independent review passed on round two after clarifying mode rates and the four-week average. Existing hook and bundle warnings recorded. Barry's score remains 0.5.
+
+## M1-07 - Done
+
+- Branch b/M1-07-pit-drag.
+- Added player drag to the visible pit box, snap-back outside the lane and a rested check-in draft. A new pit entry requires both energy and plan before Save.
+- pnpm check passed: 17 passed, 8 todo. Chrome mouse and emulated touch reached the same target without moving the camera. Cancel left the draft unsaved. See agents/screenshots/M1-07-pit.jpg.
+- Independent review passed on round two after adding a release-above-horizon regression. No open pit findings. Physical touch hardware was unavailable. M1-06 dev CI passed.
