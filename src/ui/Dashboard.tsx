@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, lazy, Suspense } from "react";
 import { parseISO, subWeeks, differenceInCalendarWeeks } from "date-fns";
 import { today, weekId, weekDates } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
@@ -6,11 +6,13 @@ import { race } from "../engine/race";
 import { season } from "../engine/ghosts";
 import { Setup, CheckIn, dayName } from "./Forms";
 import { Result } from "./Result";
-import { Stats } from "./Stats";
+
 import { World } from "../world";
 import { usePlayback } from "../world/usePlayback";
 import { Debug } from "./Debug";
 import "./style.css";
+const Stats = lazy(() => import("./Stats"));
+
 export function Dashboard() {
   const s = useStore();
   const [, refreshDate] = useState(0);
@@ -150,7 +152,7 @@ export function Dashboard() {
                 : d === date
                   ? "Today"
                   : d < date
-                    ? "Missed"
+                    ? "No lap"
                     : "Upcoming";
             return (
               <button
@@ -177,12 +179,20 @@ export function Dashboard() {
           </button>
         </div>
         {panel === "stats" ? (
-          <Stats
-            week={week}
-            result={result}
-            history={all}
-            close={() => open("home")}
-          />
+          <Suspense
+            fallback={
+              <p className="panel" role="status">
+                Loading stats...
+              </p>
+            }
+          >
+            <Stats
+              week={week}
+              result={result}
+              history={all}
+              close={() => open("home")}
+            />
+          </Suspense>
         ) : watch && !ended ? (
           <section className="panel">
             <div className="row">

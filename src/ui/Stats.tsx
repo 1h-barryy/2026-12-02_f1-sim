@@ -12,7 +12,7 @@ import {
 import type { Week, RaceResult } from "../data/types";
 import { weekDates } from "../data/dates";
 import { dayName } from "./Forms";
-export function Stats({
+export default function Stats({
   week,
   result,
   history,

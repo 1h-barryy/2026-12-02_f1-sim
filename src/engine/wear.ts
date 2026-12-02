@@ -1,18 +1,17 @@
 import type { Week } from "../data/types";
 import { weekDates } from "../data/dates";
-import { config as c } from "./config";
+import { config } from "./config";
 export function wearByDay(week: Week) {
   let wear = 0;
   return weekDates(week.id).map((date) => {
-    const day = week.checkIns.find((d) => d.date === date);
-    wear = day?.rested
-      ? Math.max(0, wear - c.recovery)
-      : Math.min(
-          1,
-          wear +
-            c.dailyWear +
-            (c.rate[week.mode] * (5 - (day?.energy ?? 3))) / 4,
-        );
+    const day = week.checkIns.find((entry) => entry.date === date);
+    if (day?.rested) {
+      wear = Math.max(0, wear - config.restRecovery);
+    } else {
+      const energy = day?.energy ?? config.missingCheckInEnergy;
+      const energyWear = (config.modeWearRate[week.mode] * (5 - energy)) / 4;
+      wear = Math.min(1, wear + config.dailyWear + energyWear);
+    }
     return wear;
   });
 }
