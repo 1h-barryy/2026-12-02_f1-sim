@@ -106,3 +106,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - pnpm check passed with 24 tests passing and 9 todo for Barry. A worked Push lap covers the wear penalty. Note-only days count as no lap.
 - Independent reviewer found no blocking defect. Moved the tough-sector threshold to config and added the wear example. Engineer feedback prioritizes the tires line over tomorrow's planned stop.
 - Migrated existing screen callers and the world test fixture to keep this branch buildable. The next two tasks provide their full v2 interactions. No unresolved engine findings.
+
+### M2-02 - Done
+
+- Branch a/M2-02-screens. Sunday setup takes three colored focus items and individual pit sectors. One Save updates the check-in and shows the position and tire change. Your week replaces Stats.
+- pnpm check passed with 27 tests passing and 9 todo. Chrome at 390 px saved all three colors, a focus item and a planned break. The desktop week view showed one matching focus sector and one of one planned breaks taken. See agents/screenshots/M2-02-*.jpg.
+- Independent review caught a summary timer that restarted after navigation and a dismiss label that hid the summary from assistive technology. Moved expiry to Dashboard and associated the button with the summary text. No open screen findings.
+- Position and wear compare the edited day's engine result immediately before and after Save. The rhythm grid averages observed feels per weekday and sector. A renamed focus item keeps its identity.
