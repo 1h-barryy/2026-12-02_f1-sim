@@ -16,12 +16,15 @@ import { Result } from "./Result";
 
 import { World } from "../world";
 import { usePlayback } from "../world/usePlayback";
+import { ReplayControls } from "./ReplayControls";
 import { Debug } from "./Debug";
 import "./style.css";
 const Stats = lazy(() => import("./Stats"));
 
 export function Dashboard() {
   const s = useStore();
+  const intro = !s.weeks.length && !s.introSeen;
+  const debug = new URLSearchParams(location.search).get("debug") === "1";
   const [, refreshDate] = useState(0);
   useEffect(() => {
     const refresh = () => refreshDate((n) => n + 1);
@@ -68,7 +71,7 @@ export function Dashboard() {
     }
   }, [day, id, watch, seek, play]);
   useEffect(() => {
-    if (saved) return;
+    if (intro || saved) return;
     const hadHistory = s.weeks.some((w) => w.id < id);
     s.rollover(id);
     showRace(false);
@@ -79,7 +82,7 @@ export function Dashboard() {
       hadHistory ? "#result/" + priorId : "#setup",
     );
     open("setup");
-  }, [saved, id, priorId, s.weeks, s.rollover]);
+  }, [intro, saved, id, priorId, s.weeks, s.rollover]);
   function next() {
     if (finished?.week.id === id) {
       s.nextWeek();
@@ -141,131 +144,158 @@ export function Dashboard() {
         ghostTimes={watch && finished ? finished.grid : grid}
         outcome={outcome}
         tireMarks={marks}
-        onCarClick={finished ? undefined : tapCar}
-        onPitDrag={finished ? undefined : pitDrag}
+        onCarClick={intro || finished ? undefined : tapCar}
+        onPitDrag={intro || finished ? undefined : pitDrag}
         inPit={!finished && panel === "pit"}
       />
       <main className="dashboard">
-        <header>
-          <div>
-            <h1>Weekly Grand Prix</h1>
+        {intro ? (
+          <section className="panel intro-card">
+            <h1>Your week is a race.</h1>
+            <p>Each day is a lap. Check in once a day.</p>
+            <p>Rest days are pit stops. Plan them on Sunday.</p>
             <p>
-              {id} · {dayName(date)} · {week.mode}
+              The see-through cars are your past weeks. Beat them to reach the
+              podium.
             </p>
-          </div>
-          <label className="wear">
-            Tire wear{" "}
-            <progress max="1" value={result.wearByDay[dates.indexOf(date)]} />
-          </label>
-          <button onClick={() => open("stats")}>Stats</button>
-        </header>
-        <nav aria-label="Race week">
-          {dates.map((d) => {
-            const checked = week.checkIns.some((c) => c.date === d),
-              status = checked
-                ? "Logged"
-                : d === date
-                  ? "Today"
-                  : d < date
-                    ? "No lap"
-                    : "Upcoming";
-            return (
-              <button
-                key={d}
-                disabled={d > date || !!finished}
-                aria-current={d === date ? "date" : undefined}
-                onClick={() => check(d)}
-              >
-                <b>{dayName(d)}</b>
-                <small>
-                  {status}
-                  {week.pitDays.includes(d) ? " · Pit" : ""}
-                </small>
-              </button>
-            );
-          })}
-        </nav>
-        <div className="toolbar">
-          <button disabled={!!finished} onClick={() => open("setup")}>
-            Car setup
-          </button>
-          <button disabled={!!finished} onClick={() => check(date)}>
-            Daily check-in
-          </button>
-        </div>
-        {panel === "stats" ? (
-          <Suspense
-            fallback={
-              <p className="panel" role="status">
-                Loading stats...
-              </p>
-            }
-          >
-            <Stats
-              week={week}
-              result={result}
-              history={all}
-              close={() => open("home")}
-            />
-          </Suspense>
-        ) : watch && !ended ? (
-          <section className="panel">
-            <div className="row">
-              <strong>
-                Race replay · Lap {Math.min(7, Math.floor(playback.day) + 1)} of
-                7
-              </strong>
-              <button onClick={next}>Continue</button>
-            </div>
+            <button
+              className="primary"
+              onClick={() => {
+                s.dismissIntro();
+                open("setup");
+              }}
+            >
+              Set up my car
+            </button>
           </section>
-        ) : finished ? (
-          <Result
-            key={finished.week.id}
-            week={finished.week}
-            result={finished.result}
-            save={(line) => s.setCarryLine(line, finished.week.id)}
-            watch={() => {
-              seek(0);
-              play(true);
-              showRace(true);
-            }}
-            next={next}
-          />
-        ) : panel === "setup" ? (
-          <Setup
-            key={id}
-            week={week}
-            carry={prior?.carryLine}
-            onSave={(m, d) => {
-              s.setSetup(m, d);
-              window.history.replaceState(
-                null,
-                "",
-                location.pathname + location.search,
-              );
-              open("home");
-            }}
-          />
-        ) : panel === "check" || panel === "pit" ? (
-          <CheckIn
-            key={panel + edit}
-            pitStop={panel === "pit"}
-            date={edit}
-            entry={week.checkIns.find((c) => c.date === edit)}
-            onSave={(c) => {
-              s.checkIn(c);
-              setHomeView("track");
-              window.history.replaceState(
-                null,
-                "",
-                location.pathname + location.search,
-              );
-              open("home");
-            }}
-            onClose={() => open("home")}
-          />
-        ) : null}
+        ) : (
+          <>
+            <header>
+              <div>
+                <h1>Weekly Grand Prix</h1>
+                <p>
+                  {id} · {dayName(date)} · {week.mode}
+                </p>
+              </div>
+              <label className="wear">
+                Tire wear{" "}
+                <progress
+                  max="1"
+                  value={result.wearByDay[dates.indexOf(date)]}
+                />
+              </label>
+              <button onClick={() => open("stats")}>Stats</button>
+            </header>
+            <nav aria-label="Race week">
+              {dates.map((d) => {
+                const checked = week.checkIns.some((c) => c.date === d),
+                  status = checked
+                    ? "Logged"
+                    : d === date
+                      ? "Today"
+                      : d < date
+                        ? "No lap"
+                        : "Upcoming";
+                return (
+                  <button
+                    key={d}
+                    disabled={d > date || !!finished}
+                    aria-current={d === date ? "date" : undefined}
+                    onClick={() => check(d)}
+                  >
+                    <b>{dayName(d)}</b>
+                    <small>
+                      {status}
+                      {week.pitDays.includes(d) ? " · Pit" : ""}
+                    </small>
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="toolbar">
+              <button disabled={!!finished} onClick={() => open("setup")}>
+                Car setup
+              </button>
+              <button disabled={!!finished} onClick={() => check(date)}>
+                Daily check-in
+              </button>
+            </div>
+            {panel === "stats" ? (
+              <Suspense
+                fallback={
+                  <p className="panel" role="status">
+                    Loading stats...
+                  </p>
+                }
+              >
+                <Stats
+                  week={week}
+                  result={result}
+                  history={all}
+                  close={() => open("home")}
+                />
+              </Suspense>
+            ) : watch && !ended ? (
+              <section className="panel">
+                <div className="row">
+                  <strong>
+                    Race replay · Lap{" "}
+                    {Math.min(7, Math.floor(playback.day) + 1)} of 7
+                  </strong>
+                  <button onClick={next}>Continue</button>
+                </div>
+              </section>
+            ) : finished ? (
+              <Result
+                key={finished.week.id}
+                week={finished.week}
+                result={finished.result}
+                save={(line) => s.setCarryLine(line, finished.week.id)}
+                watch={() => {
+                  seek(0);
+                  play(true);
+                  showRace(true);
+                }}
+                next={next}
+              />
+            ) : panel === "setup" ? (
+              <Setup
+                key={id}
+                week={week}
+                carry={prior?.carryLine}
+                onSave={(m, d) => {
+                  s.setSetup(m, d);
+                  window.history.replaceState(
+                    null,
+                    "",
+                    location.pathname + location.search,
+                  );
+                  open("home");
+                }}
+              />
+            ) : panel === "check" || panel === "pit" ? (
+              <CheckIn
+                key={panel + edit}
+                pitStop={panel === "pit"}
+                date={edit}
+                entry={week.checkIns.find((c) => c.date === edit)}
+                onSave={(c) => {
+                  s.checkIn(c);
+                  setHomeView("track");
+                  window.history.replaceState(
+                    null,
+                    "",
+                    location.pathname + location.search,
+                  );
+                  open("home");
+                }}
+                onClose={() => open("home")}
+              />
+            ) : null}
+          </>
+        )}
         <Debug />
+        {(debug || (watch && !ended)) && <ReplayControls playback={playback} />}
       </main>
     </>
   );

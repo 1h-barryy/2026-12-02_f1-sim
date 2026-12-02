@@ -99,50 +99,6 @@ export function World({
           {debug && <Meter />}
         </Canvas>
       </div>
-      {debug && (
-        <div
-          style={{
-            position: "fixed",
-            bottom: 8,
-            right: 12,
-            zIndex: 2,
-            background: "#fff",
-            padding: 4,
-          }}
-        >
-          <label>
-            Replay day{" "}
-            <input
-              aria-label="Replay day"
-              type="range"
-              min="0"
-              max="7"
-              step=".01"
-              value={controls.day}
-              onChange={(e) => controls.seek(+e.target.value)}
-            />
-          </label>
-          <button
-            onClick={() => {
-              if (controls.day === 7) controls.seek(0);
-              controls.play(!controls.playing);
-            }}
-          >
-            {controls.playing ? "Pause" : "Play"}
-          </button>
-          <select
-            aria-label="Playback speed"
-            value={controls.speed}
-            onChange={(e) => controls.setSpeed(+e.target.value)}
-          >
-            {[0.5, 1, 2].map((v) => (
-              <option key={v} value={v}>
-                {v}x
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
     </>
   );
 }

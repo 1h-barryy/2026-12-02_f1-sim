@@ -245,3 +245,64 @@ nav b {
   position: relative;
   z-index: 1;
 }
+
+.intro-card {
+  margin: auto 0 0;
+  border-left: 4px solid #d85b3d;
+}
+.intro-card p {
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.intro-card button {
+  margin-top: 8px;
+}
+.replay-controls {
+  pointer-events: auto;
+  position: fixed;
+  bottom: 12px;
+  right: 12px;
+  z-index: 2;
+  width: min(395px, calc(100% - 16px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+}
+.replay-controls .replay-toggle {
+  min-width: 76px;
+}
+.replay-controls label {
+  flex: 1;
+  min-width: 70px;
+  font-size: 11px;
+  margin: 0;
+}
+.replay-controls output {
+  float: right;
+  font-weight: 400;
+}
+.replay-controls input[type="range"] {
+  padding: 0;
+  border: 0;
+  height: 16px;
+  accent-color: #234335;
+  cursor: pointer;
+}
+.replay-controls [role="group"] {
+  display: flex;
+  gap: 2px;
+}
+.replay-controls [role="group"] button {
+  padding: 6px 8px;
+  font-size: 13px;
+}
+@media (max-width: 960px) {
+  .dashboard:has(.replay-controls) {
+    padding-bottom: 75px;
+  }
+  .replay-controls {
+    bottom: 8px;
+    right: 8px;
+  }
+}
