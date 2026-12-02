@@ -25,9 +25,9 @@ import { checkInLane, sectorAt } from "./sectors";
 export type View = "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
 const podium: XYZ[] = [
-  [2, 1, 0],
-  [0.5, 0.7, 0],
-  [3.5, 0.45, 0],
+  [2, 1, 0.95],
+  [0.5, 0.7, 0.95],
+  [3.5, 0.45, 0.95],
 ];
 function Block({ pos, size, color }: { pos: XYZ; size: XYZ; color: string }) {
   return (
@@ -108,7 +108,7 @@ export function Terrain(props: LapProps) {
       <Block pos={[0, -0.26, 0]} size={[20, 0.48, 12]} color={p.grass} />
       <Road
         a={pitLaneOffset - pitLaneHalfWidth}
-        b={-0.78}
+        b={pitLaneOffset + pitLaneHalfWidth}
         y={0}
         color="#727b81"
       />
@@ -274,7 +274,7 @@ export function Camera({ view }: { view: View }) {
     const targets: Record<Exclude<View, "free">, XYZ> = {
       track: [0, 0, 0],
       garage: [-3, 0.3, 1],
-      podium: [2, 0.6, 0],
+      podium: [2, 0.6, 0.95],
     };
     void ref.current?.setLookAt(...eyes[view], ...targets[view], true);
   }, [view]);
@@ -300,7 +300,7 @@ export function Confetti() {
       piece.position.set(
         2 + Math.sin(i * 5 + t) * 2,
         4 - ((t + (i % 7) * 0.1) % 3.6),
-        Math.cos(i * 3) * 1.6,
+        podium[0][2] + Math.cos(i * 3) * 1.6,
       );
       piece.rotation.set(t + i, t * 2, 0);
       piece.updateMatrix();

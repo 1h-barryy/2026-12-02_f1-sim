@@ -10,8 +10,8 @@ export function insidePitLane(
   );
 }
 
-export const pitLaneOffset = -1.55;
-export const pitLaneHalfWidth = 0.42;
+export const pitLaneOffset = -1.45;
+export const pitLaneHalfWidth = 0.65;
 const laneSamples = Array.from(
   { length: 161 },
   (_, i) => pointAt(i / 160, pitLaneOffset).position,
