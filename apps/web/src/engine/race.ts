@@ -1,6 +1,11 @@
-import type { CarId, Week, RaceResult } from "../data/types";
+import {
+  sectorIds,
+  type CarId,
+  type Week,
+  type RaceResult,
+} from "../data/types";
 import { weekDates } from "../data/dates";
-import { lapScore, type Score } from "./lapScore";
+import { sectorScore, type Score } from "./sectorScore";
 import { config } from "./config";
 import { wearByDay } from "./wear";
 export type GhostTimes = Partial<Record<Exclude<CarId, "you">, number[]>>;
@@ -20,23 +25,34 @@ export function totals(laps: number[]) {
     return elapsed;
   });
 }
-export function weekLaps(
-  week: Week,
-  score: Score = lapScore,
-  wear = wearByDay(week),
-) {
-  return weekDates(week.id).map((date, index) => {
-    const entry = week.checkIns.find((day) => day.date === date);
-    return lapTime(score(week, date, entry), wear[index]);
-  });
-}
 export function race(
   week: Week,
   ghosts: GhostTimes = {},
-  score: Score = lapScore,
+  score: Score = sectorScore,
 ): RaceResult {
   const wear = wearByDay(week);
-  const lapTimes = weekLaps(week, score, wear);
+  const dates = weekDates(week.id);
+  const days = dates.map((date) => week.checkIns.find((c) => c.date === date));
+  const sectorScores = days.map((day, i) =>
+    sectorIds.map((sector) =>
+      score(
+        day?.sectors[sector],
+        week.pitSectors.some((p) => p.date === dates[i] && p.sector === sector),
+        week.mode,
+      ),
+    ),
+  );
+  const logged = days.map(
+    (day) => !!day && Object.keys(day.sectors).length > 0,
+  );
+  const lapTimes = sectorScores.map((scores, i) =>
+    lapTime(
+      logged[i]
+        ? scores.reduce((sum, s) => sum + s, 0) / scores.length
+        : config.noLap,
+      wear[i],
+    ),
+  );
   const cars = Object.entries({ you: totals(lapTimes), ...ghosts });
   const positionsByDay: Record<string, number[]> = {};
   for (const [id] of cars) {
@@ -50,13 +66,14 @@ export function race(
   }
   const finalPosition = positionsByDay.you[6];
   let outcome: RaceResult["outcome"] = "finish";
-  if (week.checkIns.length < config.dnfMinCheckIns) {
+  if (logged.filter(Boolean).length < config.dnfMinCheckIns) {
     outcome = "dnf";
   } else if (finalPosition <= config.podiumPlaces) {
     outcome = "podium";
   }
   return {
     weekId: week.id,
+    sectorScores,
     lapTimes,
     wearByDay: wear,
     positionsByDay,

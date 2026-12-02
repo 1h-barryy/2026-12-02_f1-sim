@@ -9,12 +9,12 @@ it("runs three weeks including a missed week, carries the note and retires rooki
     const s = useStore.getState();
     s.reset();
     s.rollover("2026-W50");
-    s.setSetup("easy", []);
+    s.setSetup("easy", [], []);
     expect(Object.keys(season(useStore.getState().weeks).grid)).toEqual([
       "rookie",
     ]);
     for (const date of weekDates("2026-W50").slice(0, 3))
-      s.checkIn({ date, energy: 5, onPlan: "yes", rested: true });
+      s.logSector(date, "evening", { feel: "great", isBreak: true });
     s.rollover("2026-W52");
     const skipped = useStore.getState().weeks[1];
     expect(skipped).toMatchObject({
@@ -24,7 +24,7 @@ it("runs three weeks including a missed week, carries the note and retires rooki
     });
     s.setCarryLine("Take a break", skipped.id);
     for (const date of weekDates("2026-W52"))
-      s.checkIn({ date, energy: 5, onPlan: "yes", rested: true });
+      s.logSector(date, "evening", { feel: "great", isBreak: true });
     s.rollover("2026-W53");
     const { history } = season(useStore.getState().weeks);
     expect(history.map((h) => h.result.outcome)).toEqual([

@@ -29,7 +29,12 @@ export default function Stats({
       ? [
           {
             day: dayName(date),
-            energy: d.energy,
+            energy: d.sectors.evening
+              ? 5 -
+                ["great", "good", "okay", "drained"].indexOf(
+                  d.sectors.evening.feel,
+                )
+              : undefined,
             wear: Math.round(result.wearByDay[i] * 100),
           },
         ]
@@ -40,15 +45,17 @@ export default function Stats({
       position: r.finalPosition,
     })),
     rest = history
-      .filter(({ week: w }) => w.pitDays.length)
+      .filter(({ week: w }) => w.pitSectors.length)
       .map(({ week: w }) => ({
         week: w.id.slice(5),
         rest: Math.round(
           (100 *
-            w.pitDays.filter((d) =>
-              w.checkIns.some((c) => c.date === d && c.rested),
+            w.pitSectors.filter((d) =>
+              w.checkIns.some(
+                (c) => c.date === d.date && c.sectors[d.sector]?.isBreak,
+              ),
             ).length) /
-            w.pitDays.length,
+            w.pitSectors.length,
         ),
       }));
   return (

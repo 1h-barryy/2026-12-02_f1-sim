@@ -86,3 +86,23 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Zero check-ins: finished the next week, watched DNF, saved "Rest on Thursday", continued and saw the line in setup. Stats showed both finished weeks.
 - Full carry path with history: reset, chose Push and a Friday pit, filled six past weeks, then logged three low-energy days. Reloaded and finished P4. Watched the garage finish, saved "Keep Friday free" and verified it in next week's setup. Position and planned-rest charts included the finished week.
 - Edited a missed Monday. Advanced an empty week over the Monday boundary. The production preview at 390 px kept its DNF result and carry action after reload. Continue opened the next setup, which also survived reload.
+
+## Milestone 2
+
+### Preparation
+
+- Fetched origin/main at 7063446. The root drop was f1-v2-docs.zip plus an untracked agents/TASKS-M1.md on the older checkout. Kept the tracked M1 file from origin/main. The ignored .DS_Store was Finder metadata. Removed the archive and extraction directory after verifying one match for each v2 document.
+- Before staging, git status --short --untracked-files=all showed:
+
+```text
+ M docs/DECISIONS.md
+ M docs/design.md
+?? agents/TASKS-M2.md
+```
+
+### M2-01 - Done
+
+- Branch a/M2-01-engine. V2 weeks store focus, planned breaks, sector entries and notes. Engine computes sector wear, daily laps, positions, DNF and ghost grids. New v2 storage starts empty.
+- pnpm check passed with 24 tests passing and 9 todo for Barry. A worked Push lap covers the wear penalty. Note-only days count as no lap.
+- Independent reviewer found no blocking defect. Moved the tough-sector threshold to config and added the wear example. Engineer feedback prioritizes the tires line over tomorrow's planned stop.
+- Migrated existing screen callers and the world test fixture to keep this branch buildable. The next two tasks provide their full v2 interactions. No unresolved engine findings.
