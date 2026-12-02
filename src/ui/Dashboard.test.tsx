@@ -19,6 +19,7 @@ const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 it("blocks a third pit day and saves the selected two", () => {
   render(<Dashboard />);
+  click("Set up my car");
   click("Mon");
   click("Tue");
   expect(
@@ -33,6 +34,7 @@ it("blocks a third pit day and saves the selected two", () => {
 });
 it("editing the same day replaces its check-in", () => {
   render(<Dashboard />);
+  click("Set up my car");
   click("Skip");
   click("Daily check-in");
   click("Save check-in");
@@ -58,7 +60,14 @@ it("starts playback and keeps a saved new setup open after reload", () => {
   const w = newWeek(weekId(subWeeks(parseISO(today()), 1)));
   useStore.setState({ weeks: [{ ...w, status: "finished" }] });
   render(<Dashboard />);
+  expect(screen.queryByRole("region", { name: "Replay controls" })).toBeNull();
   click("Watch the race");
+  click("Pause");
+  click("4x");
+  expect(
+    screen.getByRole("button", { name: "4x" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  click("Play");
   expect(screen.getByText("Race playing")).toBeTruthy();
   click("Continue");
   click("Save setup");
@@ -85,4 +94,17 @@ it("keeps an unacknowledged rollover result through reload until Continue", () =
   render(<Dashboard />);
   expect(screen.queryByText("Watch the race")).toBeNull();
   expect(screen.getByText("Save setup")).toBeTruthy();
+});
+
+it("keeps the intro available until dismissed and shows setup on dismissal", () => {
+  render(<Dashboard />);
+  expect(screen.getByText("Your week is a race.")).toBeTruthy();
+  expect(useStore.getState().weeks).toHaveLength(0);
+  cleanup();
+  render(<Dashboard />);
+  click("Set up my car");
+  expect(screen.getByText("Save setup")).toBeTruthy();
+  cleanup();
+  render(<Dashboard />);
+  expect(screen.queryByText("Your week is a race.")).toBeNull();
 });

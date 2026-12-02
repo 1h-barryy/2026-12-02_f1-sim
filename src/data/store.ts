@@ -19,6 +19,8 @@ function debugOffset(offset: number) {
   return offset;
 }
 interface State {
+  introSeen: boolean;
+  dismissIntro: () => void;
   weeks: Week[];
   offset: number;
   setSetup: (mode: Mode, pitDays: string[]) => void;
@@ -44,6 +46,8 @@ export const useStore = create<State>()(
         }));
       }
       return {
+        introSeen: false,
+        dismissIntro: () => set({ introSeen: true }),
         weeks: [],
         offset: initialOffset,
         setSetup: (mode, pitDays) => update((w) => ({ ...w, mode, pitDays })),
@@ -78,13 +82,14 @@ export const useStore = create<State>()(
             ],
           }));
         },
-        reset: () => set({ weeks: [], offset: debugOffset(0) }),
+        reset: () =>
+          set({ weeks: [], introSeen: false, offset: debugOffset(0) }),
       };
     },
     {
       name: "f1-world-v1",
       version: 1,
-      partialize: (s) => ({ weeks: s.weeks }),
+      partialize: (s) => ({ weeks: s.weeks, introSeen: s.introSeen }),
     },
   ),
 );
