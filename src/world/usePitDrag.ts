@@ -47,8 +47,9 @@ export function usePitDrag(
         dragging.current = true;
       if (!dragging.current || !onDrop) return;
       aim(e);
-      if (ray.ray.intersectPlane(ground, groundPoint))
-        car.current?.position.copy(groundPoint);
+      const hit = ray.ray.intersectPlane(ground, groundPoint);
+      if (hit) car.current?.position.copy(hit);
+      return hit;
     }
     function release() {
       if (active === null) return;
@@ -60,9 +61,9 @@ export function usePitDrag(
     }
     function up(e: PointerEvent) {
       if (active !== e.pointerId) return;
-      move(e);
+      const dropPoint = move(e);
       const wasDragged = dragging.current;
-      const inPit = wasDragged && insidePitLane(groundPoint.x, groundPoint.z);
+      const inPit = insidePitLane(dropPoint);
       release();
       if (inPit) onDrop?.();
       else if (!wasDragged) onTap?.();
