@@ -25,8 +25,8 @@ import "./style.css";
 const Stats = lazy(() => import("./Stats"));
 
 export function Dashboard() {
-  const [answer,setAnswer]=useState<Answer>();
-  const dismissAnswer=useCallback(()=>setAnswer(undefined),[]);
+  const [answer, setAnswer] = useState<Answer>();
+  const dismissAnswer = useCallback(() => setAnswer(undefined), []);
   const s = useStore();
   const intro = !s.weeks.length && !s.introSeen;
   const debug = new URLSearchParams(location.search).get("debug") === "1";
@@ -157,7 +157,10 @@ export function Dashboard() {
         {intro ? (
           <section className="panel intro-card">
             <h1>Your week is a race.</h1>
-            <p>Each day is a lap. Pick a color for morning, afternoon and evening.</p>
+            <p>
+              Each day is a lap. Pick a color for morning, afternoon and
+              evening.
+            </p>
             <p>Plan a few breaks on Sunday. Each break is a pit stop.</p>
             <p>
               The see-through cars are your past weeks. Beat them to reach the
@@ -193,7 +196,9 @@ export function Dashboard() {
             </header>
             <nav aria-label="Race week">
               {dates.map((d) => {
-                const checked = week.checkIns.some((c) => c.date === d && Object.keys(c.sectors).length > 0),
+                const checked = week.checkIns.some(
+                    (c) => c.date === d && Object.keys(c.sectors).length > 0,
+                  ),
                   status = checked
                     ? "Logged"
                     : d === date
@@ -235,11 +240,7 @@ export function Dashboard() {
                   </p>
                 }
               >
-                <Stats
-                  week={week}
-                    history={all}
-                  close={() => open("home")}
-                />
+                <Stats week={week} history={all} close={() => open("home")} />
               </Suspense>
             ) : watch && !ended ? (
               <section className="panel">
@@ -269,8 +270,8 @@ export function Dashboard() {
                 key={id}
                 week={week}
                 carry={prior?.carryLine}
-                onSave={(mode,focus,pits) => {
-                  s.setSetup(mode,focus,pits);
+                onSave={(mode, focus, pits) => {
+                  s.setSetup(mode, focus, pits);
                   window.history.replaceState(
                     null,
                     "",
@@ -288,14 +289,24 @@ export function Dashboard() {
                 entry={week.checkIns.find((c) => c.date === edit)}
                 onSave={(c) => {
                   for (const id of sectorIds) {
-                    const sector=c.sectors[id];
-                    if(sector) s.logSector(c.date,id,sector);
+                    const sector = c.sectors[id];
+                    if (sector) s.logSector(c.date, id, sector);
                   }
-                  s.setNote(c.date,c.note ?? "");
-                  const updated=useStore.getState().weeks.find(w=>w.id===week.id)!;
-                  const after=race(updated,grid);
-                  const i=dates.indexOf(c.date);
-                  setAnswer({day:c,position:[result.positionsByDay.you[i],after.positionsByDay.you[i]],wear:[result.wearByDay[i],after.wearByDay[i]],line:engineerLine(updated,c.date)});
+                  s.setNote(c.date, c.note ?? "");
+                  const updated = useStore
+                    .getState()
+                    .weeks.find((w) => w.id === week.id)!;
+                  const after = race(updated, grid);
+                  const i = dates.indexOf(c.date);
+                  setAnswer({
+                    day: c,
+                    position: [
+                      result.positionsByDay.you[i],
+                      after.positionsByDay.you[i],
+                    ],
+                    wear: [result.wearByDay[i], after.wearByDay[i]],
+                    line: engineerLine(updated, c.date),
+                  });
                   setHomeView("track");
                   window.history.replaceState(
                     null,
@@ -309,7 +320,9 @@ export function Dashboard() {
             ) : null}
           </>
         )}
-        {answer && panel==="home" && !finished && <AnswerCard answer={answer} dismiss={dismissAnswer}/>}
+        {answer && panel === "home" && !finished && (
+          <AnswerCard answer={answer} dismiss={dismissAnswer} />
+        )}
         <Debug />
         {(debug || (watch && !ended)) && <ReplayControls playback={playback} />}
       </main>

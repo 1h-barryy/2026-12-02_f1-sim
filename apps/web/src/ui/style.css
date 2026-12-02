@@ -306,3 +306,178 @@ nav b {
     right: 8px;
   }
 }
+
+.setup,
+.check-sheet,
+.stats {
+  width: min(425px, 100%);
+  max-height: calc(100dvh - 200px);
+}
+.panel .focus-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+}
+.panel .focus-field input {
+  margin: 0;
+}
+.focus-dot,
+.sector-tag i {
+  display: inline-block;
+  width: 0.65em;
+  height: 0.65em;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.slot-0 {
+  background: #4c82a5;
+}
+.slot-1 {
+  background: #c07750;
+}
+.slot-2 {
+  background: #7773a2;
+}
+.modes,
+.feel-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+.modes button {
+  padding: 8px 2px;
+}
+.modes small {
+  display: block;
+  font-size: 11px;
+}
+.panel .hint {
+  margin: 0 0 4px;
+  width: 100%;
+}
+.pit-grid,
+.rhythm-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 2.5em repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+  font-size: 12px;
+}
+.pit-grid small,
+.rhythm-grid small,
+.sector-row legend,
+.feel-choices button,
+.sector-tag,
+.rhythm-cell {
+  text-transform: capitalize;
+}
+.pit-grid b,
+.rhythm-grid b {
+  text-align: left;
+}
+.pit-grid button {
+  min-height: 28px;
+  padding: 3px;
+}
+.feel-choices {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.great {
+  --feel: #76519e;
+  --tint: #eae1f5;
+}
+.good {
+  --feel: #39754b;
+  --tint: #daecd9;
+}
+.okay {
+  --feel: #84621b;
+  --tint: #f5eac5;
+}
+.drained {
+  --feel: #a74943;
+  --tint: #f2ddd8;
+}
+button.feel,
+.rhythm-cell {
+  background: var(--tint, #eef1eb);
+  color: var(--feel, #536055);
+  border: 1px solid transparent;
+}
+button.feel[aria-pressed="true"] {
+  background: var(--feel);
+  color: white;
+  border-color: var(--feel);
+  box-shadow: inset 0 0 0 2px white;
+}
+.sector-options {
+  margin-top: 3px;
+  gap: 3px;
+}
+.sector-options button {
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  padding: 5px 8px;
+}
+.sector-options i,
+.stats li i {
+  margin-right: 5px;
+}
+.answer {
+  padding: 0;
+}
+.answer button {
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  border: 0;
+  padding: 12px 15px;
+  display: grid;
+  gap: 6px;
+}
+.answer button span {
+  font-size: 13px;
+}
+.answer-sectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sector-tag i {
+  background: var(--feel, #94978a);
+  margin-right: 3px;
+}
+.stats ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.stats li {
+  padding: 6px 0;
+  border-bottom: 1px solid #d6ded2;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.stats li b {
+  float: right;
+  margin-left: 8px;
+}
+.stats p {
+  margin: 4px 0;
+}
+.rhythm-cell {
+  border-radius: 3px;
+  padding: 5px 2px;
+}
+.setup .actions,
+.check-sheet .actions {
+  position: sticky;
+  bottom: -16px;
+  background: #fafaf2;
+  padding: 8px 0;
+}
