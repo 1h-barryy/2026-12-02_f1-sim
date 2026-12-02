@@ -240,3 +240,8 @@ nav b {
     width: 100%;
   }
 }
+
+.dashboard {
+  position: relative;
+  z-index: 1;
+}

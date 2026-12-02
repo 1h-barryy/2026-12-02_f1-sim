@@ -12,6 +12,7 @@ vi.mock("../world", () => ({
 }));
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, "", "/");
   useStore.getState().reset();
 });
 const click = (name: string) =>
@@ -66,4 +67,22 @@ it("starts playback and keeps a saved new setup open after reload", () => {
   expect(screen.queryByText("Watch the race")).toBeNull();
   click("Daily check-in");
   expect(screen.getByText("Save check-in")).toBeTruthy();
+});
+
+it("keeps an unacknowledged rollover result through reload until Continue", () => {
+  const w = newWeek(weekId(subWeeks(parseISO(today()), 1)));
+  useStore.setState({ weeks: [w] });
+  render(<Dashboard />);
+  expect(screen.getByText("Watch the race")).toBeTruthy();
+  cleanup();
+  render(<Dashboard />);
+  expect(screen.getByText("Watch the race")).toBeTruthy();
+  expect(
+    screen.getByText("One thing to take into the next race?"),
+  ).toBeTruthy();
+  click("Continue");
+  cleanup();
+  render(<Dashboard />);
+  expect(screen.queryByText("Watch the race")).toBeNull();
+  expect(screen.getByText("Save setup")).toBeTruthy();
 });

@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
-import { parseISO, subWeeks } from "date-fns";
+import { useState, useEffect, useMemo } from "react";
+import { parseISO, subWeeks, differenceInCalendarWeeks } from "date-fns";
 import { today, weekId, weekDates } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
 import { race } from "../engine/race";
-import { ghosts } from "../engine/ghosts";
+import { season } from "../engine/ghosts";
 import { Setup, CheckIn, dayName } from "./Forms";
 import { Result } from "./Result";
 import { Stats } from "./Stats";
@@ -12,61 +12,121 @@ import { usePlayback } from "../world/usePlayback";
 import { Debug } from "./Debug";
 import "./style.css";
 export function Dashboard() {
-  const s = useStore(),
-    date = today(s.offset),
-    id = weekId(parseISO(date)),
-    saved = s.weeks.find((w) => w.id === id),
-    week = saved ?? newWeek(id);
-  const [panel, open] = useState("home"),
-    [edit, setEdit] = useState(date),
-    [watch, showRace] = useState(false);
-  const playback = usePlayback();
-  const dates = weekDates(id),
-    history = s.weeks.filter((w) => w.status === "finished" && w.id < id),
-    grid = ghosts(history),
-    result = race(week, grid);
-  const prior = s.weeks.find(
-    (w) => w.id === weekId(subWeeks(parseISO(date), 1)),
-  );
-  const unfinished = s.weeks.find((w) => w.status === "open" && w.id < id);
+  const s = useStore();
+  const [, refreshDate] = useState(0);
   useEffect(() => {
-    if (unfinished)
-      useStore.setState((state) => ({
-        weeks: state.weeks.map((w) =>
-          w.id === unfinished.id ? { ...w, status: "finished" } : w,
-        ),
-      }));
-  }, [unfinished]);
-  const [dismissed, dismiss] = useState(""),
-    finished =
-      week.status === "finished"
-        ? week
-        : !saved && prior?.status === "finished" && prior.id !== dismissed
-          ? prior
-          : undefined;
-  const viewing = finished && finished.id !== dismissed,
-    showSetup = panel === "setup" || (!saved && panel === "home" && !viewing);
-  const finishedGrid = finished
-      ? ghosts(s.weeks.filter((w) => w.id < finished.id))
-      : grid,
-    finishedRace = finished ? race(finished, finishedGrid) : result;
+    const refresh = () => refreshDate((n) => n + 1);
+    const timer = window.setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  const date = today(s.offset),
+    id = weekId(parseISO(date)),
+    saved = s.weeks.find((w) => w.id === id);
+  const week = useMemo(() => saved ?? newWeek(id), [id, saved]);
+  const dates = weekDates(id),
+    day = dates.indexOf(date) + 1;
+  const [panel, open] = useState(location.hash === "#setup" ? "setup" : "home"),
+    [homeView, setHomeView] = useState<"track" | "garage">("track"),
+    [edit, setEdit] = useState(date),
+    [watch, showRace] = useState(false),
+    [resultId, showResult] = useState(
+      location.hash.startsWith("#result/") ? location.hash.slice(8) : "",
+    );
+  const priorId = weekId(subWeeks(parseISO(date), 1)),
+    prior = s.weeks.find((w) => w.id === priorId);
+  const { history: all, grid: nextGrid } = useMemo(
+    () => season(s.weeks.filter((w) => w.id <= id)),
+    [s.weeks, id],
+  );
+  const currentRace = all.find((entry) => entry.week.id === id);
+  const grid = currentRace?.grid ?? nextGrid;
+  const result = useMemo(
+    () => currentRace?.result ?? race(week, grid),
+    [currentRace, week, grid],
+  );
+  const finished =
+    currentRace ?? all.find((entry) => entry.week.id === resultId);
+  const playback = usePlayback(day),
+    { seek, play } = playback;
+  useEffect(() => {
+    if (!watch) {
+      seek(day);
+      play(false);
+    }
+  }, [day, id, watch, seek, play]);
+  useEffect(() => {
+    if (saved) return;
+    const hadHistory = s.weeks.some((w) => w.id < id);
+    s.rollover(id);
+    showRace(false);
+    showResult(hadHistory ? priorId : "");
+    window.history.replaceState(
+      null,
+      "",
+      hadHistory ? "#result/" + priorId : "#setup",
+    );
+    open("setup");
+  }, [saved, id, priorId, s.weeks, s.rollover]);
+  function next() {
+    if (finished?.week.id === id) {
+      s.nextWeek();
+      s.rollover(weekId(parseISO(today(useStore.getState().offset))));
+    }
+    window.history.replaceState(null, "", "#setup");
+    setHomeView("garage");
+    showResult("");
+    showRace(false);
+    play(false);
+    open("setup");
+  }
   function check(d: string) {
     setEdit(d);
     open("check");
   }
-  const all = s.weeks
-    .filter((w) => w.status === "finished")
-    .map((w) => ({
-      week: w,
-      result: race(w, ghosts(s.weeks.filter((h) => h.id < w.id))),
-    }));
+  const ended = watch && playback.day === 7;
+  const outcome = ended ? finished?.result.outcome : undefined;
+  const monday = dates[0];
+  const marks = useMemo(
+    () =>
+      all.map(({ week: w, result: r }) => ({
+        ageInWeeks: differenceInCalendarWeeks(
+          parseISO(monday),
+          parseISO(weekDates(w.id)[0]),
+          { weekStartsOn: 1 },
+        ),
+        quality:
+          r.outcome === "dnf"
+            ? 0
+            : 1 -
+              (r.finalPosition - 1) /
+                Math.max(1, Object.keys(r.positionsByDay).length - 1),
+      })),
+    [all, monday],
+  );
   return (
     <>
       <World
         playback={playback}
-        view={watch ? "track" : "garage"}
-        result={watch ? finishedRace : result}
-        ghostTimes={watch ? finishedGrid : grid}
+        view={
+          outcome === "podium"
+            ? "podium"
+            : outcome
+              ? "garage"
+              : watch
+                ? "track"
+                : homeView
+        }
+        result={watch && finished ? finished.result : result}
+        ghostTimes={watch && finished ? finished.grid : grid}
+        outcome={outcome}
+        tireMarks={marks}
+        onCarClick={() => {
+          if (!finished) check(date);
+        }}
       />
       <main className="dashboard">
         <header>
@@ -95,7 +155,7 @@ export function Dashboard() {
             return (
               <button
                 key={d}
-                disabled={d > date || week.status === "finished"}
+                disabled={d > date || !!finished}
                 aria-current={d === date ? "date" : undefined}
                 onClick={() => check(d)}
               >
@@ -109,16 +169,10 @@ export function Dashboard() {
           })}
         </nav>
         <div className="toolbar">
-          <button
-            disabled={week.status === "finished"}
-            onClick={() => open("setup")}
-          >
+          <button disabled={!!finished} onClick={() => open("setup")}>
             Car setup
           </button>
-          <button
-            disabled={week.status === "finished"}
-            onClick={() => check(date)}
-          >
+          <button disabled={!!finished} onClick={() => check(date)}>
             Daily check-in
           </button>
         </div>
@@ -129,31 +183,41 @@ export function Dashboard() {
             history={all}
             close={() => open("home")}
           />
-        ) : viewing && finished ? (
+        ) : watch && !ended ? (
+          <section className="panel">
+            <div className="row">
+              <strong>
+                Race replay · Lap {Math.min(7, Math.floor(playback.day) + 1)} of
+                7
+              </strong>
+              <button onClick={next}>Continue</button>
+            </div>
+          </section>
+        ) : finished ? (
           <Result
-            key={finished.id}
-            week={finished}
-            result={finishedRace}
-            save={(line) => s.setCarryLine(line, finished.id)}
+            key={finished.week.id}
+            week={finished.week}
+            result={finished.result}
+            save={(line) => s.setCarryLine(line, finished.week.id)}
             watch={() => {
-              playback.seek(0);
-              playback.play(true);
+              seek(0);
+              play(true);
               showRace(true);
             }}
-            next={() => {
-              playback.play(false);
-              showRace(false);
-              dismiss(finished.id);
-              open("home");
-            }}
+            next={next}
           />
-        ) : showSetup ? (
+        ) : panel === "setup" ? (
           <Setup
             key={id}
             week={week}
             carry={prior?.carryLine}
             onSave={(m, d) => {
               s.setSetup(m, d);
+              window.history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
               open("home");
             }}
           />
@@ -164,6 +228,12 @@ export function Dashboard() {
             entry={week.checkIns.find((c) => c.date === edit)}
             onSave={(c) => {
               s.checkIn(c);
+              setHomeView("track");
+              window.history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
               open("home");
             }}
             onClose={() => open("home")}
