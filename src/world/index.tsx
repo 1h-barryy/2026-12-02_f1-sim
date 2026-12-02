@@ -6,25 +6,6 @@ import type { GhostTimes } from "../engine/race";
 import { Camera, Car, Confetti, Terrain, type View } from "./Scene";
 import { TireMarks, type Mark } from "./TireMarks";
 import { usePlayback } from "./usePlayback";
-const ids = ["you", "lastWeek", "bestWeek", "average", "rookie"];
-const demo: RaceResult = {
-  weekId: "demo",
-  lapTimes: Array(7).fill(90),
-  wearByDay: Array(7).fill(0),
-  positionsByDay: Object.fromEntries(
-    ids.map((id, i) => [id, Array(7).fill(i + 1)]),
-  ),
-  finalPosition: 1,
-  outcome: "podium",
-};
-const demoTimes = Object.fromEntries(
-  ids
-    .slice(1)
-    .map((id, i) => [
-      id,
-      Array.from({ length: 7 }, (_, d) => (91 + i) * (d + 1)),
-    ]),
-);
 function Meter() {
   const [value, set] = useState(""),
     time = useRef(0),
@@ -63,28 +44,26 @@ function Meter() {
 }
 interface Props {
   view?: View;
-  result?: RaceResult;
-  ghostTimes?: GhostTimes;
-  playback?: ReturnType<typeof usePlayback>;
+  result: RaceResult;
+  ghostTimes: GhostTimes;
+  playback: ReturnType<typeof usePlayback>;
   outcome?: RaceResult["outcome"];
   tireMarks?: Mark[];
   onCarClick?: () => void;
 }
 export function World({
   view = "track",
-  result = demo,
-  ghostTimes = demoTimes,
-  playback,
+  result,
+  ghostTimes,
+  playback: controls,
   outcome,
   tireMarks = [],
   onCarClick,
 }: Props) {
-  const fallback = usePlayback(3),
-    controls = playback ?? fallback;
   const debug = new URLSearchParams(location.search).get("debug") === "1";
   return (
     <>
-      <div style={{ position: "fixed", inset: 0, zIndex: -1 }}>
+      <div style={{ position: "fixed", inset: 0, zIndex: 0 }}>
         <Canvas shadows camera={{ position: [11, 17, 19], fov: 38 }}>
           <color attach="background" args={["#e0e5de"]} />
           <hemisphereLight intensity={2} args={["#fff8ec", "#a1aaa0"]} />

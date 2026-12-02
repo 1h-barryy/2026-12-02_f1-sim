@@ -1,11 +1,22 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { parseISO } from "date-fns";
+import { differenceInCalendarDays, nextMonday, parseISO } from "date-fns";
 import type { Week, Mode, DayCheckIn } from "./types";
 import { today, weekId } from "./dates";
 import { fakeHistory } from "./fakeHistory";
-export function newWeek(id: string): Week {
-  return { id, status: "open", mode: "balanced", pitDays: [], checkIns: [] };
+import { advanceWeeks, newWeek } from "./rollover";
+export { newWeek } from "./rollover";
+const params = new URLSearchParams(location.search);
+const initialOffset =
+  params.get("debug") === "1" ? Number(params.get("offset") || 0) : 0;
+function debugOffset(offset: number) {
+  const url = new URL(location.href);
+  if (url.searchParams.get("debug") === "1") {
+    if (offset) url.searchParams.set("offset", String(offset));
+    else url.searchParams.delete("offset");
+    window.history.replaceState(null, "", url);
+  }
+  return offset;
 }
 interface State {
   weeks: Week[];
@@ -14,6 +25,8 @@ interface State {
   checkIn: (day: DayCheckIn) => void;
   setCarryLine: (text: string, id?: string) => void;
   finishWeek: () => void;
+  rollover: (id: string) => void;
+  nextWeek: () => void;
   nextDay: () => void;
   fill: () => void;
   reset: () => void;
@@ -32,7 +45,7 @@ export const useStore = create<State>()(
       }
       return {
         weeks: [],
-        offset: 0,
+        offset: initialOffset,
         setSetup: (mode, pitDays) => update((w) => ({ ...w, mode, pitDays })),
         checkIn: (day) =>
           update(
@@ -45,7 +58,17 @@ export const useStore = create<State>()(
         setCarryLine: (carryLine, id) =>
           update((w) => ({ ...w, carryLine }), id),
         finishWeek: () => update((w) => ({ ...w, status: "finished" })),
-        nextDay: () => set((s) => ({ offset: s.offset + 1 })),
+        rollover: (id) => set((s) => ({ weeks: advanceWeeks(s.weeks, id) })),
+        nextWeek: () =>
+          set((s) => ({
+            offset: debugOffset(
+              differenceInCalendarDays(
+                nextMonday(parseISO(today(s.offset))),
+                new Date(),
+              ),
+            ),
+          })),
+        nextDay: () => set((s) => ({ offset: debugOffset(s.offset + 1) })),
         fill: () => {
           const past = fakeHistory(6, 42, today(get().offset));
           set((s) => ({
@@ -55,7 +78,7 @@ export const useStore = create<State>()(
             ],
           }));
         },
-        reset: () => set({ weeks: [], offset: 0 }),
+        reset: () => set({ weeks: [], offset: debugOffset(0) }),
       };
     },
     {
