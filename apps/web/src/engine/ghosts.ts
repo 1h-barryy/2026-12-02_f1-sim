@@ -1,8 +1,8 @@
 import type { Week, RaceResult } from "../data/types";
 import { config } from "./config";
 import { lapTime, race, totals, type GhostTimes } from "./race";
-import { lapScore, type Score } from "./lapScore";
-export function season(weeks: Week[], score: Score = lapScore) {
+import { sectorScore, type Score } from "./sectorScore";
+export function season(weeks: Week[], score: Score = sectorScore) {
   const history: { week: Week; result: RaceResult; grid: GhostTimes }[] = [];
   const rookie = totals(Array(7).fill(lapTime(config.rookieScore, 0)));
   let grid: GhostTimes = { rookie };
@@ -30,6 +30,6 @@ export function season(weeks: Week[], score: Score = lapScore) {
   }
   return { history, grid };
 }
-export function ghosts(weeks: Week[], score: Score = lapScore) {
+export function ghosts(weeks: Week[], score: Score = sectorScore) {
   return season(weeks, score).grid;
 }

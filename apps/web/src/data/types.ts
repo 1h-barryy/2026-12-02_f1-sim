@@ -1,22 +1,28 @@
 export type Mode = "push" | "balanced" | "easy";
 export type CarId = "you" | "lastWeek" | "bestWeek" | "average" | "rookie";
+export const sectorIds = ["morning", "afternoon", "evening"] as const;
+export type SectorId = typeof sectorIds[number];
+export const feels = ["great", "good", "okay", "drained"] as const;
+export type Feel = typeof feels[number];
+export interface FocusItem { id: string; text: string; colorSlot: 0|1|2 }
+export interface SectorEntry { feel: Feel; isBreak: boolean; focusId?: string }
 export interface DayCheckIn {
   date: string;
-  energy: 1 | 2 | 3 | 4 | 5;
-  onPlan: "no" | "partly" | "yes";
-  rested: boolean;
+  sectors: Partial<Record<SectorId, SectorEntry>>;
   note?: string;
 }
 export interface Week {
   id: string;
   mode: Mode;
-  pitDays: string[];
+  focus: FocusItem[];
+  pitSectors: {date:string; sector:SectorId}[];
   checkIns: DayCheckIn[];
   carryLine?: string;
   status: "open" | "finished";
 }
 export interface RaceResult {
   weekId: string;
+  sectorScores: number[][];
   lapTimes: number[];
   wearByDay: number[];
   positionsByDay: Record<string, number[]>;

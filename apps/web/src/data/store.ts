@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { differenceInCalendarDays, nextMonday, parseISO } from "date-fns";
-import type { Week, Mode, DayCheckIn } from "./types";
+import type { Week, Mode, DayCheckIn, SectorEntry, SectorId } from "./types";
 import { today, weekId } from "./dates";
 import { fakeHistory } from "./fakeHistory";
 import { advanceWeeks, newWeek } from "./rollover";
@@ -23,8 +23,9 @@ interface State {
   dismissIntro: () => void;
   weeks: Week[];
   offset: number;
-  setSetup: (mode: Mode, pitDays: string[]) => void;
-  checkIn: (day: DayCheckIn) => void;
+  setSetup: (mode: Mode, focus: Week["focus"], pitSectors: Week["pitSectors"]) => void;
+  logSector: (date: string, sector: SectorId, entry: SectorEntry) => void;
+  setNote: (date:string, text:string) => void;
   setCarryLine: (text: string, id?: string) => void;
   finishWeek: () => void;
   rollover: (id: string) => void;
@@ -45,20 +46,20 @@ export const useStore = create<State>()(
           ].sort((a, b) => a.id.localeCompare(b.id)),
         }));
       }
+      function updateDay(date:string, edit:(day:DayCheckIn)=>DayCheckIn) {
+        update(w => {
+          const day = w.checkIns.find(c=>c.date===date) ?? {date,sectors:{}};
+          return {...w,checkIns:[...w.checkIns.filter(c=>c.date!==date),edit(day)].sort((a,b)=>a.date.localeCompare(b.date))};
+        },weekId(parseISO(date)));
+      }
       return {
         introSeen: false,
         dismissIntro: () => set({ introSeen: true }),
         weeks: [],
         offset: initialOffset,
-        setSetup: (mode, pitDays) => update((w) => ({ ...w, mode, pitDays })),
-        checkIn: (day) =>
-          update(
-            (w) => ({
-              ...w,
-              checkIns: [...w.checkIns.filter((c) => c.date !== day.date), day],
-            }),
-            weekId(parseISO(day.date)),
-          ),
+        setSetup: (mode, focus, pitSectors) => update(w => ({...w, mode, focus:focus.slice(0,3), pitSectors})),
+        logSector: (date, sector, entry) => updateDay(date, day => ({...day, sectors: {...day.sectors,[sector]:entry}})),
+        setNote: (date,note) => updateDay(date, day => ({...day,note})),
         setCarryLine: (carryLine, id) =>
           update((w) => ({ ...w, carryLine }), id),
         finishWeek: () => update((w) => ({ ...w, status: "finished" })),
@@ -87,8 +88,8 @@ export const useStore = create<State>()(
       };
     },
     {
-      name: "f1-world-v1",
-      version: 1,
+      name: "f1-world-v2",
+      version: 2,
       partialize: (s) => ({ weeks: s.weeks, introSeen: s.introSeen }),
     },
   ),

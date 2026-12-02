@@ -2,7 +2,7 @@ import { addWeeks, parseISO } from "date-fns";
 import type { Week } from "./types";
 import { weekDates, weekId } from "./dates";
 export function newWeek(id: string): Week {
-  return { id, status: "open", mode: "balanced", pitDays: [], checkIns: [] };
+  return { id, status: "open", mode: "balanced", focus: [], pitSectors: [], checkIns: [] };
 }
 export function advanceWeeks(weeks: Week[], id: string): Week[] {
   const latest = weeks.at(-1);
