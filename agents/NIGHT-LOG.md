@@ -89,6 +89,13 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 
 ## Milestone 2
 
+### Summary
+
+- M2-01 through M2-04 are complete on night/2026-12-02. Plan focus items and pit sectors, check in by sector, see the car run a lap, then review Your week.
+- Six isolated demo presets cover first use, midweek, podium, finish, DNF and season history. Debug and demo shortcuts support next day, finish, replay and speeds up to 8x.
+- pnpm check passed with 41 tests passing and 9 scoring TODOs for Barry. Chrome verified the 390 px form, desktop week view, drag-to-pit, sector flashes, six production demo URLs and real-save isolation on exit.
+- Barry's sector score returns 0.5. Tire wear, position and race outcome are calculated. The shader remains a placeholder. Barry reviews and merges the integration PR.
+
 ### Preparation
 
 - Fetched origin/main at 7063446. The root drop was f1-v2-docs.zip plus an untracked agents/TASKS-M1.md on the older checkout. Kept the tracked M1 file from origin/main. The ignored .DS_Store was Finder metadata. Removed the archive and extraction directory after verifying one match for each v2 document.
@@ -120,3 +127,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - pnpm check passed with 31 tests passing and 9 todo after connecting the screens. Chrome pointer-dragged the car into the pit box. The afternoon row opened with a break selected and saved alongside the morning feel. See agents/screenshots/M2-03-lap.jpg and M2-03-break.jpg.
 - Independent review found a visible lane edge that rejected drops. Hit testing now uses the paving triangles, with regression checks on both edges. The podium was shifted to clear the lane.
 - Local time before noon selects morning, before 18:00 selects afternoon, and later selects evening. A fresh pit row starts with Okay; an existing feel is preserved. No open world findings.
+
+### M2-04 - Done
+
+- Branch a/M2-04-demo. Each preset has a separate storage key; leaving a demo clears that preset and returns to the real save. Edits survive a reload in demo. Seeded outcomes come from the engine.
+- pnpm check passed with 41 tests passing and 9 todo. Chrome opened all six URLs under the production base path. Exit demo restored the byte-identical real save after every preset. The podium replay ran at 8x; the season showed ten finishes. See agents/screenshots/M2-04-demo.jpg.
+- Independent review identified date drift between visits and a direct storage access that failed with storage disabled. Demo persistence now records the simulated calendar date. A rollover regression and a Chrome check with storage blocked verified both fixes.
+- Midweek and season open on Wednesday; completed races open on Sunday. First use begins on Monday. Shortcuts leave typing and browser modifier commands alone. Vite reports its existing bundle-size warning for the 3D app.
