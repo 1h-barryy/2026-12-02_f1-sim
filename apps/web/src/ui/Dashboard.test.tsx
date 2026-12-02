@@ -239,3 +239,23 @@ it("prefills only the dragged pit sector and preserves an existing feel", () => 
     sectors: { morning: { feel: "drained", isBreak: true } },
   });
 });
+
+it("runs debug keyboard controls and leaves form typing alone", () => {
+  window.history.replaceState(null, "", "/?debug=1");
+  useStore.getState().setSetup("balanced", [], []);
+  render(<Dashboard />);
+  click("Daily check-in");
+  fireEvent.keyDown(screen.getByRole("textbox"), { key: "n" });
+  expect(useStore.getState().offset).toBe(0);
+  click("Cancel");
+  fireEvent.keyDown(window, { key: "8" });
+  expect(
+    screen.getByRole("button", { name: "8x" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  fireEvent.keyDown(window, { key: "r" });
+  expect(screen.getByText("Race playing")).toBeTruthy();
+  fireEvent.keyDown(window, { key: "n" });
+  expect(useStore.getState().offset).toBe(1);
+  fireEvent.keyDown(window, { key: "f" });
+  expect(useStore.getState().weeks.at(-1)?.status).toBe("finished");
+});

@@ -16,6 +16,7 @@ import { AnswerCard, type Answer } from "./Answer";
 import { sectorForHour } from "../world/sectors";
 import { sectorIds, type DayCheckIn, type SectorId } from "../data/types";
 import { engineerLine } from "../engine/engineer";
+import { demoPreset, exitDemoUrl } from "../data/demo";
 import { Result } from "./Result";
 
 import { World } from "../world";
@@ -36,7 +37,9 @@ export function Dashboard() {
     return () => window.clearTimeout(timer);
   }, [answer, dismissAnswer]);
   const s = useStore();
+  const { weeks, rollover, nextDay, finishWeek } = s;
   const intro = !s.weeks.length && !s.introSeen;
+  const demo = demoPreset(location.search);
   const debug = new URLSearchParams(location.search).get("debug") === "1";
   const [, refreshDate] = useState(0);
   useEffect(() => {
@@ -85,8 +88,8 @@ export function Dashboard() {
   }, [day, id, watch, seek, play]);
   useEffect(() => {
     if (intro || saved) return;
-    const hadHistory = s.weeks.some((w) => w.id < id);
-    s.rollover(id);
+    const hadHistory = weeks.some((w) => w.id < id);
+    rollover(id);
     showRace(false);
     showResult(hadHistory ? priorId : "");
     window.history.replaceState(
@@ -95,8 +98,51 @@ export function Dashboard() {
       hadHistory ? "#result/" + priorId : "#setup",
     );
     open("setup");
-  }, [intro, saved, id, priorId, s.weeks, s.rollover]);
+  }, [intro, saved, id, priorId, weeks, rollover]);
+  const { setSpeed } = playback;
+  const startReplay = useCallback(() => {
+    open("home");
+    seek(0);
+    play(true);
+    showRace(true);
+  }, [play, seek]);
+  useEffect(() => {
+    if (!debug && !demo) return;
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.repeat ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.closest("input,textarea,select")))
+      )
+        return;
+      const key = e.key.toLowerCase();
+      if (key === "n") {
+        showRace(false);
+        nextDay();
+      } else if (key === "f") {
+        showRace(false);
+        finishWeek();
+      } else if (key === "r" && !intro) startReplay();
+      else if (["1", "2", "4", "8"].includes(key)) setSpeed(Number(key));
+      else return;
+      e.preventDefault();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [debug, demo, intro, nextDay, finishWeek, startReplay, setSpeed]);
+  useEffect(() => {
+    if (watch && !finished && playback.day === 7) showRace(false);
+  }, [watch, finished, playback.day]);
   function next() {
+    if (watch && !finished) {
+      showRace(false);
+      open("home");
+      return;
+    }
     if (finished?.week.id === id) {
       s.nextWeek();
       s.rollover(weekId(parseISO(today(useStore.getState().offset))));
@@ -164,6 +210,19 @@ export function Dashboard() {
         inPit={!finished && panel === "pit"}
       />
       <main className="dashboard">
+        {demo && (
+          <div className="demo-badge">
+            <strong>Demo</strong>
+            <button
+              onClick={() => {
+                useStore.persist?.clearStorage();
+                location.replace(exitDemoUrl(location.href));
+              }}
+            >
+              Exit demo
+            </button>
+          </div>
+        )}
         {intro ? (
           <section className="panel intro-card">
             <h1>Your week is a race.</h1>
@@ -268,11 +327,7 @@ export function Dashboard() {
                 week={finished.week}
                 result={finished.result}
                 save={(line) => s.setCarryLine(line, finished.week.id)}
-                watch={() => {
-                  seek(0);
-                  play(true);
-                  showRace(true);
-                }}
+                watch={startReplay}
                 next={next}
               />
             ) : panel === "setup" ? (
@@ -335,7 +390,9 @@ export function Dashboard() {
           <AnswerCard answer={answer} dismiss={dismissAnswer} />
         )}
         <Debug />
-        {(debug || (watch && !ended)) && <ReplayControls playback={playback} />}
+        {(debug || demo || (watch && !ended)) && (
+          <ReplayControls playback={playback} />
+        )}
       </main>
     </>
   );
