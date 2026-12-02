@@ -1,4 +1,4 @@
-# F1 Interactive World - Asset List and Tiers (v1.0)
+# F1 Interactive World - Asset List and Tiers (v1.1)
 
 **Owner / final approval:** Barry
 **Last updated:** 2026-12-02
@@ -61,6 +61,8 @@ What: things that fill the world and should recede: barriers, tire walls, grands
   - Max tris: 4,000
   - Priority: P1
   - Notes: one mesh, no separate wheels unless they spin (they should: wheels as separate named nodes). Livery parts are separate named nodes so growth can switch them on.
+  - Notes: modern ground-effect F1 car (2022-2026 era shapes: sidepod undercuts, floor edge, wing endplates), smooth low poly with visible aero detail, original design.
+  - Named nodes: 4 wheels (spin), 2 front steering pivots, rear wing flap (hinge pivot), front wing flap (hinge pivot), rear light.
   - Made by the pipeline for now (decided 2026-12-02). As the most important asset it gets its own detailed brief: more instructions, more detail and color detail than any other T1 asset. Hand-made in Maya stays a later option.
 
 ### 3.2 Garage (home screen)
@@ -224,3 +226,8 @@ For each shot below, show T1 detail clearly and let T3 recede. Same team identit
 4. Podium with trophy
 5. Close-up of the hero car (the most important single image)
 6. One mood image: the same diorama in evening light
+
+## 7. Proposed, not approved
+
+- Marshal with flag (T2).
+- TV helicopter or blimp circling (T3, ambient motion).

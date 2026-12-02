@@ -1,4 +1,4 @@
-# F1 Interactive World - Art Direction & Art Checks (v1.0)
+# F1 Interactive World - Art Direction & Art Checks (v1.1)
 
 **Owner / final art approval:** Barry
 **Last updated:** 2026-12-02
@@ -10,7 +10,7 @@ The goal is a Bruno Simon-level sense of craft: a small world that feels **made*
 
 ## 1. Style in one paragraph
 
-A miniature F1 paddock on a tabletop. Big, clean, flat color fields; chunky toy proportions; small chamfers on every hard edge so light catches them; soft baked shadows that give simple shapes weight; a restrained palette with one loud team color. Detail is rare and deliberate, concentrated where the eye should go (the car, the pit box, the podium). Playful, never childish. Nothing photoreal, no noise textures, no random asset-pack look.
+Tactile diorama low poly. A miniature F1 paddock on a tabletop draws on Bruno Simon and Circuit Superstars. Bold, saturated, high-contrast color blocks frame soft, smooth forms. Detail belongs on hero pieces. Soft light and baked ambient occlusion (AO) give simple shapes weight. "Minimal form, rich juice" means investing craft in motion, small mechanical animations and effects. The miniature feels playful, never childish or photoreal.
 
 ## 2. Reference board
 
@@ -21,6 +21,9 @@ Agents use references to **extract a principle**, never to copy a design. Each r
 - **Bruno Simon's portfolio** (bruno-simon.com)
   - Take this: The core target: flat color blocks, baked lighting giving soft weight, toy-car physicality, playful object interactions, world as interface
   - Don't take: His specific car, layout, branding
+- Circuit Superstars
+  - Take its toy-car racing readability from a high camera and chunky track pieces.
+  - Leave its cars and tracks with their creators.
 - **Messenger by Abeto** (messenger.abeto.co)
   - Take this: A tiny cohesive world that feels alive through small ambient motion; restraint in palette
   - Don't take: Planet layout, characters
@@ -50,9 +53,9 @@ Agents use references to **extract a principle**, never to copy a design. Each r
 
 ### 2.3 How references are used (iteration loop)
 
-1. **Collect:** two kinds of references go in `references/`:
+1. **Collect:** two kinds of references go in repo-root `references/`:
    - **Existing work** (screenshots of the references above), each with a one-line note: *what idea this shows*.
-   - **Generated reference images** from Agent R, showing what *our* app could look like. Barry picks favorites; picked images guide the palette and the first models.
+   - **Generated reference images** by Barry, showing what *our* app could look like. Barry picks favorites; picked images guide the palette and the first models.
 2. **Extract:** write the principle as a rule in this doc (sections 3-4), so it becomes testable.
 3. **Apply:** build our version.
 4. **Compare:** contact sheet places our render beside 2-3 references (section 5.3). The question is "does ours hold up next to these in craft?", not "does it look the same?"
@@ -61,70 +64,31 @@ Agents use references to **extract a principle**, never to copy a design. Each r
 ## 3. Global style rules
 
 ### 3.1 Palette
-- **One palette texture** `art/palette/palette.png` (e.g. 16x16 cells of 8 px) + `palette.json` mapping slot names -> hex -> role.
-- 12-16 working colors max:
-  - **Team primary** (the one loud color), **team secondary**, **team accent**
-  - **Asphalt**, **kerb red**, **kerb white**, **grass**, **run-off**
-  - **Concrete light/dark** (buildings), **metal** (pit equipment)
-  - **Sky/ambient** colors (not on meshes)
-  - **Ghost** tint (used with transparency)
-- Every mesh's UVs land on palette cells. No other textures on the base color channel.
-- Saturation rule: only team colors and kerbs are high-saturation. Environment stays mid/low saturation so cars pop.
+
+Use bold saturated fields like Bruno Simon. Value, hue contrast and area establish hierarchy. The car must be the first thing you see. Use at most 16 working colors. The shared palette.png contains flat cells (including gold, silver and bronze) and gradient strips for team primary, asphalt, grass, ground and light-to-shadow neutral. Each UV island stays inside one cell or strip with a one-pixel inset.
 
 ### 3.2 Form
-- **Chunky toy proportions.** Wheels ~15-20% oversized relative to a real F1 car; body slightly shortened. The car should read as a toy you'd pick up.
-- **Chamfer every hard silhouette edge** (one bevel segment, ~2-4% of the object's smallest dimension). This is the single biggest "crafted vs assembled" signal.
-- **Flat shading** with hard normals on chamfers; no smooth-shaded blobs.
-- **Silhouettes first:** every asset must be identifiable as a black silhouette at 64 px.
-- **Detail budget:** large surfaces stay clean. Detail clusters at hero spots: car (livery stripes, wing endplates, tire sidewalls), pit box (tools, tire stacks), podium.
 
-### 3.3 Lighting & materials
-- Unlit/flat-shaded base + **baked AO into vertex colors** (multiplied over palette albedo) for static assets.
-- One **directional light with soft shadows** for moving objects (cars, crew). Hemisphere light for fill.
-- Time of day / weather changes **light color and sky**, never asset colors.
-- No PBR roughness/metal maps in v1. Material count per asset: 1.
+Smooth low poly. Keep wheels 15-20% oversized and the car body slightly shortened. Forms must read in silhouette at 64 px. Avoid hard facets and sharp edges that read as lines. Use smooth or weighted normals, baked AO, soft vertex lighting and gradient strips first. Add rounded bevels where the silhouette needs them, using the fewest faces that keep the form soft. Concentrate detail on hero pieces. Follow asset-list.md section 2 for rounding, color and detail per tier.
 
-### 3.4 Scale & units
-- 1 unit = 1 m in source files; the world is a diorama, so track length is compressed (one lap fits on screen at overview zoom).
-- Reference sizes live in `art/specs/` and are the only truth for dimensions.
+### 3.3 Lighting and materials
+
+Bake AO and a soft light gradient into COLOR_0. The runtime multiplies vertex colors over the palette (vertexColors). Use one material per model and no PBR maps. Give moving objects a directional light with soft shadows and hemisphere fill. Change sky and light colors for weather and time of day.
+
+### 3.4 Scale and units
+
+Build in real meters with toy proportions. The app scales all models with one WORLD_SCALE. Never scale an export to fix its size.
 
 ### 3.5 Motion
 - Everything that moves has ease-in/out; nothing linear except wheels.
 - Ambient motion is small and constant (flags, crew idle, heat shimmer). It makes the world feel alive without distracting.
 - Celebrations are short (<= 4 s) and skippable.
+- Moving parts are separate named nodes with the pivot at the hinge (wheels, steering, wing flaps, lights, flags), listed in the asset's spec.
+- Effects: VFX style (stylized 2D sprites or more realistic smoke) is open. No VFX in models.
 
-## 4. Per-asset-family specs (starting budgets)
+## 4. Asset and scene budgets
 
-- Hero car
-  - Tri budget: <= 4,000
-  - Notes: Hand-modeled; 2-3 LODs not needed at this budget
-- Ghost car
-  - Tri budget: same mesh as hero
-  - Notes: Ghost material: tint + 35-50% opacity + subtle fresnel rim
-- Track segment (straight/curve)
-  - Tri budget: <= 300
-  - Notes: Kerbs as separate chamfered blocks, alternating palette cells
-- Barrier / tire wall module
-  - Tri budget: <= 200
-  - Notes: Modular 2 m length
-- Garage module
-  - Tri budget: <= 1,500
-  - Notes: Open front, interior visible from main camera
-- Pit equipment props
-  - Tri budget: <= 300 each
-  - Notes: Tire stacks, jacks, wheel guns, toolbox
-- Grandstand module
-  - Tri budget: <= 800
-  - Notes: Crowd as simple color blocks, no people meshes
-- Trees / greenery
-  - Tri budget: <= 250
-  - Notes: Stylized, 2-3 variants
-- Podium + trophy
-  - Tri budget: <= 1,200 total
-  - Notes: Hero detail allowed
-- Crew figure
-  - Tri budget: <= 800
-  - Notes: Minimal rig (Barry)
+Every asset, its tier and budget: asset-list.md section 3.
 
 **Scene budgets (in the browser, also on a phone browser):** at most 150k triangles visible, at most 80 draw calls, one palette texture, 55+ frames per second on a laptop and smooth on a recent phone.
 
@@ -134,16 +98,16 @@ Like the environment-asset pipeline from Birdie's Chirp: **hard gates are automa
 
 ### 5.1 Level 1 - Asset hard gates (automated, `art/verify/check_asset.py`, headless Blender)
 
-- Spec match: Bounding box within ±5% of `art/specs/<asset>.yaml` dims
+- Spec match: Read art/specs/<asset>.json. Fields are name, family, tier, size_m [w,h,d], tolerance, pivot, tri_max, max_palette_cells, named_nodes [{name, pivot}] and references. Check bounds against its fractional tolerance.
 - Pivot: At spec location (e.g. bottom-center for props, track-centerline origin for segments)
 - Transforms: Scale and rotation applied
 - Tri budget: within the family budget (section 4)
 - Topology: No non-manifold edges on closed props, no loose verts, no zero-area faces, normals consistent
 - Material: Exactly one material, using `palette.png`
-- **Palette UVs**: Every UV island fits inside a single palette cell (with 1 px inset); every used cell exists in `palette.json`
-- Chamfers: Hard silhouette edges have a bevel (heuristic: no edges with dihedral angle > 75° and length > 20% of bbox without an adjacent bevel face). Warn-only; reviewed in Level 2
+- **Palette UVs**: Every UV island fits inside a single flat cell or gradient strip (with 1 px inset); every used cell exists in `palette.json`
+- Hard edges (warning only): list T1/T2 edges with split normals and a dihedral angle above 60 degrees.
 - Naming: `family_name_variant` convention; mesh and file names match
-- Export: GLB loads in three.js (`gltf-validator` with 0 errors), each approved .glb must be under 500 KB
+- Export: GLB reimports in headless Blender, each approved .glb must be under 500 KB
 - Combined size: all files in `apps/web/public/models/` together must be under 10 MB.
 - Texture: the palette is the only texture an approved asset may use.
 - Source files: each hand-made source must be under 20 MB. Never commit .blend files. This repo uses no Git LFS.
@@ -152,14 +116,14 @@ Output: `art/reports/<asset>/gates.json` + pass/fail summary.
 
 ### 5.2 Level 2 - Render checks (automated renders, partly scored)
 
-Standard local render rig in `art/verify/render_rig.blend`: fixed lights, fixed camera set, neutral background.
+art/verify/render.py builds the rig each run with fixed lighting, cameras and neutral background.
 
 - Turntable
   - How: 4 angles + 3/4 hero view
   - Pass: Produced (for review)
 - **Albedo palette compliance**
-  - How: Render a flat albedo pass, quantize
-  - Pass: 100% of object pixels within ΔE < 2 of a palette color
+  - How: Render flat albedo with vertex colors off and without antialiasing
+  - Pass: Every object pixel within Delta E 2000 < 2 of a pixel color in palette.png
 - **Silhouette**
   - How: Black-on-white render at 64 px and 256 px
   - Pass: Produced; reviewer confirms identifiable
@@ -175,7 +139,7 @@ Standard local render rig in `art/verify/render_rig.blend`: fixed lights, fixed 
 `art/verify/contact_sheet.py` produces one PNG per asset or batch:
 - Row 1: turntable + hero view
 - Row 2: silhouette 64/256, grayscale value render, albedo pass
-- Row 3: asset in context (canonical scene shot) **beside 2-3 references** from section 2 chosen for that family
+- Row 3: asset in the measured scene proxy beside references named in its spec. Leave a labeled empty slot if none are available.
 - Footer: gate results, tri count, file size
 
 ### 5.4 Level 4 - Scene checks (in the browser)
@@ -197,7 +161,7 @@ Barry reviews the contact sheet (assets) or canonical shots (scenes) and scores 
 ## 6. Art review rubric (1-5 each)
 
 - Color-block clarity: Large flat fields, clear palette roles, team color pops, environment recedes
-- Craft signals: Chamfers catch light, proportions feel intentional, no default-primitive look
+- Craft signals: Forms read soft and rounded, light rolls across edges, proportions feel intentional, no default-primitive look
 - Detail placement: Detail only at hero spots; large surfaces calm
 - Silhouette & readability: Identifiable instantly at thumbnail size
 - Cohesion: Looks like it was made by the same hand as every other approved asset
@@ -209,4 +173,4 @@ Barry reviews the contact sheet (assets) or canonical shots (scenes) and scores 
 
 - No real F1 team names, liveries, sponsor logos, driver names/numbers, F1 logo or official typefaces.
 - Our team gets an original name, color set and mark (open question in `design.md` section 11).
-- Reference screenshots stay in `art/references/` for internal use only and never ship in the app.
+- Reference screenshots stay in repo-root `references/` for internal use only and never ship in the app.
