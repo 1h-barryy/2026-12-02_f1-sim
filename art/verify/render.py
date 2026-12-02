@@ -15,7 +15,13 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(glb))
 scene = bpy.context.scene
 asset = list(scene.objects)
-scene.render.engine = ("BLENDER_EEVEE_NEXT" if bpy.app.version >= (4,2,0) else "BLENDER_EEVEE")
+# Query the live enum: render engines are registered dynamically.
+for engine in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
+    if bpy.types.UILayout.enum_item_name(scene.render, "engine", engine):
+        scene.render.engine = engine
+        break
+else:
+    raise RuntimeError("No Eevee render engine registered")
 if hasattr(scene,"eevee"):
     scene.eevee.taa_render_samples = 4
 scene.render.resolution_percentage = 100
@@ -146,4 +152,4 @@ python = Path(__file__).resolve().parents[1]/".venv/bin/python"
 if not python.exists():
     python = shutil.which("python3")
 subprocess.run([str(python), str(Path(__file__).with_name("contact_sheet.py")),
-                "--score", str(out)], check=True)
+                "--score", str(spec_file), str(out)], check=True)

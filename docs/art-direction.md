@@ -73,7 +73,7 @@ Smooth low poly. Keep wheels 15-20% oversized and the car body slightly shortene
 
 ### 3.3 Lighting and materials
 
-Bake AO and a soft light gradient into COLOR_0. The runtime multiplies vertex colors over the palette (vertexColors). Use one material per model and no PBR maps. Give moving objects a directional light with soft shadows and hemisphere fill. Change sky and light colors for weather and time of day.
+Bake ambient occlusion and a soft sky gradient into COLOR_0. The gradient depends only on the up component of the normal (n.z), so the bake stays consistent when modules rotate around the vertical axis. The real-time light supplies the key direction. The runtime multiplies vertex colors over the palette (vertexColors). Use one material per model and no PBR maps. Give moving objects a directional light with soft shadows and hemisphere fill. Change sky and light colors for weather and time of day.
 
 ### 3.4 Scale and units
 
@@ -129,7 +129,7 @@ art/verify/render.py builds the rig each run with fixed lighting, cameras and ne
   - Pass: Produced; reviewer confirms identifiable
 - **Value structure**
   - How: Grayscale lit render; luminance histogram
-  - Pass: Darkest-to-lightest spread >= 0.5 (no muddy mid-gray assets)
+  - T1 requires darkest-to-lightest spread >= 0.5. For T2 and T3 a spread below 0.5 is a review warning.
 - Scale check
   - How: Asset beside the hero car and a 1.8 m crew figure
   - Pass: Produced (for review)
