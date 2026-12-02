@@ -1,4 +1,5 @@
-import { pointAt } from "./track";
+import { Mesh, MeshBasicMaterial, DoubleSide, Raycaster, Vector3 } from "three";
+import { ribbon } from "./track";
 export const pitLane = { x: -2, z: 2.35, width: 6, depth: 1.15 };
 export function insidePitLane(
   point: { x: number; z: number } | null | undefined,
@@ -12,32 +13,16 @@ export function insidePitLane(
 
 export const pitLaneOffset = -1.45;
 export const pitLaneHalfWidth = 0.65;
-const laneSamples = Array.from(
-  { length: 161 },
-  (_, i) => pointAt(i / 160, pitLaneOffset).position,
+// Raycast the same ribbon triangles as the visible road, including tight bends.
+const surface = new Mesh(
+  ribbon(pitLaneOffset - pitLaneHalfWidth, pitLaneOffset + pitLaneHalfWidth),
+  new MeshBasicMaterial({ side: DoubleSide }),
 );
+const down = new Vector3(0, -1, 0);
 
 export function onPitRoute(point: { x: number; z: number } | null | undefined) {
   if (!point) return false;
   if (insidePitLane(point)) return true;
-  // Use the same straight segments that make up the paved ribbon.
-  for (let i = 1; i < laneSamples.length; i++) {
-    const a = laneSamples[i - 1],
-      b = laneSamples[i];
-    const dx = b.x - a.x,
-      dz = b.z - a.z;
-    const t = Math.max(
-      0,
-      Math.min(
-        1,
-        ((point.x - a.x) * dx + (point.z - a.z) * dz) / (dx * dx + dz * dz),
-      ),
-    );
-    if (
-      Math.hypot(point.x - a.x - t * dx, point.z - a.z - t * dz) <=
-      pitLaneHalfWidth
-    )
-      return true;
-  }
-  return false;
+  const ray = new Raycaster(new Vector3(point.x, 1, point.z), down);
+  return ray.intersectObject(surface).length > 0;
 }

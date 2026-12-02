@@ -60,7 +60,7 @@ it("rejects a release above the horizon after crossing the pit", () => {
 });
 
 import { checkInLane, sectorAt, sectorForHour } from "./sectors";
-import { onPitRoute, pitLaneOffset } from "./pit";
+import { onPitRoute, pitLaneOffset, pitLaneHalfWidth } from "./pit";
 import { sectorIds, type DayCheckIn } from "../data/types";
 
 it("changes sector at each third and wraps around the finish line", () => {
@@ -99,5 +99,15 @@ it("routes each break onto the paved pit lane and rejoins at the sector boundary
     expect(onPitRoute(pointAt(middle, pitLaneOffset).position)).toBe(true);
     expect(checkInLane(index / 3, day, -0.24)).toBeCloseTo(-0.24);
     expect(checkInLane((index + 1) / 3, day, -0.24)).toBeCloseTo(-0.24);
+  }
+});
+
+it("accepts drops across the paved width and rejects drops beyond both edges", () => {
+  const t = 0.65; // Away from the pit box at the back of the circuit.
+  for (const side of [-1, 1]) {
+    const nearEdge = pitLaneOffset + side * (pitLaneHalfWidth - 0.02);
+    const beyondEdge = pitLaneOffset + side * (pitLaneHalfWidth + 0.02);
+    expect(onPitRoute(pointAt(t, nearEdge).position)).toBe(true);
+    expect(onPitRoute(pointAt(t, beyondEdge).position)).toBe(false);
   }
 });
