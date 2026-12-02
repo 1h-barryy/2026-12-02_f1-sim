@@ -1,3 +1,14 @@
+# Overnight summary
+
+M1-01, M1-02, M1-03 and M1-05 are complete on `dev`. All four task branches passed independent review and were merged in order with `--no-ff`. Local checks and GitHub Actions passed. The final suite has 14 passing tests and 8 scoring cases reserved for Barry.
+
+Chrome smoke tests covered all three race outcomes, editing a missed day, reloading mid-week and carrying a note into the next setup. The production build also preserved the result card across a Monday rollover and reload.
+
+## Three things for Barry to review
+
+1. Implement lap scoring. Every day currently scores 0.5. The eight pending cases specify the expected values. Missing energy uses 3 for tire wear.
+2. Review the grey-box replay screenshots in `agents/screenshots/`, especially overtaking, podium placement and garage finishes. Tire marks use the placeholder material until Barry adds the shader.
+3. Try the weekly loop at phone width with `?debug=1`. Check the pace of the seven-lap replay and whether the carry line feels natural when the next setup opens.
 
 ## M1-01 - Done
 
