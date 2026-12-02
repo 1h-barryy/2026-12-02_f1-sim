@@ -22,3 +22,19 @@
 - Independent review passed on round two. Watch starts at day zero; a saved new setup stays active after reload. Added regression coverage for both.
 - Debug finish and automatic rollover feed the same result card. DNF displays its running position separately.
 - M1-02 dev CI passed. No open screen review findings.
+
+## M1-05 - Done
+
+- Branch a/M1-05-integration. Connected rollover, historical grids, race playback, finish states, tire marks and player-car check-in.
+- pnpm check passed: 14 passed, 8 todo. Three-week flow covers a skipped week, ghost changes, outcomes and carry. Screenshots in agents/screenshots/M1-05*.jpg.
+- Independent review passed on round two. Natural rollover now keeps the pending result in the URL until Continue. A subsequent production smoke test exposed the preview base-path mismatch. Lead fixed the Vite preview path, reran pnpm check and verified the built app under the actual project prefix.
+- Debug day offset stays in the URL. Tire-mark quality uses normalized final rank, with zero for a DNF. Debug finish advances to Monday on Continue.
+- M1-03 dev CI passed. No open integration review findings.
+
+### Browser smoke
+
+- Fresh start: saved setup. Clicked the solid car to open Wednesday's check-in. Used Next day for Thursday and Friday. Reload preserved all three entries and the debug date.
+- Finish week now: P2. Watch the race played from 0 to 7 and showed the podium. Continued into the next setup.
+- Zero check-ins: finished the next week, watched DNF, saved "Rest on Thursday", continued and saw the line in setup. Stats showed both finished weeks.
+- Full carry path with history: reset, chose Push and a Friday pit, filled six past weeks, then logged three low-energy days. Reloaded and finished P4. Watched the garage finish, saved "Keep Friday free" and verified it in next week's setup. Position and planned-rest charts included the finished week.
+- Edited a missed Monday. Advanced an empty week over the Monday boundary. The production preview at 390 px kept its DNF result and carry action after reload. Continue opened the next setup, which also survived reload.
