@@ -1,0 +1,16 @@
+{
+  "name": "BR_TireWall_A",
+  "family": "barrier",
+  "tier": "T3",
+  "size_m": [
+    2,
+    0.8,
+    0.8
+  ],
+  "tolerance": 0.05,
+  "pivot": "start-bottom",
+  "tri_max": 200,
+  "max_palette_cells": 2,
+  "named_nodes": [],
+  "references": []
+}

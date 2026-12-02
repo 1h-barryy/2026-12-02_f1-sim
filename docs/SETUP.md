@@ -15,7 +15,7 @@ New tools, libraries and skills are decided in the manager chat first, then give
 5. Install locally: Node (LTS) + pnpm, Blender 4.x (Who: Barry. Status: to do.)
 6. Tell the manager the repo name so it can be connected here and the manager can read pull requests (Who: Barry. Status: to do.)
 7. Send the manager the needed parts of the lowpoly skill (section 3) (Who: Barry. Status: to do.)
-8. Pick the image-generation tool for Agent R (Who: Barry. Status: to do.)
+8. Prepare reference images (Who: Barry. Status: to do.)
 9. Team name and colors (Who: Barry. Status: open.)
 
 No API keys are needed for the course version.
@@ -28,18 +28,14 @@ No API keys are needed for the course version.
 - **Secrets:** none right now. If one is ever added, it goes in `.env` (ignored by git) with an example in `.env.example`.
 - One task = one branch = one pull request.
 
-## 3. The lowpoly skill: parts the manager needs
+## 3. Art setup
 
-We'll make a project version of Barry's skill (`f1-art-pipeline`) that exports `.glb` and follows `art-direction.md`. No need to send outputs or old renders. Please send:
+Install Blender 4.1 or later and python3. The runner tries BLENDER_BIN, the macOS application bundle, then blender on PATH. If python3 cannot import Pillow, run these commands from the repository root:
 
-1. **`SKILL.md`**, the main instructions (the whole file).
-2. **The asset standards / spec file(s):** how an asset's size, pivot, triangle budget and naming are written down.
-3. **The checking script(s):** the code that runs the automatic checks (size, pivot, triangle count, normals and so on). The code itself, not its results.
-4. **The export settings:** the part of a script that exports FBX (we'll switch it to GLB).
-5. **How materials/colors are set up:** palette texture, vertex colors, or something else.
-6. **Anything you changed recently** that you want to keep, with one line on why.
+    python3 -m venv art/.venv
+    art/.venv/bin/python -m pip install Pillow
 
-If a file is long, the parts that *define the rules* matter more than helper code.
+See art/README.md for palette generation, export, checks and review commands.
 
 ## 4. Agent instruction files
 
@@ -63,7 +59,7 @@ If a file is long, the parts that *define the rules* matter more than helper cod
 
 - `f1-art-pipeline` (project skill in `.claude/skills/`)
   - For: Agent C
-  - Status: To be written by the manager from Barry's skill parts (section 3)
+  - Status: Available in .claude/skills/f1-art-pipeline/
 - Playwright (browser screenshots)
   - For: Agent B, for checking the scene
   - Status: Decide at M1-02

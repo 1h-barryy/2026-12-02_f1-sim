@@ -18,8 +18,8 @@ Read **Part 0** (everyone) and **your own Part**. Skip the rest unless your task
   - What it does: 3D models: Blender scripts, palette, `.glb` exports, art checks
   - Tool (current plan): Claude Code **and** Codex on the same first task, then Barry picks
 - **R - References**
-  - What it does: Reads the design and generates reference images for Barry to review
-  - Tool (current plan): An agent that can generate images
+  - What it does: Maintains the index of Barry's reference images
+  - Tool (current plan): Repository editor
 - **Barry**
   - What it does: `lapScore.ts`, the tire-mark shader, art approval, merging
 - **Manager**
@@ -100,9 +100,9 @@ Needs Barry: <decisions, approvals, anything you need>
 ## Part C - Art
 
 **Your folders:** `art/`. Put files in `apps/web/public/models/` **only after Barry approves them.**
-**Read:** `art-direction.md` (all of it)
+**Read:** docs/art-direction.md, docs/asset-list.md and .claude/skills/f1-art-pipeline/SKILL.md. Build only listed assets. Propose additions in the PR.
 
-- Every model has a spec file in `art/specs/` and a Blender Python script in `art/generators/`. To fix a model, fix the script and run it again. Never edit the exported file by hand.
+- Every model has a JSON spec in `art/specs/` and a Blender Python script in `art/generators/`. To fix a model, fix the script and run it again. Never edit the exported file by hand.
 - Run the checks and make the contact sheet (`art-direction.md` section 5), attach both to the PR, and add the label `needs-barry-review`.
 - Commit scripts, specs and the palette. Don't commit exports or reports (they're regenerated).
 - **First task is a comparison:** Claude Code and Codex each do the same task on separate branches (`c-claude/...` and `c-codex/...`). Barry compares the results with the same checks and picks one. Don't look at the other branch.
@@ -110,12 +110,9 @@ Needs Barry: <decisions, approvals, anything you need>
 ## Part R - References
 
 **Your folder:** `references/`
-**Read:** `design.md` sections 1-8; `art-direction.md` sections 1-3 and 7
+**Read:** docs/design.md sections 1-8, docs/art-direction.md, docs/asset-list.md and .claude/skills/f1-art-pipeline/SKILL.md.
 
-- Generate reference images that show what the finished app should feel like. They are for mood and direction only and never ship in the app.
-- Original team only: no real F1 teams, logos, sponsors or drivers.
-- Save images as `.jpg` under 1 MB each, with a short note for each in `references/README.md`: what it shows and which design idea it tests.
-- Barry reviews them and picks favorites. Picked images become part of the art reference board.
+Barry makes the reference images. Agents only maintain references/README.md with one line per image describing the idea it shows. Follow the listed assets and their JSON specs. Propose additions in the PR.
 
 ---
 

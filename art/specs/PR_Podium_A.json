@@ -1,0 +1,16 @@
+{
+  "name": "PR_Podium_A",
+  "family": "podium",
+  "tier": "T1",
+  "size_m": [
+    4.5,
+    1.5,
+    1.6
+  ],
+  "tolerance": 0.05,
+  "pivot": "bottom-center",
+  "tri_max": 1000,
+  "max_palette_cells": 8,
+  "named_nodes": [],
+  "references": []
+}

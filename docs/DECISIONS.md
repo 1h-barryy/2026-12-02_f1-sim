@@ -56,3 +56,19 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: all app categories struggle with retention (median day-30 around 4%); the fix is meaningful input and an immediate response, not a different category
 - 2026-12-02: Barry's self-written code becomes sectorScore.ts (replaces lapScore.ts) plus the tire-mark shader
   Why: v2 scores sectors, not whole days
+- 2026-12-02: Use the asset list and tiers as the single source.
+  Why: Each builder needs the same dimensions, priority and budget.
+- 2026-12-02: Adopt tactile diorama low poly with bold saturated color blocks, replacing the restrained palette.
+  Why: Hue, value and area keep the car readable from above.
+- 2026-12-02: Use smooth low poly without hard edges.
+  Why: Light should roll over shapes at overview size.
+- 2026-12-02: Minimal form, rich juice. Name moving parts and leave VFX style open.
+  Why: Separate pivots let motion carry detail without extra geometry.
+- 2026-12-02: Author models in meters and use one WORLD_SCALE.
+  Why: The car length anchors every family to the same scene.
+- 2026-12-02: Use JSON specs and a script-built review rig.
+  Why: Every export can be measured and photographed again.
+- 2026-12-02: Make the hero car in the pipeline for now.
+  Why: A dedicated brief can capture its aero detail while keeping it reproducible.
+- 2026-12-02: Build the first asset batch side by side in Codex and Claude Code.
+  Why: Barry can compare the same checks and camera views.

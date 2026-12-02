@@ -1,0 +1,255 @@
+{
+  "status": "provisional until Barry picks the team identity",
+  "size": [
+    128,
+    72
+  ],
+  "slots": {
+    "team": {
+      "kind": "flat",
+      "hex": "#ff532c",
+      "role": "team primary",
+      "rect": [
+        0,
+        0,
+        16,
+        16
+      ]
+    },
+    "navy": {
+      "kind": "flat",
+      "hex": "#162a48",
+      "role": "team secondary",
+      "rect": [
+        16,
+        0,
+        32,
+        16
+      ]
+    },
+    "lemon": {
+      "kind": "flat",
+      "hex": "#ffe54d",
+      "role": "team accent",
+      "rect": [
+        32,
+        0,
+        48,
+        16
+      ]
+    },
+    "asphalt": {
+      "kind": "flat",
+      "hex": "#48566b",
+      "role": "road surface",
+      "rect": [
+        48,
+        0,
+        64,
+        16
+      ]
+    },
+    "red": {
+      "kind": "flat",
+      "hex": "#ec364b",
+      "role": "kerb red",
+      "rect": [
+        64,
+        0,
+        80,
+        16
+      ]
+    },
+    "cream": {
+      "kind": "flat",
+      "hex": "#fff4db",
+      "role": "kerb white",
+      "rect": [
+        80,
+        0,
+        96,
+        16
+      ]
+    },
+    "grass": {
+      "kind": "flat",
+      "hex": "#53bc72",
+      "role": "grass",
+      "rect": [
+        96,
+        0,
+        112,
+        16
+      ]
+    },
+    "ground": {
+      "kind": "flat",
+      "hex": "#c78453",
+      "role": "ground and run-off",
+      "rect": [
+        112,
+        0,
+        128,
+        16
+      ]
+    },
+    "concrete": {
+      "kind": "flat",
+      "hex": "#c8ccc6",
+      "role": "buildings",
+      "rect": [
+        0,
+        16,
+        16,
+        32
+      ]
+    },
+    "ink": {
+      "kind": "flat",
+      "hex": "#202936",
+      "role": "rubber and shadows",
+      "rect": [
+        16,
+        16,
+        32,
+        32
+      ]
+    },
+    "ghost": {
+      "kind": "flat",
+      "hex": "#85d9ec",
+      "role": "ghost tint",
+      "rect": [
+        32,
+        16,
+        48,
+        32
+      ]
+    },
+    "blue": {
+      "kind": "flat",
+      "hex": "#2786b3",
+      "role": "sky",
+      "rect": [
+        48,
+        16,
+        64,
+        32
+      ]
+    },
+    "gold": {
+      "kind": "flat",
+      "hex": "#ffbe38",
+      "role": "first place",
+      "rect": [
+        64,
+        16,
+        80,
+        32
+      ]
+    },
+    "silver": {
+      "kind": "flat",
+      "hex": "#a7bece",
+      "role": "second place",
+      "rect": [
+        80,
+        16,
+        96,
+        32
+      ]
+    },
+    "bronze": {
+      "kind": "flat",
+      "hex": "#c97142",
+      "role": "third place",
+      "rect": [
+        96,
+        16,
+        112,
+        32
+      ]
+    },
+    "pine": {
+      "kind": "flat",
+      "hex": "#236957",
+      "role": "foliage shadow",
+      "rect": [
+        112,
+        16,
+        128,
+        32
+      ]
+    },
+    "team_fade": {
+      "kind": "strip",
+      "hex": [
+        "#ec364b",
+        "#ff532c"
+      ],
+      "role": "team gradient",
+      "rect": [
+        0,
+        32,
+        128,
+        40
+      ]
+    },
+    "asphalt_fade": {
+      "kind": "strip",
+      "hex": [
+        "#202936",
+        "#48566b"
+      ],
+      "role": "asphalt gradient",
+      "rect": [
+        0,
+        40,
+        128,
+        48
+      ]
+    },
+    "grass_fade": {
+      "kind": "strip",
+      "hex": [
+        "#236957",
+        "#53bc72"
+      ],
+      "role": "grass gradient",
+      "rect": [
+        0,
+        48,
+        128,
+        56
+      ]
+    },
+    "ground_fade": {
+      "kind": "strip",
+      "hex": [
+        "#c97142",
+        "#c78453"
+      ],
+      "role": "ground gradient",
+      "rect": [
+        0,
+        56,
+        128,
+        64
+      ]
+    },
+    "neutral_fade": {
+      "kind": "strip",
+      "hex": [
+        "#202936",
+        "#fff4db"
+      ],
+      "role": "neutral gradient",
+      "rect": [
+        0,
+        64,
+        128,
+        72
+      ]
+    }
+  }
+}

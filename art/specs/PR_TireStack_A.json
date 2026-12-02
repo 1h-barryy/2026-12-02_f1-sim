@@ -1,0 +1,16 @@
+{
+  "name": "PR_TireStack_A",
+  "family": "pit equipment",
+  "tier": "T2",
+  "size_m": [
+    0.7,
+    1,
+    0.7
+  ],
+  "tolerance": 0.05,
+  "pivot": "bottom-center",
+  "tri_max": 300,
+  "max_palette_cells": 4,
+  "named_nodes": [],
+  "references": []
+}
