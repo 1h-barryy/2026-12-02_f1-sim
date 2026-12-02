@@ -65,3 +65,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Added player drag to the visible pit box, snap-back outside the lane and a rested check-in draft. A new pit entry requires both energy and plan before Save.
 - pnpm check passed: 17 passed, 8 todo. Chrome mouse and emulated touch reached the same target without moving the camera. Cancel left the draft unsaved. See agents/screenshots/M1-07-pit.jpg.
 - Independent review passed on round two after adding a release-above-horizon regression. No open pit findings. Physical touch hardware was unavailable. M1-06 dev CI passed.
+
+## M1-08 - Done
+
+- Branch a/M1-08-intro.
+- Added the requested first-run card and persisted introSeen. Existing weeks bypass the card. Debug reset clears dismissal. Replaced the old World controls with a matching UI panel.
+- pnpm check passed: 19 passed, 8 todo. Tests cover rehydration, debug visibility, pause/play, scrubbing, speed and day 7. Chrome at 390 px confirmed the intro, setup, reload and natural replay completion at 4x. Screenshots in agents/screenshots/M1-08*.jpg.
+- Independent review passed after additional slider and visibility coverage. Controls stay available while paused so the user can resume. M1-07 dev CI passed.
