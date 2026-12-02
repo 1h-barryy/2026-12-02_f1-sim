@@ -19,6 +19,7 @@ it("matches changing race order on all seven days", () => {
     you = [2, 1, 2, 1, 1, 2, 1],
     result: RaceResult = {
       weekId: "sample",
+      sectorScores: Array.from({ length: 7 }, () => [0.5, 0.5, 0.5]),
       lapTimes: Array(7).fill(90),
       wearByDay: Array(7).fill(0),
       positionsByDay: { you, rookie: you.map((p) => 3 - p) },
@@ -56,4 +57,57 @@ it("rejects a release above the horizon after crossing the pit", () => {
   expect(insidePitLane(ray.intersectPlane(plane, point))).toBe(true);
   ray.direction.y = 1;
   expect(insidePitLane(ray.intersectPlane(plane, point))).toBe(false);
+});
+
+import { checkInLane, sectorAt, sectorForHour } from "./sectors";
+import { onPitRoute, pitLaneOffset, pitLaneHalfWidth } from "./pit";
+import { sectorIds, type DayCheckIn } from "../data/types";
+
+it("changes sector at each third and wraps around the finish line", () => {
+  expect(
+    [0, 1 / 3 - 0.00001, 1 / 3, 2 / 3 - 0.00001, 2 / 3, 1, -0.1].map(sectorAt),
+  ).toEqual([
+    "morning",
+    "morning",
+    "afternoon",
+    "afternoon",
+    "evening",
+    "morning",
+    "evening",
+  ]);
+});
+
+it("starts afternoon at local noon and evening at 18:00", () => {
+  expect([0, 11, 12, 17, 18, 23].map(sectorForHour)).toEqual([
+    "morning",
+    "morning",
+    "afternoon",
+    "afternoon",
+    "evening",
+    "evening",
+  ]);
+});
+
+it("routes each break onto the paved pit lane and rejoins at the sector boundary", () => {
+  for (const [index, sector] of sectorIds.entries()) {
+    const day: DayCheckIn = {
+      date: "2026-12-07",
+      sectors: { [sector]: { feel: "good", isBreak: true } },
+    };
+    const middle = (index + 0.5) / 3;
+    expect(checkInLane(middle, day, -0.24)).toBeCloseTo(pitLaneOffset);
+    expect(onPitRoute(pointAt(middle, pitLaneOffset).position)).toBe(true);
+    expect(checkInLane(index / 3, day, -0.24)).toBeCloseTo(-0.24);
+    expect(checkInLane((index + 1) / 3, day, -0.24)).toBeCloseTo(-0.24);
+  }
+});
+
+it("accepts drops across the paved width and rejects drops beyond both edges", () => {
+  const t = 0.65; // Away from the pit box at the back of the circuit.
+  for (const side of [-1, 1]) {
+    const nearEdge = pitLaneOffset + side * (pitLaneHalfWidth - 0.02);
+    const beyondEdge = pitLaneOffset + side * (pitLaneHalfWidth + 0.02);
+    expect(onPitRoute(pointAt(t, nearEdge).position)).toBe(true);
+    expect(onPitRoute(pointAt(t, beyondEdge).position)).toBe(false);
+  }
 });

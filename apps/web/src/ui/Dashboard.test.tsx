@@ -1,8 +1,17 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  within,
+} from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { subWeeks, parseISO } from "date-fns";
+import { CheckIn } from "./Forms";
 import { Dashboard } from "./Dashboard";
+import { race } from "../engine/race";
+import { season } from "../engine/ghosts";
 import { today, weekId } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
 vi.mock("../world", () => ({
@@ -17,33 +26,88 @@ afterEach(() => {
 });
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
-it("blocks a third pit day and saves the selected two", () => {
+it("bounds focus items at three and saves independently selected pit sectors", () => {
   render(<Dashboard />);
   click("Set up my car");
-  click("Mon");
-  click("Tue");
-  expect(
-    (
-      screen.getByRole("button", {
-        name: "Wed",
-      }) as HTMLButtonElement
-    ).disabled,
-  ).toBe(true);
+  for (let i = 1; i <= 3; i++)
+    fireEvent.change(screen.getByLabelText("Focus item " + i), {
+      target: { value: "Focus " + i },
+    });
+  expect(screen.queryByLabelText("Focus item 4")).toBeNull();
+  click("Mon morning");
+  click("Mon evening");
+  click("Wed afternoon");
   click("Save setup");
-  expect(useStore.getState().weeks[0].pitDays).toHaveLength(2);
+  const week = useStore.getState().weeks[0];
+  expect(week.focus.map((f) => f.text)).toEqual([
+    "Focus 1",
+    "Focus 2",
+    "Focus 3",
+  ]);
+  expect(week.pitSectors.map((p) => p.sector)).toEqual([
+    "morning",
+    "evening",
+    "afternoon",
+  ]);
 });
-it("editing the same day replaces its check-in", () => {
+it("replaces one sector on edit and keeps its neighbors", () => {
   render(<Dashboard />);
   click("Set up my car");
   click("Skip");
   click("Daily check-in");
+  const feel = (sector: string, name: string) =>
+    fireEvent.click(
+      within(screen.getByRole("group", { name: sector })).getByRole("button", {
+        name,
+      }),
+    );
+  feel("morning", "good");
+  feel("evening", "great");
   click("Save check-in");
   click("Daily check-in");
-  click("5");
+  feel("morning", "okay");
   click("Save check-in");
-  expect(useStore.getState().weeks[0].checkIns.map((c) => c.energy)).toEqual([
-    5,
-  ]);
+  expect(useStore.getState().weeks[0].checkIns).toHaveLength(1);
+  expect(useStore.getState().weeks[0].checkIns[0].sectors).toEqual({
+    morning: { feel: "okay", isBreak: false },
+    evening: { feel: "great", isBreak: false },
+  });
+});
+it("shows the engine position before and after Save, and dismisses the answer", () => {
+  vi.setSystemTime(new Date(2026, 11, 7, 12));
+  try {
+    const previous = newWeek("2026-W49");
+    previous.status = "finished";
+    previous.checkIns = [
+      {
+        date: "2026-11-30",
+        sectors: { morning: { feel: "good", isBreak: false } },
+      },
+    ];
+    const week = newWeek("2026-W50");
+    useStore.setState({ weeks: [previous, week] });
+    const grid = season([previous]).grid;
+    const before = race(week, grid).positionsByDay.you[0];
+    render(<Dashboard />);
+    click("Daily check-in");
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "morning" })).getByRole(
+        "button",
+        { name: "great" },
+      ),
+    );
+    click("Save check-in");
+    const after = race(useStore.getState().weeks[1], grid).positionsByDay
+      .you[0];
+    expect(after).toBeLessThan(before);
+    expect(
+      screen.getByText("Position · P" + before + " → P" + after),
+    ).toBeTruthy();
+    click("Dismiss check-in summary");
+    expect(screen.queryByText(/Position · P/)).toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
 });
 it("shows the prior carry line in the next setup", () => {
   const w = newWeek(weekId(subWeeks(parseISO(today()), 1)));
@@ -111,7 +175,7 @@ it("keeps the intro available until dismissed and shows setup on dismissal", () 
 
 it("allows debug scrubbing and hides controls when a normal replay ends", () => {
   window.history.replaceState(null, "", "/?debug=1");
-  useStore.getState().setSetup("easy", []);
+  useStore.getState().setSetup("easy", [], []);
   render(<Dashboard />);
   fireEvent.change(screen.getByRole("slider", { name: "Replay day" }), {
     target: { value: "4.5" },
@@ -127,4 +191,71 @@ it("allows debug scrubbing and hides controls when a normal replay ends", () => 
   });
   expect(screen.queryByRole("region", { name: "Replay controls" })).toBeNull();
   expect(screen.getByRole("button", { name: "Watch the race" })).toBeTruthy();
+});
+
+it("keeps focus assignments when a focus item is renamed", async () => {
+  render(<Dashboard />);
+  click("Set up my car");
+  const rename = (value: string) =>
+    fireEvent.change(screen.getByLabelText("Focus item 1"), {
+      target: { value },
+    });
+  rename("Walk");
+  click("Save setup");
+  click("Daily check-in");
+  const morning = within(screen.getByRole("group", { name: "morning" }));
+  fireEvent.click(morning.getByRole("button", { name: "good" }));
+  fireEvent.click(morning.getByRole("button", { name: "Walk" }));
+  click("Save check-in");
+  click("Car setup");
+  rename("Walk after lunch");
+  click("Save setup");
+  const week = useStore.getState().weeks[0];
+  expect(week.focus[0].id).toBe(week.checkIns[0].sectors.morning?.focusId);
+  click("Your week");
+  const label = await screen.findByText("Walk after lunch");
+  expect(label.textContent).toContain("1 sector");
+});
+
+it("prefills only the dragged pit sector and preserves an existing feel", () => {
+  const save = vi.fn();
+  render(
+    <CheckIn
+      date="2026-12-07"
+      focus={[]}
+      entry={{
+        date: "2026-12-07",
+        sectors: { morning: { feel: "drained", isBreak: false } },
+      }}
+      pitSector="morning"
+      onSave={save}
+      onClose={() => {}}
+    />,
+  );
+  click("Save check-in");
+  expect(save).toHaveBeenCalledWith({
+    date: "2026-12-07",
+    note: "",
+    sectors: { morning: { feel: "drained", isBreak: true } },
+  });
+});
+
+it("runs debug keyboard controls and leaves form typing alone", () => {
+  window.history.replaceState(null, "", "/?debug=1");
+  useStore.getState().setSetup("balanced", [], []);
+  render(<Dashboard />);
+  click("Daily check-in");
+  fireEvent.keyDown(screen.getByRole("textbox"), { key: "n" });
+  expect(useStore.getState().offset).toBe(0);
+  click("Cancel");
+  fireEvent.keyDown(window, { key: "8" });
+  expect(
+    screen.getByRole("button", { name: "8x" }).getAttribute("aria-pressed"),
+  ).toBe("true");
+  fireEvent.keyDown(window, { key: "r" });
+  expect(screen.getByText("Race playing")).toBeTruthy();
+  fireEvent.keyDown(window, { key: "n" });
+  expect(useStore.getState().offset).toBe(1);
+  fireEvent.keyDown(window, { key: "f" });
+  expect(useStore.getState().weeks.at(-1)?.status).toBe("finished");
 });

@@ -1,6 +1,6 @@
 import { addWeeks, parseISO } from "date-fns";
 import { weekId, weekDates } from "./dates";
-import type { Week } from "./types";
+import { feels, sectorIds, type Week } from "./types";
 export function fakeHistory(count: number, seed: number, end: string): Week[] {
   function sample() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -13,14 +13,22 @@ export function fakeHistory(count: number, seed: number, end: string): Week[] {
       id,
       status: "finished",
       mode: "balanced",
-      pitDays: [dates[3]],
+      focus: [{ id: "rest", text: "Time outside", colorSlot: 0 }],
+      pitSectors: [{ date: dates[3], sector: "evening" }],
       checkIns: dates
         .filter(() => sample() > 0.18)
         .map((date) => ({
           date,
-          energy: ([1, 2, 3, 4, 5] as const)[Math.floor(sample() * 5)],
-          onPlan: (["no", "partly", "yes"] as const)[Math.floor(sample() * 3)],
-          rested: sample() < 0.3,
+          sectors: Object.fromEntries(
+            sectorIds.map((sector) => [
+              sector,
+              {
+                feel: feels[Math.floor(sample() * 4)],
+                isBreak: sample() < 0.3,
+                focusId: "rest",
+              },
+            ]),
+          ),
         })),
     };
   });

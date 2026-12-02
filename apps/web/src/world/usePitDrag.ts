@@ -1,7 +1,7 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { useThree } from "@react-three/fiber";
 import { Group, Plane, Raycaster, Vector2, Vector3 } from "three";
-import { insidePitLane } from "./pit";
+import { onPitRoute } from "./pit";
 const ground = new Plane(new Vector3(0, 1, 0), -0.05);
 export function usePitDrag(
   car: RefObject<Group | null>,
@@ -63,7 +63,7 @@ export function usePitDrag(
       if (active !== e.pointerId) return;
       const dropPoint = move(e);
       const wasDragged = dragging.current;
-      const inPit = insidePitLane(dropPoint);
+      const inPit = onPitRoute(dropPoint);
       release();
       if (inPit) onDrop?.();
       else if (!wasDragged) onTap?.();

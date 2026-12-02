@@ -30,7 +30,7 @@ export function ReplayControls({
         />
       </label>
       <div role="group" aria-label="Playback speed">
-        {[1, 2, 4].map((v) => (
+        {[1, 2, 4, 8].map((v) => (
           <button
             key={v}
             aria-pressed={speed === v}

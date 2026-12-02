@@ -1,20 +1,22 @@
+import { sectorScore } from "./sectorScore";
+import { engineerLine } from "./engineer";
+import { sectorIds, feels } from "../data/types";
 import { expect, it } from "vitest";
 import { weekDates } from "../data/dates";
 import type { Week } from "../data/types";
 import { race, totals, lapTime } from "./race";
-import { wearByDay } from "./wear";
+import { sectorWear } from "./wear";
 import { ghosts } from "./ghosts";
 const days = weekDates("2026-W50");
 const w: Week = {
   id: "2026-W50",
   status: "finished",
   mode: "push",
-  pitDays: [],
+  focus: [],
+  pitSectors: [],
   checkIns: days.map((date) => ({
     date,
-    energy: 1,
-    onPlan: "yes",
-    rested: true,
+    sectors: { evening: { feel: "great", isBreak: true } },
   })),
 };
 it("matches seven hand-calculated laps and total", () => {
@@ -29,14 +31,10 @@ it("higher scores never slow a lap", () => {
     expect(lapTime(0.9, wear)).toBeLessThan(lapTime(0.4, wear));
 });
 it("wear is bounded and rest recovers grip", () => {
-  const wear = wearByDay({
-    ...w,
-    checkIns: w.checkIns.map((c, i) => ({ ...c, rested: i > 4 })),
-  });
-  expect(wear[4]).toBe(1);
-  expect(wear[5]).toBeLessThan(wear[4]);
-  expect(wear[6]).toBe(0);
-  expect(wear.every((n) => n >= 0 && n <= 1)).toBe(true);
+  for (const wear of [0, 0.1, 0.9, 1])
+    expect(sectorWear(wear, { feel: "drained", isBreak: true }, "push")).toBe(
+      Math.max(0, wear - 0.25),
+    );
 });
 it("fewer than three laps is a dnf", () =>
   expect(race({ ...w, checkIns: w.checkIns.slice(0, 2) }).outcome).toBe("dnf"));
@@ -51,7 +49,7 @@ it("keeps only the latest bad week as an individual ghost", () => {
         .map((date) => ({ ...w.checkIns[0], date })),
     };
   });
-  const score = (week: Week) => Number(week.id.slice(-2)) / 100;
+  const score = () => 0.5;
   const bad = ghosts(history.slice(0, 1), score);
   expect(bad.bestWeek).toBeUndefined();
   expect(bad.lastWeek).toBeDefined();
@@ -73,13 +71,82 @@ it("selects a fourth-place finisher over a faster DNF for Best Week", () => {
   const next = {
     ...w,
     id: "2026-W51",
-    checkIns: weekDates("2026-W51").map((date) => ({ ...w.checkIns[0], date })),
+    checkIns: weekDates("2026-W51").map((date) => ({
+      date,
+      sectors: Object.fromEntries(
+        sectorIds.map((id) => [id, { feel: "drained", isBreak: false }]),
+      ),
+    })),
   };
-  const score = (week: Week) => (week.id === prior.id ? 1 : 0);
+  const score = (entry: Parameters<typeof sectorScore>[0]) =>
+    entry?.feel === "drained" ? 0 : 1;
   const result = race(next, ghosts([prior], score), score);
   expect(result.outcome).toBe("finish");
   expect(result.finalPosition).toBe(4);
   expect(ghosts([prior, next], score).bestWeek).toEqual(
     totals(result.lapTimes),
   );
+});
+
+it("keeps missing sectors neutral and colors monotone", () => {
+  const scores = feels.map((feel) =>
+    sectorScore({ feel, isBreak: false }, false, "balanced"),
+  );
+  expect(scores).toEqual([...scores].sort((a, b) => b - a));
+  expect(sectorScore(undefined, false, "balanced")).toBe(0.5);
+});
+it("ignores focus assignments in the race", () => {
+  const assigned = {
+    ...w,
+    focus: [{ id: "walk", text: "Walk", colorSlot: 0 as const }],
+    checkIns: w.checkIns.map((d) => ({
+      ...d,
+      sectors: { evening: { ...d.sectors.evening!, focusId: "walk" } },
+    })),
+  };
+  expect(race(assigned)).toEqual(race(w));
+});
+it("a note alone is a no-lap day", () => {
+  const result = race({
+    ...w,
+    checkIns: days.map((date) => ({ date, sectors: {}, note: "hello" })),
+  });
+  expect(result.outcome).toBe("dnf");
+  expect(result.lapTimes[0]).toBeCloseTo(95.4);
+});
+it("gives one tires line ahead of a planned stop, and breaks reset the streak", () => {
+  const day = {
+    date: days[0],
+    sectors: Object.fromEntries(
+      sectorIds.map((id) => [id, { feel: "okay", isBreak: false }]),
+    ),
+  };
+  const week: Week = {
+    ...w,
+    checkIns: [day],
+    pitSectors: [{ date: days[1], sector: "morning" }],
+  };
+  expect(engineerLine(week, days[0])).toBe(
+    "Three tough sectors in a row without a stop. Tires are going off.",
+  );
+  day.sectors.afternoon.isBreak = true;
+  expect(engineerLine(week, days[0])).toBe(
+    "You have a pit stop planned tomorrow.",
+  );
+});
+
+it("applies wear in sector order and penalizes a worn-out lap", () => {
+  const week: Week = {
+    ...w,
+    checkIns: days.map((date) => ({
+      date,
+      sectors: Object.fromEntries(
+        sectorIds.map((id) => [id, { feel: "drained", isBreak: false }]),
+      ),
+    })),
+  };
+  const r = race(week, {}, () => 0.5);
+  expect(r.wearByDay[0]).toBeCloseTo(0.735);
+  expect(r.lapTimes[0]).toBeCloseTo(91.575);
+  expect(r.lapTimes[1]).toBeCloseTo(103.5);
 });

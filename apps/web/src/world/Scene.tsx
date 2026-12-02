@@ -1,20 +1,33 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { CameraControls, Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { DoubleSide, Group, InstancedMesh, Object3D, Vector3 } from "three";
-import type { RaceResult } from "../data/types";
+import {
+  DoubleSide,
+  Group,
+  Mesh,
+  InstancedMesh,
+  Object3D,
+  Vector3,
+} from "three";
+import {
+  sectorIds,
+  type DayCheckIn,
+  type SectorId,
+  type RaceResult,
+} from "../data/types";
 import type { GhostTimes } from "../engine/race";
 import { palette as p } from "./palette";
 import { pointAt, ribbon } from "./track";
 import { carDay } from "./playback";
-import { pitLane } from "./pit";
+import { pitLane, pitLaneOffset, pitLaneHalfWidth } from "./pit";
 import { usePitDrag } from "./usePitDrag";
+import { checkInLane, sectorAt } from "./sectors";
 export type View = "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
 const podium: XYZ[] = [
-  [2, 1, 0],
-  [0.5, 0.7, 0],
-  [3.5, 0.45, 0],
+  [2, 1, 0.95],
+  [0.5, 0.7, 0.95],
+  [3.5, 0.45, 0.95],
 ];
 function Block({ pos, size, color }: { pos: XYZ; size: XYZ; color: string }) {
   return (
@@ -43,10 +56,66 @@ function Road({
     </mesh>
   );
 }
-export function Terrain() {
+type LapProps = { checkInLap?: DayCheckIn; lapProgress: RefObject<number> };
+const feelColors = {
+  great: "#9563d5",
+  good: "#49ad77",
+  okay: "#edbf47",
+  drained: "#da5951",
+};
+function TrackSector({
+  index,
+  sector,
+  checkInLap,
+  lapProgress,
+}: LapProps & { index: number; sector: SectorId }) {
+  const start = index / 3;
+  const geometry = useMemo(
+    () => ribbon(-0.8, 0.8, start, start + 1 / 3),
+    [start],
+  );
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  const marker = useMemo(() => pointAt(start, 0), [start]);
+  const flash = useRef<Mesh>(null);
+  const feel = checkInLap?.sectors[sector]?.feel;
+  useFrame(() => {
+    flash.current!.visible =
+      !!feel &&
+      lapProgress.current >= 0 &&
+      sectorAt(lapProgress.current) === sector;
+  });
+  return (
+    <>
+      <mesh ref={flash} visible={false} geometry={geometry} position-y={0.009}>
+        <meshBasicMaterial
+          color={feel ? feelColors[feel] : p.asphalt}
+          side={DoubleSide}
+        />
+      </mesh>
+      <mesh
+        position={[marker.position.x, 0.02, marker.position.z]}
+        rotation-y={Math.atan2(marker.direction.x, marker.direction.z)}
+      >
+        <boxGeometry args={[1.6, 0.014, 0.12]} />
+        <meshStandardMaterial color={p.kerbWhite} />
+      </mesh>
+    </>
+  );
+}
+export function Terrain(props: LapProps) {
   return (
     <>
       <Block pos={[0, -0.26, 0]} size={[20, 0.48, 12]} color={p.grass} />
+      <Road
+        a={pitLaneOffset - pitLaneHalfWidth}
+        b={pitLaneOffset + pitLaneHalfWidth}
+        y={0}
+        color="#727b81"
+      />
+      <Road a={-0.84} b={-0.8} y={0.006} color={p.kerbWhite} />
+      {sectorIds.map((sector, index) => (
+        <TrackSector key={sector} sector={sector} index={index} {...props} />
+      ))}
       <Road a={-0.8} b={0.8} y={0} color={p.asphalt} />
       <Road a={-0.025} b={0.025} y={0.012} color={p.kerbWhite} />
       <Road a={0.8} b={0.9} y={0.006} color={p.kerbRed} />
@@ -99,7 +168,9 @@ export function Car({
   onClick,
   onPitDrag,
   inPit,
-}: {
+  checkInLap,
+  lapProgress,
+}: LapProps & {
   id: string;
   result: RaceResult;
   times: GhostTimes;
@@ -127,6 +198,15 @@ export function Car({
     if (inPit && player) {
       car.position.lerp(pitBox, 1 - Math.exp(-dt * 8));
       car.rotation.y = Math.PI / 2;
+    } else if (player && checkInLap && lapProgress.current >= 0) {
+      const t = lapProgress.current;
+      const laneAt = (t: number) =>
+        pointAt(t, checkInLane(t, checkInLap, lane)).position;
+      const here = laneAt(t);
+      const ahead = laneAt(Math.min(1, t + 0.0005));
+      car.position.copy(here);
+      car.position.y = 0.06;
+      car.rotation.y = Math.atan2(ahead.x - here.x, ahead.z - here.z);
     } else if (outcome === "podium" && rank <= 3) {
       const [x, y, z] = podium[rank - 1];
       car.position.set(x, y + 0.03, z);
@@ -194,7 +274,7 @@ export function Camera({ view }: { view: View }) {
     const targets: Record<Exclude<View, "free">, XYZ> = {
       track: [0, 0, 0],
       garage: [-3, 0.3, 1],
-      podium: [2, 0.6, 0],
+      podium: [2, 0.6, 0.95],
     };
     void ref.current?.setLookAt(...eyes[view], ...targets[view], true);
   }, [view]);
@@ -220,7 +300,7 @@ export function Confetti() {
       piece.position.set(
         2 + Math.sin(i * 5 + t) * 2,
         4 - ((t + (i % 7) * 0.1) % 3.6),
-        Math.cos(i * 3) * 1.6,
+        podium[0][2] + Math.cos(i * 3) * 1.6,
       );
       piece.rotation.set(t + i, t * 2, 0);
       piece.updateMatrix();

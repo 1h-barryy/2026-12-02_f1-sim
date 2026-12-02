@@ -1,11 +1,34 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import type { RaceResult } from "../data/types";
+import type { DayCheckIn, RaceResult } from "../data/types";
 import type { GhostTimes } from "../engine/race";
 import { Camera, Car, Confetti, Terrain, type View } from "./Scene";
 import { TireMarks, type Mark } from "./TireMarks";
 import { usePlayback } from "./usePlayback";
+import { checkInLapSeconds } from "./sectors";
+
+// Advance once before the road and player read the same frame's position.
+function LapClock({
+  entry,
+  progress,
+  cancel,
+}: {
+  entry?: DayCheckIn;
+  progress: RefObject<number>;
+  cancel: boolean;
+}) {
+  useLayoutEffect(() => {
+    progress.current = entry ? 0 : -1;
+  }, [entry, progress]);
+  useFrame((_, dt) => {
+    if (cancel) progress.current = -1;
+    if (progress.current < 0) return;
+    progress.current += dt / checkInLapSeconds;
+    if (progress.current >= 1) progress.current = -1;
+  }, -1);
+  return null;
+}
 function Meter() {
   const [value, set] = useState(""),
     time = useRef(0),
@@ -43,6 +66,7 @@ function Meter() {
   );
 }
 interface Props {
+  checkInLap?: DayCheckIn;
   view?: View;
   result: RaceResult;
   ghostTimes: GhostTimes;
@@ -55,6 +79,7 @@ interface Props {
 }
 export function World({
   view = "track",
+  checkInLap,
   result,
   ghostTimes,
   playback: controls,
@@ -64,6 +89,7 @@ export function World({
   onPitDrag,
   inPit = false,
 }: Props) {
+  const lapProgress = useRef(-1);
   const debug = new URLSearchParams(location.search).get("debug") === "1";
   return (
     <>
@@ -79,11 +105,18 @@ export function World({
             shadow-camera-left={-12}
             shadow-camera-right={12}
           />
-          <Terrain />
+          <LapClock
+            entry={checkInLap}
+            progress={lapProgress}
+            cancel={!!outcome || controls.playing || inPit}
+          />
+          <Terrain checkInLap={checkInLap} lapProgress={lapProgress} />
           <TireMarks weeks={tireMarks} />
           {Object.keys(result.positionsByDay).map((id) => (
             <Car
               key={id}
+              checkInLap={checkInLap}
+              lapProgress={lapProgress}
               id={id}
               result={result}
               times={ghostTimes}

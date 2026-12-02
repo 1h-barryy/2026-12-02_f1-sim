@@ -12,6 +12,11 @@ import { useStore, newWeek } from "../data/store";
 import { race } from "../engine/race";
 import { season } from "../engine/ghosts";
 import { Setup, CheckIn, dayName } from "./Forms";
+import { AnswerCard, type Answer } from "./Answer";
+import { sectorForHour } from "../world/sectors";
+import { sectorIds, type DayCheckIn, type SectorId } from "../data/types";
+import { engineerLine } from "../engine/engineer";
+import { demoPreset, exitDemoUrl } from "../data/demo";
 import { Result } from "./Result";
 
 import { World } from "../world";
@@ -22,8 +27,19 @@ import "./style.css";
 const Stats = lazy(() => import("./Stats"));
 
 export function Dashboard() {
+  const [lap, setLap] = useState<DayCheckIn>();
+  const [pitSector, setPitSector] = useState<SectorId>();
+  const [answer, setAnswer] = useState<Answer>();
+  const dismissAnswer = useCallback(() => setAnswer(undefined), []);
+  useEffect(() => {
+    if (!answer) return;
+    const timer = window.setTimeout(dismissAnswer, 6500);
+    return () => window.clearTimeout(timer);
+  }, [answer, dismissAnswer]);
   const s = useStore();
+  const { weeks, rollover, nextDay, finishWeek } = s;
   const intro = !s.weeks.length && !s.introSeen;
+  const demo = demoPreset(location.search);
   const debug = new URLSearchParams(location.search).get("debug") === "1";
   const [, refreshDate] = useState(0);
   useEffect(() => {
@@ -72,8 +88,8 @@ export function Dashboard() {
   }, [day, id, watch, seek, play]);
   useEffect(() => {
     if (intro || saved) return;
-    const hadHistory = s.weeks.some((w) => w.id < id);
-    s.rollover(id);
+    const hadHistory = weeks.some((w) => w.id < id);
+    rollover(id);
     showRace(false);
     showResult(hadHistory ? priorId : "");
     window.history.replaceState(
@@ -82,8 +98,51 @@ export function Dashboard() {
       hadHistory ? "#result/" + priorId : "#setup",
     );
     open("setup");
-  }, [intro, saved, id, priorId, s.weeks, s.rollover]);
+  }, [intro, saved, id, priorId, weeks, rollover]);
+  const { setSpeed } = playback;
+  const startReplay = useCallback(() => {
+    open("home");
+    seek(0);
+    play(true);
+    showRace(true);
+  }, [play, seek]);
+  useEffect(() => {
+    if (!debug && !demo) return;
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.repeat ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey ||
+        (e.target instanceof HTMLElement &&
+          (e.target.isContentEditable ||
+            e.target.closest("input,textarea,select")))
+      )
+        return;
+      const key = e.key.toLowerCase();
+      if (key === "n") {
+        showRace(false);
+        nextDay();
+      } else if (key === "f") {
+        showRace(false);
+        finishWeek();
+      } else if (key === "r" && !intro) startReplay();
+      else if (["1", "2", "4", "8"].includes(key)) setSpeed(Number(key));
+      else return;
+      e.preventDefault();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [debug, demo, intro, nextDay, finishWeek, startReplay, setSpeed]);
+  useEffect(() => {
+    if (watch && !finished && playback.day === 7) showRace(false);
+  }, [watch, finished, playback.day]);
   function next() {
+    if (watch && !finished) {
+      showRace(false);
+      open("home");
+      return;
+    }
     if (finished?.week.id === id) {
       s.nextWeek();
       s.rollover(weekId(parseISO(today(useStore.getState().offset))));
@@ -104,6 +163,7 @@ export function Dashboard() {
     open("check");
   }, [date]);
   const pitDrag = useCallback(() => {
+    setPitSector(sectorForHour(new Date().getHours()));
     setEdit(date);
     open("pit");
   }, [date]);
@@ -130,6 +190,7 @@ export function Dashboard() {
   return (
     <>
       <World
+        checkInLap={lap}
         playback={playback}
         view={
           outcome === "podium"
@@ -149,11 +210,27 @@ export function Dashboard() {
         inPit={!finished && panel === "pit"}
       />
       <main className="dashboard">
+        {demo && (
+          <div className="demo-badge">
+            <strong>Demo</strong>
+            <button
+              onClick={() => {
+                useStore.persist?.clearStorage();
+                location.replace(exitDemoUrl(location.href));
+              }}
+            >
+              Exit demo
+            </button>
+          </div>
+        )}
         {intro ? (
           <section className="panel intro-card">
             <h1>Your week is a race.</h1>
-            <p>Each day is a lap. Check in once a day.</p>
-            <p>Rest days are pit stops. Plan them on Sunday.</p>
+            <p>
+              Each day is a lap. Pick a color for morning, afternoon and
+              evening.
+            </p>
+            <p>Plan a few breaks on Sunday. Each break is a pit stop.</p>
             <p>
               The see-through cars are your past weeks. Beat them to reach the
               podium.
@@ -184,11 +261,13 @@ export function Dashboard() {
                   value={result.wearByDay[dates.indexOf(date)]}
                 />
               </label>
-              <button onClick={() => open("stats")}>Stats</button>
+              <button onClick={() => open("stats")}>Your week</button>
             </header>
             <nav aria-label="Race week">
               {dates.map((d) => {
-                const checked = week.checkIns.some((c) => c.date === d),
+                const checked = week.checkIns.some(
+                    (c) => c.date === d && Object.keys(c.sectors).length > 0,
+                  ),
                   status = checked
                     ? "Logged"
                     : d === date
@@ -206,7 +285,9 @@ export function Dashboard() {
                     <b>{dayName(d)}</b>
                     <small>
                       {status}
-                      {week.pitDays.includes(d) ? " · Pit" : ""}
+                      {week.pitSectors.some((p) => p.date === d)
+                        ? " · Pit"
+                        : ""}
                     </small>
                   </button>
                 );
@@ -224,16 +305,11 @@ export function Dashboard() {
               <Suspense
                 fallback={
                   <p className="panel" role="status">
-                    Loading stats...
+                    Loading your week...
                   </p>
                 }
               >
-                <Stats
-                  week={week}
-                  result={result}
-                  history={all}
-                  close={() => open("home")}
-                />
+                <Stats week={week} history={all} close={() => open("home")} />
               </Suspense>
             ) : watch && !ended ? (
               <section className="panel">
@@ -251,11 +327,7 @@ export function Dashboard() {
                 week={finished.week}
                 result={finished.result}
                 save={(line) => s.setCarryLine(line, finished.week.id)}
-                watch={() => {
-                  seek(0);
-                  play(true);
-                  showRace(true);
-                }}
+                watch={startReplay}
                 next={next}
               />
             ) : panel === "setup" ? (
@@ -263,8 +335,8 @@ export function Dashboard() {
                 key={id}
                 week={week}
                 carry={prior?.carryLine}
-                onSave={(m, d) => {
-                  s.setSetup(m, d);
+                onSave={(mode, focus, pits) => {
+                  s.setSetup(mode, focus, pits);
                   window.history.replaceState(
                     null,
                     "",
@@ -276,11 +348,31 @@ export function Dashboard() {
             ) : panel === "check" || panel === "pit" ? (
               <CheckIn
                 key={panel + edit}
-                pitStop={panel === "pit"}
+                pitSector={panel === "pit" ? pitSector : undefined}
+                focus={week.focus}
                 date={edit}
                 entry={week.checkIns.find((c) => c.date === edit)}
                 onSave={(c) => {
-                  s.checkIn(c);
+                  for (const id of sectorIds) {
+                    const sector = c.sectors[id];
+                    if (sector) s.logSector(c.date, id, sector);
+                  }
+                  s.setNote(c.date, c.note ?? "");
+                  const updated = useStore
+                    .getState()
+                    .weeks.find((w) => w.id === week.id)!;
+                  const after = race(updated, grid);
+                  const i = dates.indexOf(c.date);
+                  setLap(c);
+                  setAnswer({
+                    day: c,
+                    position: [
+                      result.positionsByDay.you[i],
+                      after.positionsByDay.you[i],
+                    ],
+                    wear: [result.wearByDay[i], after.wearByDay[i]],
+                    line: engineerLine(updated, c.date),
+                  });
                   setHomeView("track");
                   window.history.replaceState(
                     null,
@@ -294,8 +386,13 @@ export function Dashboard() {
             ) : null}
           </>
         )}
+        {answer && panel === "home" && !finished && (
+          <AnswerCard answer={answer} dismiss={dismissAnswer} />
+        )}
         <Debug />
-        {(debug || (watch && !ended)) && <ReplayControls playback={playback} />}
+        {(debug || demo || (watch && !ended)) && (
+          <ReplayControls playback={playback} />
+        )}
       </main>
     </>
   );

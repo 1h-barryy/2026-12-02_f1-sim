@@ -1,0 +1,10 @@
+import { it } from "vitest";
+it.todo("planned break taken: 1.0");
+it.todo("planned break skipped: 0.4");
+it.todo("unplanned Easy break: 0.9");
+it.todo("unplanned Push or Balanced break: 0.6");
+it.todo("purple: 1.0");
+it.todo("green: 0.8");
+it.todo("yellow: 0.55");
+it.todo("red: 0.3");
+it.todo("unlogged sector: 0.5");
