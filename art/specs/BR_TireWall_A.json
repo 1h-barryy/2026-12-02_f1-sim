@@ -9,7 +9,7 @@
   ],
   "tolerance": 0.05,
   "pivot": "start-bottom",
-  "tri_max": 200,
+  "tri_max": 300,
   "max_palette_cells": 2,
   "named_nodes": [],
   "references": []
