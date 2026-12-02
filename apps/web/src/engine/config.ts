@@ -1,4 +1,5 @@
 export const config = {
+  toughStreak: 3, // design.md section 7: tough sectors before engineer feedback.
   noLap: 0.3, // design.md section 7: completely unlogged day.
   drain: { great: 0, good: 0.15, okay: 0.45, drained: 0.9 }, // design.md section 7: wear by color.
   baseLapSeconds: 90, // design.md section 7: reference lap duration.

@@ -1,3 +1,4 @@
+import { config } from "./config";
 import { sectorIds, type Week } from "../data/types";
 import { weekDates } from "../data/dates";
 export function engineerLine(week: Week, date: string): string | undefined {
@@ -13,7 +14,7 @@ export function engineerLine(week: Week, date: string): string | undefined {
         (entry.feel === "okay" || entry.feel === "drained")
           ? tough + 1
           : 0;
-      if (d === date && tough >= 3)
+      if (d === date && tough >= config.toughStreak)
         return "Three tough sectors in a row without a stop. Tires are going off.";
     }
     if (d === date) break;
