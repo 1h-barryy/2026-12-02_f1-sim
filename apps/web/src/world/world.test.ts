@@ -19,6 +19,7 @@ it("matches changing race order on all seven days", () => {
     you = [2, 1, 2, 1, 1, 2, 1],
     result: RaceResult = {
       weekId: "sample",
+      sectorScores: Array.from({ length: 7 }, () => [0.5, 0.5, 0.5]),
       lapTimes: Array(7).fill(90),
       wearByDay: Array(7).fill(0),
       positionsByDay: { you, rookie: you.map((p) => 3 - p) },

@@ -23,9 +23,13 @@ interface State {
   dismissIntro: () => void;
   weeks: Week[];
   offset: number;
-  setSetup: (mode: Mode, focus: Week["focus"], pitSectors: Week["pitSectors"]) => void;
+  setSetup: (
+    mode: Mode,
+    focus: Week["focus"],
+    pitSectors: Week["pitSectors"],
+  ) => void;
   logSector: (date: string, sector: SectorId, entry: SectorEntry) => void;
-  setNote: (date:string, text:string) => void;
+  setNote: (date: string, text: string) => void;
   setCarryLine: (text: string, id?: string) => void;
   finishWeek: () => void;
   rollover: (id: string) => void;
@@ -46,20 +50,37 @@ export const useStore = create<State>()(
           ].sort((a, b) => a.id.localeCompare(b.id)),
         }));
       }
-      function updateDay(date:string, edit:(day:DayCheckIn)=>DayCheckIn) {
-        update(w => {
-          const day = w.checkIns.find(c=>c.date===date) ?? {date,sectors:{}};
-          return {...w,checkIns:[...w.checkIns.filter(c=>c.date!==date),edit(day)].sort((a,b)=>a.date.localeCompare(b.date))};
-        },weekId(parseISO(date)));
+      function updateDay(date: string, edit: (day: DayCheckIn) => DayCheckIn) {
+        update(
+          (w) => {
+            const day = w.checkIns.find((c) => c.date === date) ?? {
+              date,
+              sectors: {},
+            };
+            return {
+              ...w,
+              checkIns: [
+                ...w.checkIns.filter((c) => c.date !== date),
+                edit(day),
+              ].sort((a, b) => a.date.localeCompare(b.date)),
+            };
+          },
+          weekId(parseISO(date)),
+        );
       }
       return {
         introSeen: false,
         dismissIntro: () => set({ introSeen: true }),
         weeks: [],
         offset: initialOffset,
-        setSetup: (mode, focus, pitSectors) => update(w => ({...w, mode, focus:focus.slice(0,3), pitSectors})),
-        logSector: (date, sector, entry) => updateDay(date, day => ({...day, sectors: {...day.sectors,[sector]:entry}})),
-        setNote: (date,note) => updateDay(date, day => ({...day,note})),
+        setSetup: (mode, focus, pitSectors) =>
+          update((w) => ({ ...w, mode, focus: focus.slice(0, 3), pitSectors })),
+        logSector: (date, sector, entry) =>
+          updateDay(date, (day) => ({
+            ...day,
+            sectors: { ...day.sectors, [sector]: entry },
+          })),
+        setNote: (date, note) => updateDay(date, (day) => ({ ...day, note })),
         setCarryLine: (carryLine, id) =>
           update((w) => ({ ...w, carryLine }), id),
         finishWeek: () => update((w) => ({ ...w, status: "finished" })),

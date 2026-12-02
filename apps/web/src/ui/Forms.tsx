@@ -13,7 +13,9 @@ export function Setup({
   onSave: (mode: Mode, days: string[]) => void;
 }) {
   const [mode, setMode] = useState(week.mode),
-    [days, setDays] = useState(week.pitDays);
+    [days, setDays] = useState([
+      ...new Set(week.pitSectors.map((p) => p.date)),
+    ]);
   return (
     <section className="panel" aria-label="Car setup">
       <h2>Car setup</h2>
@@ -73,13 +75,20 @@ export function CheckIn({
   onSave: (c: DayCheckIn) => void;
   onClose: () => void;
 }) {
-  const [energy, setEnergy] = useState<DayCheckIn["energy"] | undefined>(
-      entry?.energy ?? (pitStop ? undefined : 3),
+  const [energy, setEnergy] = useState<number | undefined>(
+      (entry?.sectors.evening
+        ? 5 -
+          ["great", "good", "okay", "drained"].indexOf(
+            entry.sectors.evening.feel,
+          )
+        : undefined) ?? (pitStop ? undefined : 3),
     ),
-    [onPlan, plan] = useState<DayCheckIn["onPlan"] | undefined>(
-      entry?.onPlan ?? (pitStop ? undefined : "partly"),
+    [onPlan, plan] = useState<string | undefined>(
+      pitStop ? undefined : "partly",
     ),
-    [rested, rest] = useState(pitStop || (entry?.rested ?? false)),
+    [rested, rest] = useState(
+      pitStop || (entry?.sectors.evening?.isBreak ?? false),
+    ),
     [note, setNote] = useState(entry?.note ?? "");
   return (
     <section className="panel" aria-label="Daily check-in">
@@ -126,7 +135,24 @@ export function CheckIn({
           disabled={!energy || !onPlan}
           onClick={() => {
             if (energy && onPlan)
-              onSave({ date, energy, onPlan, rested, note });
+              onSave({
+                date,
+                sectors: {
+                  ...entry?.sectors,
+                  evening: {
+                    feel:
+                      energy >= 5
+                        ? "great"
+                        : energy === 4
+                          ? "good"
+                          : energy === 3
+                            ? "okay"
+                            : "drained",
+                    isBreak: rested,
+                  },
+                },
+                note,
+              });
           }}
         >
           Save check-in

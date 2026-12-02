@@ -1,4 +1,4 @@
-import {it} from "vitest";
+import { it } from "vitest";
 it.todo("planned break taken: 1.0");
 it.todo("planned break skipped: 0.4");
 it.todo("unplanned Easy break: 0.9");

@@ -1,4 +1,9 @@
-import { sectorIds, type CarId, type Week, type RaceResult } from "../data/types";
+import {
+  sectorIds,
+  type CarId,
+  type Week,
+  type RaceResult,
+} from "../data/types";
 import { weekDates } from "../data/dates";
 import { sectorScore, type Score } from "./sectorScore";
 import { config } from "./config";
@@ -27,10 +32,27 @@ export function race(
 ): RaceResult {
   const wear = wearByDay(week);
   const dates = weekDates(week.id);
-  const days = dates.map(date=>week.checkIns.find(c=>c.date===date));
-  const sectorScores=days.map((day,i)=>sectorIds.map(sector=>score(day?.sectors[sector],week.pitSectors.some(p=>p.date===dates[i] && p.sector===sector),week.mode)));
-  const logged=days.map(day=>!!day && Object.keys(day.sectors).length>0);
-  const lapTimes=sectorScores.map((scores,i)=>lapTime(logged[i] ? scores.reduce((sum,s)=>sum+s,0)/scores.length : config.noLap,wear[i]));
+  const days = dates.map((date) => week.checkIns.find((c) => c.date === date));
+  const sectorScores = days.map((day, i) =>
+    sectorIds.map((sector) =>
+      score(
+        day?.sectors[sector],
+        week.pitSectors.some((p) => p.date === dates[i] && p.sector === sector),
+        week.mode,
+      ),
+    ),
+  );
+  const logged = days.map(
+    (day) => !!day && Object.keys(day.sectors).length > 0,
+  );
+  const lapTimes = sectorScores.map((scores, i) =>
+    lapTime(
+      logged[i]
+        ? scores.reduce((sum, s) => sum + s, 0) / scores.length
+        : config.noLap,
+      wear[i],
+    ),
+  );
   const cars = Object.entries({ you: totals(lapTimes), ...ghosts });
   const positionsByDay: Record<string, number[]> = {};
   for (const [id] of cars) {

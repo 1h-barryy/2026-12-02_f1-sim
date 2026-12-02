@@ -1,6 +1,6 @@
 export const config = {
-  noLap:0.3, // design.md section 7: completely unlogged day.
-  drain:{great:0,good:0.15,okay:0.45,drained:0.9}, // design.md section 7: wear by color.
+  noLap: 0.3, // design.md section 7: completely unlogged day.
+  drain: { great: 0, good: 0.15, okay: 0.45, drained: 0.9 }, // design.md section 7: wear by color.
   baseLapSeconds: 90, // design.md section 7: reference lap duration.
   lapTimeStart: 1.15, // design.md section 7: starting lap-time multiplier.
   scoreWeight: 0.3, // design.md section 7: lap-time reduction per point.

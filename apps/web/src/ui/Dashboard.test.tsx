@@ -30,7 +30,7 @@ it("blocks a third pit day and saves the selected two", () => {
     ).disabled,
   ).toBe(true);
   click("Save setup");
-  expect(useStore.getState().weeks[0].pitDays).toHaveLength(2);
+  expect(useStore.getState().weeks[0].pitSectors).toHaveLength(2);
 });
 it("editing the same day replaces its check-in", () => {
   render(<Dashboard />);
@@ -41,9 +41,9 @@ it("editing the same day replaces its check-in", () => {
   click("Daily check-in");
   click("5");
   click("Save check-in");
-  expect(useStore.getState().weeks[0].checkIns.map((c) => c.energy)).toEqual([
-    5,
-  ]);
+  expect(
+    useStore.getState().weeks[0].checkIns.map((c) => c.sectors.evening?.feel),
+  ).toEqual(["great"]);
 });
 it("shows the prior carry line in the next setup", () => {
   const w = newWeek(weekId(subWeeks(parseISO(today()), 1)));
@@ -111,7 +111,7 @@ it("keeps the intro available until dismissed and shows setup on dismissal", () 
 
 it("allows debug scrubbing and hides controls when a normal replay ends", () => {
   window.history.replaceState(null, "", "/?debug=1");
-  useStore.getState().setSetup("easy", []);
+  useStore.getState().setSetup("easy", [], []);
   render(<Dashboard />);
   fireEvent.change(screen.getByRole("slider", { name: "Replay day" }), {
     target: { value: "4.5" },

@@ -206,7 +206,9 @@ export function Dashboard() {
                     <b>{dayName(d)}</b>
                     <small>
                       {status}
-                      {week.pitDays.includes(d) ? " · Pit" : ""}
+                      {week.pitSectors.some((p) => p.date === d)
+                        ? " · Pit"
+                        : ""}
                     </small>
                   </button>
                 );
@@ -264,7 +266,11 @@ export function Dashboard() {
                 week={week}
                 carry={prior?.carryLine}
                 onSave={(m, d) => {
-                  s.setSetup(m, d);
+                  s.setSetup(
+                    m,
+                    week.focus,
+                    d.map((date) => ({ date, sector: "evening" })),
+                  );
                   window.history.replaceState(
                     null,
                     "",
@@ -280,7 +286,9 @@ export function Dashboard() {
                 date={edit}
                 entry={week.checkIns.find((c) => c.date === edit)}
                 onSave={(c) => {
-                  s.checkIn(c);
+                  if (c.sectors.evening)
+                    s.logSector(c.date, "evening", c.sectors.evening);
+                  s.setNote(c.date, c.note ?? "");
                   setHomeView("track");
                   window.history.replaceState(
                     null,
