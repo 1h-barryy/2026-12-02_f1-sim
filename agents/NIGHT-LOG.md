@@ -72,3 +72,11 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Added the requested first-run card and persisted introSeen. Existing weeks bypass the card. Debug reset clears dismissal. Replaced the old World controls with a matching UI panel.
 - pnpm check passed: 19 passed, 8 todo. Tests cover rehydration, debug visibility, pause/play, scrubbing, speed and day 7. Chrome at 390 px confirmed the intro, setup, reload and natural replay completion at 4x. Screenshots in agents/screenshots/M1-08*.jpg.
 - Independent review passed after additional slider and visibility coverage. Controls stay available while paused so the user can resume. M1-07 dev CI passed.
+
+## M1-09 - Done
+
+- Branch a/M1-09-deploy.
+- Added the main-push and manual Pages workflow. The build uploads dist; the dependent deploy job uses the github-pages environment. Existing CI stays in ci.yml.
+- Frozen install and pnpm check passed: 19 passed, 8 todo. Parsed workflow triggers and artifact path. Verified every versioned action manifest exists. Production Chrome loaded the app and Stats under /2026-12-02_f1-sim/.
+- Independent review passed on round one. M1-08 dev CI passed. Live publication awaits Barry's main merge and the Pages setting.
+- Barry: open repository Settings -> Pages -> Source and choose "GitHub Actions". Expected site URL: https://1h-barryy.github.io/2026-12-02_f1-sim/.
