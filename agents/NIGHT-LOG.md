@@ -113,3 +113,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - pnpm check passed with 27 tests passing and 9 todo. Chrome at 390 px saved all three colors, a focus item and a planned break. The desktop week view showed one matching focus sector and one of one planned breaks taken. See agents/screenshots/M2-02-*.jpg.
 - Independent review caught a summary timer that restarted after navigation and a dismiss label that hid the summary from assistive technology. Moved expiry to Dashboard and associated the button with the summary text. No open screen findings.
 - Position and wear compare the edited day's engine result immediately before and after Save. The rhythm grid averages observed feels per weekday and sector. A renamed focus item keeps its identity.
+
+### M2-03 - Done
+
+- Branch b/M2-03-world. A saved check-in starts a 4.5 second lap past three painted sector lines. Each logged feel lights its stretch of track. A break takes the inside paved pit route.
+- pnpm check passed with 31 tests passing and 9 todo after connecting the screens. Chrome pointer-dragged the car into the pit box. The afternoon row opened with a break selected and saved alongside the morning feel. See agents/screenshots/M2-03-lap.jpg and M2-03-break.jpg.
+- Independent review found a visible lane edge that rejected drops. Hit testing now uses the paving triangles, with regression checks on both edges. The podium was shifted to clear the lane.
+- Local time before noon selects morning, before 18:00 selects afternoon, and later selects evening. A fresh pit row starts with Okay; an existing feel is preserved. No open world findings.
