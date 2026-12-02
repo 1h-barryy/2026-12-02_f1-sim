@@ -40,3 +40,19 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: Keep the fewest files needed to regenerate the approved work.
 - 2026-12-02: Keep each approved .glb under 500 KB, the complete models folder under 10 MB and each hand-made source under 20 MB. Use only the palette texture. Keep .blend files out of git and use no Git LFS.
   Why: Limit download size and keep art reproducible from small sources.
+- 2026-12-02: v2 core loop. A day has three sectors (morning, afternoon, evening); the check-in is one color per sector (purple great, green good, yellow okay, red drained), with optional focus item and break per sector
+  Why: Barry played v1 and found the inputs abstract: "did today go to plan?" had no plan behind it, so the check-in felt pointless
+- 2026-12-02: Sunday setup gets up to 3 focus items in the user's own words; focus items never change any score
+  Why: the content has to be the user's own, but the app must not become a productivity scorer
+- 2026-12-02: Pit stops are planned per sector (e.g. Wednesday evening), not per whole day
+  Why: most people work Monday to Friday and can't take a weekday off, but they can take an evening off
+- 2026-12-02: Every check-in gets an immediate answer (lap runs, sectors light up, tires and position change, sometimes an engineer line from templates)
+  Why: users need to see what their input does
+- 2026-12-02: Stats page becomes "Your week" (focus items, daily rhythm, pit stops, carry lines, best week)
+  Why: v1 charts showed the app's own numbers, which users don't care about; Barry likes the minimal data style, so keep the look, change the content
+- 2026-12-02: Season growth: the garage, crew and car grow with weeks you showed up (3+ check-in days), never with position or output
+  Why: Finch-style retention research: people return for something that changes because of them. Unlock details decided in Milestone 3
+- 2026-12-02: Keep the personal-life direction; no pivot to ML or a different app category
+  Why: all app categories struggle with retention (median day-30 around 4%); the fix is meaningful input and an immediate response, not a different category
+- 2026-12-02: Barry's self-written code becomes sectorScore.ts (replaces lapScore.ts) plus the tire-mark shader
+  Why: v2 scores sectors, not whole days
