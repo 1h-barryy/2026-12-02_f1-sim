@@ -1,4 +1,11 @@
-import { useState, useEffect, useMemo, lazy, Suspense } from "react";
+import {
+  useState,
+  useEffect,
+  useMemo,
+  useCallback,
+  lazy,
+  Suspense,
+} from "react";
 import { parseISO, subWeeks, differenceInCalendarWeeks } from "date-fns";
 import { today, weekId, weekDates } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
@@ -89,6 +96,14 @@ export function Dashboard() {
     setEdit(d);
     open("check");
   }
+  const tapCar = useCallback(() => {
+    setEdit(date);
+    open("check");
+  }, [date]);
+  const pitDrag = useCallback(() => {
+    setEdit(date);
+    open("pit");
+  }, [date]);
   const ended = watch && playback.day === 7;
   const outcome = ended ? finished?.result.outcome : undefined;
   const monday = dates[0];
@@ -126,9 +141,9 @@ export function Dashboard() {
         ghostTimes={watch && finished ? finished.grid : grid}
         outcome={outcome}
         tireMarks={marks}
-        onCarClick={() => {
-          if (!finished) check(date);
-        }}
+        onCarClick={finished ? undefined : tapCar}
+        onPitDrag={finished ? undefined : pitDrag}
+        inPit={!finished && panel === "pit"}
       />
       <main className="dashboard">
         <header>
@@ -231,9 +246,10 @@ export function Dashboard() {
               open("home");
             }}
           />
-        ) : panel === "check" ? (
+        ) : panel === "check" || panel === "pit" ? (
           <CheckIn
-            key={edit}
+            key={panel + edit}
+            pitStop={panel === "pit"}
             date={edit}
             entry={week.checkIns.find((c) => c.date === edit)}
             onSave={(c) => {

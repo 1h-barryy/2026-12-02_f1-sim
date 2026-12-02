@@ -1,3 +1,4 @@
+import { Ray, Plane, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { pointAt } from "./track";
 import { carDay } from "./playback";
@@ -33,4 +34,26 @@ it("matches changing race order on all seven days", () => {
   expect(carDay(result, { rookie }, "you", 1.5).lane).toBeGreaterThan(
     carDay(result, { rookie }, "you", 1).lane,
   );
+});
+
+import { insidePitLane } from "./pit";
+it("accepts drops inside the pit lane and rejects drops beyond its ends and sides", () => {
+  expect(insidePitLane({ x: -2, z: 2.35 })).toBe(true);
+  expect(insidePitLane({ x: 1, z: 2.35 })).toBe(true);
+  for (const [x, z] of [
+    [-5.01, 2.35],
+    [1.01, 2.35],
+    [-2, 1.77],
+    [-2, 2.93],
+  ])
+    expect(insidePitLane({ x, z })).toBe(false);
+});
+
+it("rejects a release above the horizon after crossing the pit", () => {
+  const ray = new Ray(new Vector3(-2, 2, 2.35), new Vector3(0, -1, 0));
+  const plane = new Plane(new Vector3(0, 1, 0), -0.05);
+  const point = new Vector3();
+  expect(insidePitLane(ray.intersectPlane(plane, point))).toBe(true);
+  ray.direction.y = 1;
+  expect(insidePitLane(ray.intersectPlane(plane, point))).toBe(false);
 });

@@ -63,19 +63,23 @@ export function Setup({
 export function CheckIn({
   date,
   entry,
+  pitStop = false,
   onSave,
   onClose,
 }: {
   date: string;
   entry?: DayCheckIn;
+  pitStop?: boolean;
   onSave: (c: DayCheckIn) => void;
   onClose: () => void;
 }) {
-  const [energy, setEnergy] = useState<DayCheckIn["energy"]>(
-      entry?.energy ?? 3,
+  const [energy, setEnergy] = useState<DayCheckIn["energy"] | undefined>(
+      entry?.energy ?? (pitStop ? undefined : 3),
     ),
-    [onPlan, plan] = useState<DayCheckIn["onPlan"]>(entry?.onPlan ?? "partly"),
-    [rested, rest] = useState(entry?.rested ?? false),
+    [onPlan, plan] = useState<DayCheckIn["onPlan"] | undefined>(
+      entry?.onPlan ?? (pitStop ? undefined : "partly"),
+    ),
+    [rested, rest] = useState(pitStop || (entry?.rested ?? false)),
     [note, setNote] = useState(entry?.note ?? "");
   return (
     <section className="panel" aria-label="Daily check-in">
@@ -119,7 +123,11 @@ export function CheckIn({
       <div className="actions">
         <button
           className="primary"
-          onClick={() => onSave({ date, energy, onPlan, rested, note })}
+          disabled={!energy || !onPlan}
+          onClick={() => {
+            if (energy && onPlan)
+              onSave({ date, energy, onPlan, rested, note });
+          }}
         >
           Save check-in
         </button>

@@ -7,6 +7,8 @@ import type { GhostTimes } from "../engine/race";
 import { palette as p } from "./palette";
 import { pointAt, ribbon } from "./track";
 import { carDay } from "./playback";
+import { pitLane } from "./pit";
+import { usePitDrag } from "./usePitDrag";
 export type View = "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
 const podium: XYZ[] = [
@@ -48,7 +50,16 @@ export function Terrain() {
       <Road a={-0.8} b={0.8} y={0} color={p.asphalt} />
       <Road a={-0.025} b={0.025} y={0.012} color={p.kerbWhite} />
       <Road a={0.8} b={0.9} y={0.006} color={p.kerbRed} />
-      <Block pos={[-2, 0.015, 2.35]} size={[6, 0.04, 1.15]} color={p.asphalt} />
+      <Block
+        pos={[pitLane.x, 0.015, pitLane.z]}
+        size={[pitLane.width, 0.04, pitLane.depth]}
+        color={p.asphalt}
+      />
+      <Block
+        pos={[-3, 0.037, pitLane.z]}
+        size={[1.15, 0.012, 0.85]}
+        color={p.concrete}
+      />
       <Block pos={[-3, 0.7, -0.17]} size={[3, 1.4, 0.14]} color={p.concrete} />
       <Block
         pos={[-4.44, 0.7, 0.65]}
@@ -86,6 +97,8 @@ export function Car({
   day,
   outcome,
   onClick,
+  onPitDrag,
+  inPit,
 }: {
   id: string;
   result: RaceResult;
@@ -93,16 +106,28 @@ export function Car({
   day: number;
   outcome?: RaceResult["outcome"];
   onClick?: () => void;
+  onPitDrag?: () => void;
+  inPit: boolean;
 }) {
   const group = useRef<Group>(null),
     player = id === "you",
     rank = result.positionsByDay[id][6];
   const { progress, lane } = carDay(result, times, id, day),
     { position, direction } = pointAt(progress, lane);
+  const dragging = usePitDrag(
+    group,
+    player ? onClick : undefined,
+    player ? onPitDrag : undefined,
+  );
+  const pitBox = new Vector3(-3, 0.06, pitLane.z);
   const target = new Vector3(-3, 0.08, 0.75);
   useFrame((_, dt) => {
     const car = group.current!;
-    if (outcome === "podium" && rank <= 3) {
+    if (dragging.current) return;
+    if (inPit && player) {
+      car.position.lerp(pitBox, 1 - Math.exp(-dt * 8));
+      car.rotation.y = Math.PI / 2;
+    } else if (outcome === "podium" && rank <= 3) {
       const [x, y, z] = podium[rank - 1];
       car.position.set(x, y + 0.03, z);
       car.rotation.y = -0.25;
@@ -131,17 +156,7 @@ export function Car({
     );
   }
   return (
-    <group
-      ref={group}
-      onClick={
-        player
-          ? (e) => {
-              e.stopPropagation();
-              onClick?.();
-            }
-          : undefined
-      }
-    >
+    <group ref={group}>
       {part([0, 0.21, 0], [0.43, 0.25, 0.85], player ? p.team : p.ghost)}
       {[-0.25, 0.25].flatMap((x) =>
         [-0.25, 0.25].map((z) =>
