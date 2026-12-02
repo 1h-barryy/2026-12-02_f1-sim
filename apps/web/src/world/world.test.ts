@@ -64,22 +64,40 @@ import { onPitRoute, pitLaneOffset } from "./pit";
 import { sectorIds, type DayCheckIn } from "../data/types";
 
 it("changes sector at each third and wraps around the finish line", () => {
-  expect([0, 1/3-0.00001, 1/3, 2/3-0.00001, 2/3, 1, -0.1].map(sectorAt)).toEqual(
-    ["morning", "morning", "afternoon", "afternoon", "evening", "morning", "evening"]);
+  expect(
+    [0, 1 / 3 - 0.00001, 1 / 3, 2 / 3 - 0.00001, 2 / 3, 1, -0.1].map(sectorAt),
+  ).toEqual([
+    "morning",
+    "morning",
+    "afternoon",
+    "afternoon",
+    "evening",
+    "morning",
+    "evening",
+  ]);
 });
 
 it("starts afternoon at local noon and evening at 18:00", () => {
-  expect([0,11,12,17,18,23].map(sectorForHour)).toEqual(
-    ["morning", "morning", "afternoon", "afternoon", "evening", "evening"]);
+  expect([0, 11, 12, 17, 18, 23].map(sectorForHour)).toEqual([
+    "morning",
+    "morning",
+    "afternoon",
+    "afternoon",
+    "evening",
+    "evening",
+  ]);
 });
 
 it("routes each break onto the paved pit lane and rejoins at the sector boundary", () => {
-  for (const [index,sector] of sectorIds.entries()){
-    const day:DayCheckIn = {date:"2026-12-07",sectors:{[sector]:{feel:"good",isBreak:true}}};
-    const middle=(index+0.5)/3;
-    expect(checkInLane(middle,day,-0.24)).toBeCloseTo(pitLaneOffset);
-    expect(onPitRoute(pointAt(middle,pitLaneOffset).position)).toBe(true);
-    expect(checkInLane(index/3,day,-0.24)).toBeCloseTo(-0.24);
-    expect(checkInLane((index+1)/3,day,-0.24)).toBeCloseTo(-0.24);
+  for (const [index, sector] of sectorIds.entries()) {
+    const day: DayCheckIn = {
+      date: "2026-12-07",
+      sectors: { [sector]: { feel: "good", isBreak: true } },
+    };
+    const middle = (index + 0.5) / 3;
+    expect(checkInLane(middle, day, -0.24)).toBeCloseTo(pitLaneOffset);
+    expect(onPitRoute(pointAt(middle, pitLaneOffset).position)).toBe(true);
+    expect(checkInLane(index / 3, day, -0.24)).toBeCloseTo(-0.24);
+    expect(checkInLane((index + 1) / 3, day, -0.24)).toBeCloseTo(-0.24);
   }
 });
