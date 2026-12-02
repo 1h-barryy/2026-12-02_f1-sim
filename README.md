@@ -11,3 +11,10 @@ Status: early development.
 - [docs/art-direction.md](docs/art-direction.md): how it should look and how art gets checked
 - [docs/SETUP.md](docs/SETUP.md): tools and repo setup
 - [docs/DECISIONS.md](docs/DECISIONS.md): design decision log
+
+## Run it
+
+From the repo root, use Node 24 and pnpm. Run `pnpm install`, then `pnpm dev`.
+The Vite app lives in `apps/web/`. Run `pnpm check` to lint, type check, test
+and build all workspace apps. Run `pnpm preview` to serve the production build
+at `/2026-12-02_f1-sim/`.

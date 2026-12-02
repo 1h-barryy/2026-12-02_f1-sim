@@ -1,0 +1,44 @@
+import {
+  CatmullRomCurve3,
+  Vector3,
+  BufferGeometry,
+  Float32BufferAttribute,
+} from "three";
+const curve = new CatmullRomCurve3(
+  [
+    [-7, 3],
+    [-3, 4],
+    [5, 4],
+    [8, 1],
+    [6, -3],
+    [1, -2],
+    [-4, -4],
+    [-8, -2],
+  ].map(([x, z]) => new Vector3(x, 0, z)),
+  true,
+);
+export function pointAt(progress: number, lane: number) {
+  const t = ((progress % 1) + 1) % 1,
+    direction = curve.getTangentAt(t);
+  const position = curve
+    .getPointAt(t)
+    .addScaledVector(new Vector3(-direction.z, 0, direction.x), lane);
+  return { position, direction };
+}
+export function ribbon(left: number, right: number) {
+  const vertices: number[] = [],
+    indices: number[] = [];
+  for (let i = 0; i <= 160; i++) {
+    for (const lane of [left, right])
+      vertices.push(...pointAt(i / 160, lane).position.toArray());
+    if (i) {
+      const n = 2 * i;
+      indices.push(n - 2, n - 1, n, n, n - 1, n + 1);
+    }
+  }
+  const mesh = new BufferGeometry();
+  mesh.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  mesh.setIndex(indices);
+  mesh.computeVertexNormals();
+  return mesh;
+}

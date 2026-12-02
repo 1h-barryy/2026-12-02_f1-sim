@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+
+# Fiber's JSX declarations resolve Three's types from the shared dependency tree.
+publicHoistPattern:
+  - "@types/three"

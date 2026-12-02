@@ -1,0 +1,241 @@
+import { useEffect, useMemo, useRef } from "react";
+import { CameraControls, Html } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { DoubleSide, Group, InstancedMesh, Object3D, Vector3 } from "three";
+import type { RaceResult } from "../data/types";
+import type { GhostTimes } from "../engine/race";
+import { palette as p } from "./palette";
+import { pointAt, ribbon } from "./track";
+import { carDay } from "./playback";
+import { pitLane } from "./pit";
+import { usePitDrag } from "./usePitDrag";
+export type View = "garage" | "track" | "podium" | "free";
+type XYZ = [number, number, number];
+const podium: XYZ[] = [
+  [2, 1, 0],
+  [0.5, 0.7, 0],
+  [3.5, 0.45, 0],
+];
+function Block({ pos, size, color }: { pos: XYZ; size: XYZ; color: string }) {
+  return (
+    <mesh position={pos} receiveShadow>
+      <boxGeometry args={size} />
+      <meshStandardMaterial color={color} />
+    </mesh>
+  );
+}
+function Road({
+  a,
+  b,
+  y,
+  color,
+}: {
+  a: number;
+  b: number;
+  y: number;
+  color: string;
+}) {
+  const geom = useMemo(() => ribbon(a, b), [a, b]);
+  useEffect(() => () => geom.dispose(), [geom]);
+  return (
+    <mesh geometry={geom} position-y={y} receiveShadow>
+      <meshStandardMaterial color={color} side={DoubleSide} />
+    </mesh>
+  );
+}
+export function Terrain() {
+  return (
+    <>
+      <Block pos={[0, -0.26, 0]} size={[20, 0.48, 12]} color={p.grass} />
+      <Road a={-0.8} b={0.8} y={0} color={p.asphalt} />
+      <Road a={-0.025} b={0.025} y={0.012} color={p.kerbWhite} />
+      <Road a={0.8} b={0.9} y={0.006} color={p.kerbRed} />
+      <Block
+        pos={[pitLane.x, 0.015, pitLane.z]}
+        size={[pitLane.width, 0.04, pitLane.depth]}
+        color={p.asphalt}
+      />
+      <Block
+        pos={[-3, 0.037, pitLane.z]}
+        size={[1.15, 0.012, 0.85]}
+        color={p.concrete}
+      />
+      <Block pos={[-3, 0.7, -0.17]} size={[3, 1.4, 0.14]} color={p.concrete} />
+      <Block
+        pos={[-4.44, 0.7, 0.65]}
+        size={[0.12, 1.4, 1.7]}
+        color={p.concrete}
+      />
+      <Block
+        pos={[-1.56, 0.7, 0.65]}
+        size={[0.12, 1.4, 1.7]}
+        color={p.concrete}
+      />
+      <Block pos={[-3, 1.45, 0.78]} size={[3.25, 0.12, 2]} color={p.concrete} />
+      {podium.map(([x, y, z]) => (
+        <Block
+          key={x}
+          pos={[x, y / 2, z]}
+          size={[1.4, y, 1.05]}
+          color={p.concrete}
+        />
+      ))}
+    </>
+  );
+}
+const names: Record<string, string> = {
+  you: "This week",
+  lastWeek: "Last Week",
+  bestWeek: "Best Week",
+  average: "Average",
+  rookie: "Rookie",
+};
+export function Car({
+  id,
+  result,
+  times,
+  day,
+  outcome,
+  onClick,
+  onPitDrag,
+  inPit,
+}: {
+  id: string;
+  result: RaceResult;
+  times: GhostTimes;
+  day: number;
+  outcome?: RaceResult["outcome"];
+  onClick?: () => void;
+  onPitDrag?: () => void;
+  inPit: boolean;
+}) {
+  const group = useRef<Group>(null),
+    player = id === "you",
+    rank = result.positionsByDay[id][6];
+  const { progress, lane } = carDay(result, times, id, day),
+    { position, direction } = pointAt(progress, lane);
+  const dragging = usePitDrag(
+    group,
+    player ? onClick : undefined,
+    player ? onPitDrag : undefined,
+  );
+  const pitBox = new Vector3(-3, 0.06, pitLane.z);
+  const target = new Vector3(-3, 0.08, 0.75);
+  useFrame((_, dt) => {
+    const car = group.current!;
+    if (dragging.current) return;
+    if (inPit && player) {
+      car.position.lerp(pitBox, 1 - Math.exp(-dt * 8));
+      car.rotation.y = Math.PI / 2;
+    } else if (outcome === "podium" && rank <= 3) {
+      const [x, y, z] = podium[rank - 1];
+      car.position.set(x, y + 0.03, z);
+      car.rotation.y = -0.25;
+    } else if (outcome === "finish" && player) {
+      car.position.lerp(target, 1 - Math.exp(-dt * 2));
+    } else if (outcome === "dnf" && player) {
+      car.position.set(-3.4, 0.09, 0.85);
+      car.rotation.y = 0.25;
+    } else {
+      car.position.copy(position);
+      car.position.y = 0.05;
+      car.rotation.y = Math.atan2(direction.x, direction.z);
+    }
+  });
+  function part(pos: XYZ, size: XYZ, color: string) {
+    return (
+      <mesh key={pos.join()} position={pos} castShadow>
+        <boxGeometry args={size} />
+        <meshStandardMaterial
+          color={color}
+          transparent={!player}
+          opacity={player ? 1 : 0.4}
+          depthWrite={player}
+        />
+      </mesh>
+    );
+  }
+  return (
+    <group ref={group}>
+      {part([0, 0.21, 0], [0.43, 0.25, 0.85], player ? p.team : p.ghost)}
+      {[-0.25, 0.25].flatMap((x) =>
+        [-0.25, 0.25].map((z) =>
+          part([x, 0.14, z], [0.13, 0.24, 0.21], player ? "#343a40" : p.ghost),
+        ),
+      )}
+      {!player && (
+        <Html
+          position={[0, 0.65, 0]}
+          center
+          style={{
+            pointerEvents: "none",
+            font: "10px system-ui",
+            whiteSpace: "nowrap",
+            color: "#34434a",
+            background: "#f4f4edda",
+            padding: "1px 4px",
+          }}
+        >
+          {names[id]}
+        </Html>
+      )}
+    </group>
+  );
+}
+export function Camera({ view }: { view: View }) {
+  const ref = useRef<CameraControls>(null);
+  useEffect(() => {
+    if (view === "free") return;
+    const eyes: Record<Exclude<View, "free">, XYZ> = {
+      track: [11, 17, 19],
+      garage: [-2, 2.7, 9],
+      podium: [6, 4, 8],
+    };
+    const targets: Record<Exclude<View, "free">, XYZ> = {
+      track: [0, 0, 0],
+      garage: [-3, 0.3, 1],
+      podium: [2, 0.6, 0],
+    };
+    void ref.current?.setLookAt(...eyes[view], ...targets[view], true);
+  }, [view]);
+  return (
+    <CameraControls
+      ref={ref}
+      minDistance={4}
+      maxDistance={34}
+      maxPolarAngle={Math.PI * 0.47}
+      makeDefault
+    />
+  );
+}
+export function Confetti() {
+  const mesh = useRef<InstancedMesh>(null),
+    elapsed = useRef(0),
+    piece = useMemo(() => new Object3D(), []);
+  useFrame((_, dt) => {
+    const t = (elapsed.current += dt);
+    mesh.current!.visible = t < 3;
+    if (t >= 3) return;
+    for (let i = 0; i < 32; i++) {
+      piece.position.set(
+        2 + Math.sin(i * 5 + t) * 2,
+        4 - ((t + (i % 7) * 0.1) % 3.6),
+        Math.cos(i * 3) * 1.6,
+      );
+      piece.rotation.set(t + i, t * 2, 0);
+      piece.updateMatrix();
+      mesh.current!.setMatrixAt(i, piece.matrix);
+    }
+    mesh.current!.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[undefined, undefined, 32]}
+      frustumCulled={false}
+    >
+      <planeGeometry args={[0.09, 0.16]} />
+      <meshBasicMaterial color={p.team} side={DoubleSide} />
+    </instancedMesh>
+  );
+}

@@ -42,10 +42,11 @@ If a task conflicts with the docs or seems wrong, stop and say so in your PR. Do
 **Rules**
 1. **Only change files in your own folders** (listed in your Part). You can read anything.
 2. **No new libraries, tools or skills** beyond `design.md` section 9.1 and your task. Need one? Ask in your PR under "Needs Barry".
-3. **Shared data types** (`src/data/types.ts`) belong to Agent A. Others ask for changes, they don't edit.
-4. **Never write inside Barry's files** (`src/engine/lapScore.ts`, `src/world/shaders/tireMarks*`) except where the task says to create a placeholder.
+3. **Shared data types** (`apps/web/src/data/types.ts`) belong to Agent A. Others ask for changes, they don't edit.
+4. **Never write inside Barry's files** (`apps/web/src/engine/lapScore.ts`, `apps/web/src/world/shaders/tireMarks*`) except where the task says to create a placeholder.
 5. **No files over 20 MB** in git.
 6. One task = one branch = one pull request. Branch name: `<role>/<task-id>-<short-name>`, e.g. `a/M1-01-setup`. Use your own copy of the repo (git worktree) so agents never step on each other.
+7. Keep files minimal: when a task or asset is approved, delete the extra files you made (temp renders, failed variants, scratch scripts). Keep only the fewest files that can regenerate everything.
 
 **Done means**
 1. Everything the task asks for works.
@@ -76,29 +77,29 @@ Needs Barry: <decisions, approvals, anything you need>
 
 ## Part A - App & Data
 
-**Your folders:** `src/engine/` (except Barry's file), `src/data/`, `src/ui/`, `src/main.tsx`, root config files, `.github/workflows/` (CI)
+**Your folders:** `apps/web/src/engine/` (except Barry's file), `apps/web/src/data/`, `apps/web/src/ui/`, `apps/web/src/main.tsx`, app and workspace config files, `.github/workflows/` (CI)
 **Read:** `design.md` sections 5, 7, 9
 
 - The race engine is plain functions: no React, no storage, no randomness.
 - `lapScore.ts` is Barry's. Create it as a stub that throws `"Not implemented yet (Barry)"`, and write its tests as `it.todo` so CI stays green until he's done.
-- All saved data goes through the Zustand store in `src/data/`; results are always recalculated, never saved.
+- All saved data goes through the Zustand store in `apps/web/src/data/`; results are always recalculated, never saved.
 - Quick actions are panels and buttons, not 3D trips.
 - Keep the debug panel working: next day, fake history, reset.
 
 ## Part B - World
 
-**Your folders:** `src/world/` (except `src/world/shaders/tireMarks*`)
+**Your folders:** `apps/web/src/world/` (except `apps/web/src/world/shaders/tireMarks*`)
 **Read:** `design.md` sections 4-8; `art-direction.md`
 
 - The scene only **shows** data. It gets results from the engine and never calculates them itself.
 - Until approved models exist, use clearly placeholder grey boxes.
-- Load models only from `public/models/`.
+- Load models only from `apps/web/public/models/`.
 - Keep an on-screen debug readout (frames per second, draw calls, triangles) behind a dev flag.
 - Leave a clean spot for Barry's tire-mark shader: a mesh along the track with a material that can be swapped in.
 
 ## Part C - Art
 
-**Your folders:** `art/`. Put files in `public/models/` **only after Barry approves them.**
+**Your folders:** `art/`. Put files in `apps/web/public/models/` **only after Barry approves them.**
 **Read:** `art-direction.md` (all of it)
 
 - Every model has a spec file in `art/specs/` and a Blender Python script in `art/generators/`. To fix a model, fix the script and run it again. Never edit the exported file by hand.
