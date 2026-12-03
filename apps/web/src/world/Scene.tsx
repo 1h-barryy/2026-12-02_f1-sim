@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, type RefObject } from "react";
-import { CameraControls, Html } from "@react-three/drei";
+import { CameraControls } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import {
+  CanvasTexture,
+  SRGBColorSpace,
   CubicBezierCurve3,
   DoubleSide,
   Group,
@@ -12,6 +14,7 @@ import {
 } from "three";
 import {
   sectorIds,
+  type CarId,
   type DayCheckIn,
   type SectorId,
   type RaceResult,
@@ -25,8 +28,9 @@ import { usePitDrag } from "./usePitDrag";
 import { checkInLane, sectorAt } from "./sectors";
 import { acceptsShortcut } from "./keyboard";
 import { carName, useModel } from "./useModel";
-import { Trackside } from "./Trackside";
-export type View = "garage" | "track" | "podium" | "free";
+import { cars, gridOffset } from "./grid";
+import { Trackside, type StartLights } from "./Trackside";
+export type View = "grid" | "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
 const podium: XYZ[] = [
   [2, 1, 0.95],
@@ -106,8 +110,10 @@ function TrackSector({
 }
 export function Terrain({
   stand,
+  lights,
+  onLightsReady,
   ...props
-}: LapProps & { stand: Object3D | null }) {
+}: LapProps & StartLights & { stand: Object3D | null }) {
   const garage = useModel("BL_Garage_A");
 
   return (
@@ -136,7 +142,7 @@ export function Terrain({
         size={[1.15, 0.012, 0.85]}
         color={p.concrete}
       />
-      <Trackside />
+      <Trackside lights={lights} onLightsReady={onLightsReady} />
       {garage ? (
         <primitive object={garage} position={[-3, 0, 0.75]} />
       ) : (
@@ -178,15 +184,6 @@ export function Terrain({
     </>
   );
 }
-const names: Record<string, string> = {
-  you: "This week",
-  lastWeek: "Last Week",
-  bestWeek: "Best Week",
-  average: "Average",
-  rookie: "Rookie",
-};
-// Stage just beyond the stripe so the back-to-back gantries leave the car in view.
-const gridOffset = 0.045;
 const gridPose = pointAt(gridOffset, -0.24);
 const garageExit = new CubicBezierCurve3(
   new Vector3(-3, 0, 0.75),
@@ -199,6 +196,7 @@ export function Car({
   id,
   result,
   times,
+  racePose,
   day,
   outcome,
   compactPodium,
@@ -209,7 +207,8 @@ export function Car({
   checkInLap,
   lapProgress,
 }: LapProps & {
-  id: string;
+  id: CarId;
+  racePose?: { progress: number; lane: number };
   result: RaceResult;
   times: GhostTimes;
   day: number;
@@ -223,7 +222,7 @@ export function Car({
   const group = useRef<Group>(null),
     player = id === "you",
     rank = result.positionsByDay[id][6];
-  const model = useModel(carName, !player);
+  const model = useModel(carName, player ? undefined : cars[id].color);
   const previous = useRef<{ position: Vector3; yaw: number } | null>(null);
   const rig = useMemo(() => {
     if (!model || !player) return null;
@@ -235,8 +234,12 @@ export function Car({
       flap: node("DRSFlap"),
     };
   }, [model, player]);
-  const { progress, lane } = carDay(result, times, id, day),
-    { position, direction } = pointAt(progress + gridOffset, lane);
+  const pose = racePose ?? carDay(result, times, id, day);
+  const { lane } = pose;
+  const { position, direction } = pointAt(
+    pose.progress + (racePose ? 0 : gridOffset),
+    lane,
+  );
   const dragging = usePitDrag(
     group,
     player ? onClick : undefined,
@@ -255,6 +258,7 @@ export function Car({
       car.rotation.y = 0;
     } else if (
       player &&
+      !racePose &&
       day === 0 &&
       !inPit &&
       !checkInLap &&
@@ -342,7 +346,7 @@ export function Car({
         <primitive object={model} />
       ) : (
         <>
-          {part([0, 0.21, 0], [0.43, 0.25, 0.85], player ? p.team : p.ghost)}
+          {part([0, 0.21, 0], [0.43, 0.25, 0.85], cars[id].color)}
           {[-0.25, 0.25].flatMap((x) =>
             [-0.25, 0.25].map((z) =>
               part(
@@ -354,31 +358,54 @@ export function Car({
           )}
         </>
       )}
-      {!player && (
-        <Html
-          position={[0, 0.65, 0]}
-          center
-          style={{
-            pointerEvents: "none",
-            font: "10px system-ui",
-            whiteSpace: "nowrap",
-            color: "#34434a",
-            background: "#f4f4edda",
-            padding: "1px 4px",
-          }}
-        >
-          {names[id]}
-        </Html>
-      )}
+      {!player && <GhostLabel name={cars[id].name} />}
     </group>
   );
 }
+function GhostLabel({ name }: { name: string }) {
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d")!;
+    const font = "28px system-ui";
+    ctx.font = font;
+    canvas.width = Math.ceil(ctx.measureText(name).width) + 20;
+    canvas.height = 40;
+    ctx.font = font;
+    ctx.fillStyle = "#f4f4ed";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#34434a";
+    ctx.textBaseline = "middle";
+    ctx.fillText(name, 10, canvas.height / 2);
+    const map = new CanvasTexture(canvas);
+    map.colorSpace = SRGBColorSpace;
+    return map;
+  }, [name]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const height = 0.012;
+  return (
+    <sprite
+      position={[0, 0.43, 0]}
+      scale={[(height * texture.image.width) / texture.image.height, height, 1]}
+      renderOrder={2}
+    >
+      <spriteMaterial
+        map={texture}
+        sizeAttenuation={false}
+        depthWrite={false}
+        depthTest={false}
+        toneMapped={false}
+      />
+    </sprite>
+  );
+}
 const eyes: Record<Exclude<View, "free">, XYZ> = {
+  grid: [-14.1, 4.35, -3.8],
   track: [11, 17, 19],
   garage: [-2, 2.7, 9],
   podium: [6, 4, 8],
 };
 const targets: Record<Exclude<View, "free">, XYZ> = {
+  grid: [-7.6, 0.35, 1.6],
   track: [0, 0, 0],
   garage: [-3, 0.3, 1],
   podium: [2, 0.6, 0.95],

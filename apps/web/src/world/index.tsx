@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
-import type { DayCheckIn, RaceResult } from "../data/types";
+import type { raceField } from "./grid";
+import type { CarId, DayCheckIn, RaceResult } from "../data/types";
 import type { GhostTimes } from "../engine/race";
 import { Camera, Car, Confetti, Terrain, type View } from "./Scene";
 import { TireMarks, type Mark } from "./TireMarks";
@@ -69,6 +70,8 @@ function Meter() {
 interface Props {
   cameraKeys: boolean;
   showMeter: boolean;
+  field?: ReturnType<typeof raceField>;
+  onLightsReady: (ready: boolean) => void;
   checkInLap?: DayCheckIn;
   view?: View;
   result: RaceResult;
@@ -85,6 +88,8 @@ export function World({
   view = "track",
   cameraKeys,
   showMeter,
+  field,
+  onLightsReady,
   checkInLap,
   result,
   ghostTimes,
@@ -118,18 +123,21 @@ export function World({
             cancel={!!outcome || controls.playing || inPit || inGarage}
           />
           <Terrain
+            lights={controls.lights}
+            onLightsReady={onLightsReady}
             stand={stand}
             checkInLap={checkInLap}
             lapProgress={lapProgress}
           />
           <TireMarks weeks={tireMarks} />
-          {Object.keys(result.positionsByDay).map((id) => (
+          {(Object.keys(result.positionsByDay) as CarId[]).map((id) => (
             <Car
               key={id}
               compactPodium={!!stand}
               checkInLap={checkInLap}
               lapProgress={lapProgress}
               id={id}
+              racePose={field?.find((car) => car.id === id)}
               result={result}
               times={ghostTimes}
               day={controls.day}
