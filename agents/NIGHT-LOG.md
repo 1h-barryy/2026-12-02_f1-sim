@@ -134,3 +134,12 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - pnpm check passed with 41 tests passing and 9 todo. Chrome opened all six URLs under the production base path. Exit demo restored the byte-identical real save after every preset. The podium replay ran at 8x; the season showed ten finishes. See agents/screenshots/M2-04-demo.jpg.
 - Independent review identified date drift between visits and a direct storage access that failed with storage disabled. Demo persistence now records the simulated calendar date. A rollover regression and a Chrome check with storage blocked verified both fixes.
 - Midweek and season open on Wednesday; completed races open on Sunday. First use begins on Monday. Shortcuts leave typing and browser modifier commands alone. Vite reports its existing bundle-size warning for the 3D app.
+
+## Milestone 3 code lane
+
+### M3-C3 - done - b/M3-C3-models
+
+- Named GLBs replace the car, garage and podium independently. Keep the original geometry until the corresponding file loads. Share merged geometry and one material across the ghost meshes.
+- The player keeps wheel, steering and flap pivots. Use the exported flap stop. Park cars in front of the compact awards stand so the full-size cars do not intersect.
+- Support CA_Car_Hero from main and CA_Car_A from the art branch. An isolated copy of the art pipeline produced a 263684-byte CA_Car_A with 12 meshes. Chrome loaded it on the production base path; its ghost has one mesh. No export shipped.
+- Self-review against the spec: checked scale, palette and vertex colors, fallback, pivots, ghost bounds and draw count. pnpm check passed (45 tests, 9 existing todos). Screenshot: agents/screenshots/M3-C3-fallback.jpg.
