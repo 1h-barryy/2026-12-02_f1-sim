@@ -85,6 +85,15 @@ for name, direction in zip(("front","right","back","left","hero"),
     aim(target,direction,span)
     shot(name)
 
+car_review = spec["family"] == "car" and spec["name"]+"_DRSFlap" in bpy.data.objects
+if car_review:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from car_review import photograph
+    aim(target,(0,0,1),5.45)
+    shot("car-top")
+    photograph(asset,spec["name"],aim,shot,box)
+    aim(target,hero_dir,span)
+
 # Flat emission bypasses the imported palette x vertex color material.
 material = next(o for o in asset if o.type=="MESH").data.materials[0]
 tree = material.node_tree
@@ -102,6 +111,10 @@ tree.links.remove(emission.inputs["Color"].links[0])
 emission.inputs["Color"].default_value = (0,0,0,1)
 for size in (64,256):
     shot("silhouette"+str(size),size)
+if car_review:
+    for name, direction in (("side64",(1,0,0)),("top64",(0,0,1))):
+        aim(target,direction,5.45)
+        shot(name,64)
 tree.links.new(original,surface)
 if hasattr(scene,"eevee"):
     scene.eevee.taa_render_samples = 4

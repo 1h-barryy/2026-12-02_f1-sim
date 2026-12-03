@@ -74,6 +74,7 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: Barry can compare the same checks and camera views.
 - 2026-12-02: Bake ambient occlusion and an up-normal sky gradient into COLOR_0.
   Why: modules rotate along the track, and the real-time light already gives direction.
+- 2026-12-02: Share the hero car between sidepod versions A and M. Silver and signal red are the base livery. Only the upper rear flap opens.
 - 2026-12-02: Codex builds art assets; Claude Code's car lost the side-by-side comparison on volume and wing construction.
   Why: same prompt, checks and camera views; Barry compared both.
 - 2026-12-02: Barry writes only sectorScore.ts and its tests; the tire-mark shader moves to Agent B.

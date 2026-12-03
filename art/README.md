@@ -1,6 +1,6 @@
 # Art pipeline
 
-Build listed assets in Blender meters. docs/asset-list.md owns dimensions, tiers and budgets. Copy each approved entry into art/specs/<asset>.json. The provisional palette derives from apps/web/src/world/palette.ts. Barry chooses the final team identity.
+Build listed assets in Blender meters. docs/asset-list.md owns dimensions, tiers and budgets. Copy each approved entry into art/specs/<asset>.json. The environment cells derive from apps/web/src/world/palette.ts. The car uses the four livery rows in art/palette/palette.json.
 
 ## Scene scale
 
@@ -23,6 +23,36 @@ These measurements document the current scene for its future rebuild.
 - COLOR_0 combines ambient occlusion with a soft sky gradient based only on the up component of the normal (n.z). Rotating a module around the vertical axis preserves its bake. The real-time light supplies the key direction.
 - palette.json rectangles use pixels from the lower left with exclusive upper bounds. Keep a full pixel inside each border. The base texture uses nearest sampling. Gradients have their own strip budgets. Each model has one material and multiplies its palette by COLOR_0.
 - Sources and the palette go in git. Exports, review renders, reports, the local environment and cache are ignored. Only approved GLBs go into apps/web/public/models/.
+
+## Hero car integration
+
+The car faces Blender -Y (glTF +Z). Left and right refer to the seated driver.
+Steer the front kingpins about glTF local Y. Spin their child wheels and the
+rear wheels about local X. Wheel mesh origins are already at the hub centers.
+Hide LiveryStripe and LiveryNumber on load and show each at its unlock.
+The permanent nose paint and shoulder stripes are part of the body.
+
+DRSFlap rests closed. Its glTF node extras give closed_deg = 0 and open_deg = -28.
+Apply the chosen angle in radians about local X. The leading edge rises and moves
+rearward while the transverse hinge stays put. The main plane and actuator are fixed.
+
+The palette is 128 x 72 px. The lower-left 40 x 16 px block holds four liveries,
+each four pixels tall. From bottom to top they are silver, mint, scarlet and
+emerald. The columns from left to right are body, accent, trim and wing.
+The delivered car samples the centers of row 0. In a GLTFLoader material shader,
+use the original TEXCOORD_0 (top-origin V) to select paint samples and apply
+the row offset before sampling the palette:
+
+    vec2 sampleUV = uv;
+    if (uv.x < 40.0 / 128.0 && uv.y > 1.0 - 4.0 / 72.0) {
+        sampleUV.y -= float(liveryRow) * 4.0 / 72.0;
+    }
+
+Use row indices 0 through 3. Blender uses bottom-origin V, so add the offset
+there. Keep the original UVs for every switch and continue multiplying the
+sample by COLOR_0. The mask leaves the tires, halo, floor and lamp in their
+fixed cells even on meshes that also carry paint. A global texture.offset
+would move those samples as well.
 
 ## Commands
 
