@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo } from "react";
-import { InstancedMesh, Mesh, Object3D } from "three";
+import { InstancedMesh, Mesh, MeshStandardMaterial, Object3D } from "three";
 import { pointAt } from "./track";
 import { WORLD_SCALE } from "./scale";
 import { useModel } from "./useModel";
@@ -71,7 +71,17 @@ export function selectNumeral(gate: Object3D, sector: number) {
   }
 }
 
-function Gantry({ progress, sector }: { progress: number; sector?: number }) {
+export type StartLights = {
+  lights: number;
+  onLightsReady: (ready: boolean) => void;
+};
+
+function Gantry({
+  progress,
+  sector,
+  lights = 0,
+  onLightsReady,
+}: { progress: number; sector?: number } & Partial<StartLights>) {
   const model = useModel(sector ? "BL_SectorGate_A" : "BL_StartFinish_A");
   const { position, direction } = pointAt(progress, 0);
   // Mount the finish lights and sector-one sign back to back on the shared stripe.
@@ -82,11 +92,55 @@ function Gantry({ progress, sector }: { progress: number; sector?: number }) {
   useLayoutEffect(() => {
     if (model && sector) selectNumeral(model, sector);
   }, [model, sector]);
+  const bulbs = useMemo(() => {
+    const found: {
+      node: Mesh;
+      number: number;
+      original: MeshStandardMaterial;
+      bulb: MeshStandardMaterial;
+    }[] = [];
+    if (!sector)
+      model?.traverse((node) => {
+        const number = /_Light(\d+)$/.exec(node.name);
+        if (
+          number &&
+          node instanceof Mesh &&
+          node.material instanceof MeshStandardMaterial
+        ) {
+          const bulb = node.material.clone();
+          bulb.map = null;
+          bulb.vertexColors = false;
+          found.push({
+            node,
+            number: Number(number[1]),
+            original: node.material,
+            bulb,
+          });
+        }
+      });
+    return found;
+  }, [model, sector]);
+  useLayoutEffect(() => {
+    for (const { node, bulb } of bulbs) node.material = bulb;
+    onLightsReady?.(bulbs.length === 5);
+    return () => {
+      for (const { node, original, bulb } of bulbs) {
+        node.material = original;
+        bulb.dispose();
+      }
+    };
+  }, [bulbs, onLightsReady]);
+  useLayoutEffect(() => {
+    for (const { number, bulb } of bulbs) {
+      bulb.color.set(number <= lights ? "#ff2020" : "#22191a");
+      bulb.emissive.set(number <= lights ? "#ff0808" : "#000000");
+    }
+  }, [bulbs, lights]);
   if (!model) return null;
   return <primitive object={model} position={position} rotation-y={yaw} />;
 }
 
-export function Trackside() {
+export function Trackside(props: StartLights) {
   const pitTires = useModel("PR_TireStack_A");
   const garageTires = useModel("PR_TireStack_A");
   return (
@@ -99,7 +153,7 @@ export function Trackside() {
       )}
       <Wall name="BR_TireWall_A" starts={tireWallStarts} count={10} />
       <Wall name="BR_Barrier_A" starts={barrierStarts} count={5} />
-      <Gantry progress={0} />
+      <Gantry progress={0} {...props} />
       <Gantry progress={0} sector={1} />
       <Gantry progress={1 / 3} sector={2} />
       <Gantry progress={2 / 3} sector={3} />

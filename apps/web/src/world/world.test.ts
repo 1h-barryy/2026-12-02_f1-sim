@@ -111,3 +111,30 @@ it("accepts drops across the paved width and rejects drops beyond both edges", (
     expect(onPitRoute(pointAt(t, beyondEdge).position)).toBe(false);
   }
 });
+
+import { startingOrder, raceField } from "./grid";
+import { race } from "../engine/race";
+import { newWeek } from "../data/rollover";
+it("puts You on pole and seeds staggered slots by elapsed time through the replay cutoff", () => {
+  const times = {
+    lastWeek: [80, 200, 270, 380, 470, 560, 670],
+    average: [93, 185, 278, 370, 460, 550, 660],
+  };
+  const order = startingOrder(times, 3);
+  expect(order).toEqual(["you", "lastWeek", "average"]);
+  expect(startingOrder(times, 7)).toEqual(["you", "average", "lastWeek"]);
+  const result = race(newWeek("2026-W49"), times);
+  const grid = raceField(result, times, order, 0);
+  expect(grid.map((car) => car.id)).toEqual(order);
+  expect(grid.every((car) => car.progress < 0)).toBe(true);
+  expect(grid[0].progress).toBeGreaterThan(grid[1].progress);
+  expect(grid[1].progress).toBeGreaterThan(grid[2].progress);
+  expect(grid[0].lane).toBeCloseTo(grid[2].lane);
+  expect(grid[0].lane).not.toBe(grid[1].lane);
+  for (const day of [1, 2, 3]) {
+    const field = raceField(result, times, order, day);
+    expect(field.map((car) => result.positionsByDay[car.id][day - 1])).toEqual([
+      1, 2, 3,
+    ]);
+  }
+});

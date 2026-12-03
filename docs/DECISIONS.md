@@ -87,3 +87,6 @@ A short, dated record of design decisions and why. This is our evidence of human
 
 - 2026-12-02: Saving the car setup gets an immediate answer, and the race against the ghosts can be watched any day, up to today.
   Why: Barry's play test: saving felt like nothing happened, and the ghost race was only visible at the end of the week.
+
+- 2026-12-02: Every race starts from an F1-style grid with start lights, and a side panel shows who each ghost car is.
+  Why: Barry's play test: the race had no start moment, and the ghosts were unexplained.
