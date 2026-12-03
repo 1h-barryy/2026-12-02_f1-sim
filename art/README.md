@@ -1,6 +1,6 @@
 # Art pipeline
 
-Build listed assets in Blender meters. docs/asset-list.md owns dimensions, tiers and budgets. Copy each approved entry into art/specs/<asset>.json. The provisional palette derives from apps/web/src/world/palette.ts. Barry chooses the final team identity.
+Build listed assets in Blender meters. docs/asset-list.md owns dimensions, tiers and budgets. Copy each approved entry into art/specs/<asset>.json. The environment cells derive from apps/web/src/world/palette.ts. The team colors live in the livery block (see Liveries).
 
 ## Scene scale
 
@@ -24,12 +24,25 @@ These measurements document the current scene for its future rebuild.
 - palette.json rectangles use pixels from the lower left with exclusive upper bounds. Keep a full pixel inside each border. The base texture uses nearest sampling. Gradients have their own strip budgets. Each model has one material and multiplies its palette by COLOR_0.
 - Sources and the palette go in git. Exports, review renders, reports, the local environment and cache are ignored. Only approved GLBs go into apps/web/public/models/.
 
+## Liveries
+
+palette.png is 192 x 72 px. The livery block sits at x 128-192, y 0-64 (pixels from the lower left): 4 rows of 4 cells, 16 px each. Columns are the roles body, accent, trim and wing. Row 0 is the base team livery (silver, signal red, graphite, white); rows 1-3 are the special liveries (mint, scarlet, emerald). palette.json records the block under "livery" and each cell as a livery<row>_<role> slot.
+
+- Models map livery faces into row 0 only. Tires, floor, halo, suspension and the rain light use normal cells (ink, graphite, red), which never change.
+- To show livery r, the app moves every UV that falls inside the block up r rows, and leaves all other UVs alone. glTF UVs start at the top left, so in three.js: for each vertex with u >= 128/192, set v = v - r * 16/72. Do it once per livery on a cloned geometry (or in the vertex shader with the same u test). Shifting the whole texture would also recolor the tires and halo.
+- The car's growth parts (CA_Car_A_LiveryStripe and CA_Car_A_LiveryNumber) use the same livery cells, so they follow the switch.
+
+## Car parts
+
+The hero car is two scripts: art/generators/car_parts.py builds everything shared (chassis, nose, wings, wheels, halo, floor, airbox, DRS flap, growth parts) and art/generators/CA_Car_A.py adds only its sidepods and sidepod stripes. CA_Car_M will be another sidepod script calling car_parts.build(). The spec lists every named node and pivot; car_parts checks the pivots against the spec before export. The DRS flap rests closed; it opens by rotating -28 degrees about X at its hinge (the leading edge rises).
+
 ## Commands
 
 From the repository root, select python3 with Pillow (or art/.venv/bin/python). See docs/SETUP.md for installation. The runner locates Blender via BLENDER_BIN, the macOS application bundle, then PATH.
 
     python3 art/palette/make_palette.py
     art/run.sh PR_TireStack_A
+    art/run.sh CA_Car_A
     pnpm check
 
 The three P0 specs are ready. The build command becomes available for each asset when its generator is added. The runner invokes these stages with absolute paths. To repeat an individual stage on Mac or Linux, set the paths first:
