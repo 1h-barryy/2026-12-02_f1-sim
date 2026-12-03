@@ -1,40 +1,65 @@
 {
-  "status": "provisional until Barry picks the team identity",
+  "status": "team identity: base livery picked by Barry 2026-12-02",
   "size": [
-    128,
+    192,
     72
   ],
+  "livery": {
+    "origin": [
+      128,
+      0
+    ],
+    "cell": [
+      16,
+      16
+    ],
+    "roles": [
+      "body",
+      "accent",
+      "trim",
+      "wing"
+    ],
+    "rows": [
+      {
+        "name": "base",
+        "body": "#c3c9d1",
+        "accent": "#e8232f",
+        "trim": "#40454d",
+        "wing": "#f5f5f1"
+      },
+      {
+        "name": "mint",
+        "body": "#74c9ae",
+        "accent": "#f47a55",
+        "trim": "#22365c",
+        "wing": "#f4e7c8"
+      },
+      {
+        "name": "scarlet",
+        "body": "#b5192d",
+        "accent": "#f5f5f1",
+        "trim": "#22365c",
+        "wing": "#1d1f24"
+      },
+      {
+        "name": "emerald",
+        "body": "#138a74",
+        "accent": "#d6ec2a",
+        "trim": "#f1ead2",
+        "wing": "#343b40"
+      }
+    ],
+    "note": "Models use row 0 only. Livery r = every UV inside the block moved up r*16 px."
+  },
   "slots": {
-    "team": {
+    "graphite": {
       "kind": "flat",
-      "hex": "#ff532c",
-      "role": "team primary",
+      "hex": "#353b43",
+      "role": "dark trims, halo, suspension",
       "rect": [
         0,
         0,
         16,
-        16
-      ]
-    },
-    "navy": {
-      "kind": "flat",
-      "hex": "#162a48",
-      "role": "team secondary",
-      "rect": [
-        16,
-        0,
-        32,
-        16
-      ]
-    },
-    "lemon": {
-      "kind": "flat",
-      "hex": "#ffe54d",
-      "role": "team accent",
-      "rect": [
-        32,
-        0,
-        48,
         16
       ]
     },
@@ -52,7 +77,7 @@
     "red": {
       "kind": "flat",
       "hex": "#ec364b",
-      "role": "kerb red",
+      "role": "kerb red, rain light",
       "rect": [
         64,
         0,
@@ -181,20 +206,6 @@
         32
       ]
     },
-    "team_fade": {
-      "kind": "strip",
-      "hex": [
-        "#ec364b",
-        "#ff532c"
-      ],
-      "role": "team gradient",
-      "rect": [
-        0,
-        32,
-        128,
-        40
-      ]
-    },
     "asphalt_fade": {
       "kind": "strip",
       "hex": [
@@ -249,6 +260,182 @@
         64,
         128,
         72
+      ]
+    },
+    "livery0_body": {
+      "kind": "flat",
+      "hex": "#c3c9d1",
+      "role": "livery base body",
+      "rect": [
+        128,
+        0,
+        144,
+        16
+      ]
+    },
+    "livery0_accent": {
+      "kind": "flat",
+      "hex": "#e8232f",
+      "role": "livery base accent",
+      "rect": [
+        144,
+        0,
+        160,
+        16
+      ]
+    },
+    "livery0_trim": {
+      "kind": "flat",
+      "hex": "#40454d",
+      "role": "livery base trim",
+      "rect": [
+        160,
+        0,
+        176,
+        16
+      ]
+    },
+    "livery0_wing": {
+      "kind": "flat",
+      "hex": "#f5f5f1",
+      "role": "livery base wing",
+      "rect": [
+        176,
+        0,
+        192,
+        16
+      ]
+    },
+    "livery1_body": {
+      "kind": "flat",
+      "hex": "#74c9ae",
+      "role": "livery mint body",
+      "rect": [
+        128,
+        16,
+        144,
+        32
+      ]
+    },
+    "livery1_accent": {
+      "kind": "flat",
+      "hex": "#f47a55",
+      "role": "livery mint accent",
+      "rect": [
+        144,
+        16,
+        160,
+        32
+      ]
+    },
+    "livery1_trim": {
+      "kind": "flat",
+      "hex": "#22365c",
+      "role": "livery mint trim",
+      "rect": [
+        160,
+        16,
+        176,
+        32
+      ]
+    },
+    "livery1_wing": {
+      "kind": "flat",
+      "hex": "#f4e7c8",
+      "role": "livery mint wing",
+      "rect": [
+        176,
+        16,
+        192,
+        32
+      ]
+    },
+    "livery2_body": {
+      "kind": "flat",
+      "hex": "#b5192d",
+      "role": "livery scarlet body",
+      "rect": [
+        128,
+        32,
+        144,
+        48
+      ]
+    },
+    "livery2_accent": {
+      "kind": "flat",
+      "hex": "#f5f5f1",
+      "role": "livery scarlet accent",
+      "rect": [
+        144,
+        32,
+        160,
+        48
+      ]
+    },
+    "livery2_trim": {
+      "kind": "flat",
+      "hex": "#22365c",
+      "role": "livery scarlet trim",
+      "rect": [
+        160,
+        32,
+        176,
+        48
+      ]
+    },
+    "livery2_wing": {
+      "kind": "flat",
+      "hex": "#1d1f24",
+      "role": "livery scarlet wing",
+      "rect": [
+        176,
+        32,
+        192,
+        48
+      ]
+    },
+    "livery3_body": {
+      "kind": "flat",
+      "hex": "#138a74",
+      "role": "livery emerald body",
+      "rect": [
+        128,
+        48,
+        144,
+        64
+      ]
+    },
+    "livery3_accent": {
+      "kind": "flat",
+      "hex": "#d6ec2a",
+      "role": "livery emerald accent",
+      "rect": [
+        144,
+        48,
+        160,
+        64
+      ]
+    },
+    "livery3_trim": {
+      "kind": "flat",
+      "hex": "#f1ead2",
+      "role": "livery emerald trim",
+      "rect": [
+        160,
+        48,
+        176,
+        64
+      ]
+    },
+    "livery3_wing": {
+      "kind": "flat",
+      "hex": "#343b40",
+      "role": "livery emerald wing",
+      "rect": [
+        176,
+        48,
+        192,
+        64
       ]
     }
   }
