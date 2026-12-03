@@ -1,0 +1,99 @@
+{
+  "name": "CA_Car_A",
+  "family": "car",
+  "tier": "T1",
+  "size_m": [
+    2,
+    1,
+    5
+  ],
+  "tolerance": 0.05,
+  "pivot": "bottom-center",
+  "tri_max": 8000,
+  "max_palette_cells": 8,
+  "named_nodes": [
+    {
+      "name": "CA_Car_A_SteerFL",
+      "pivot": [
+        0.71,
+        -1.445,
+        0.38
+      ]
+    },
+    {
+      "name": "CA_Car_A_WheelFL",
+      "pivot": [
+        0.85,
+        -1.445,
+        0.38
+      ]
+    },
+    {
+      "name": "CA_Car_A_WheelRL",
+      "pivot": [
+        0.82,
+        1.615,
+        0.406
+      ]
+    },
+    {
+      "name": "CA_Car_A_SteerFR",
+      "pivot": [
+        -0.71,
+        -1.445,
+        0.38
+      ]
+    },
+    {
+      "name": "CA_Car_A_WheelFR",
+      "pivot": [
+        -0.85,
+        -1.445,
+        0.38
+      ]
+    },
+    {
+      "name": "CA_Car_A_WheelRR",
+      "pivot": [
+        -0.82,
+        1.615,
+        0.406
+      ]
+    },
+    {
+      "name": "CA_Car_A_DRSFlap",
+      "pivot": [
+        0,
+        2.462,
+        0.918
+      ]
+    },
+    {
+      "name": "CA_Car_A_RainLight",
+      "pivot": [
+        0,
+        2.264,
+        0.288
+      ]
+    },
+    {
+      "name": "CA_Car_A_LiveryStripe",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "CA_Car_A_LiveryNumber",
+      "pivot": [
+        0,
+        -1.2,
+        0.486
+      ]
+    }
+  ],
+  "references": [
+    "round2/R2-car-A-sheet.jpg"
+  ]
+}

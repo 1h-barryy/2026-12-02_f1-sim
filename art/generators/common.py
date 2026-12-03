@@ -103,10 +103,10 @@ def bake_light(objects):
             colors.data[v.index].color = (light, light, light, 1)
 
 
-def export_glb(path):
+def export_glb(path, *, extras=False):
     path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(filepath=str(path), export_format="GLB",
-                              export_yup=True, export_image_format="AUTO",
+                              export_extras=extras, export_yup=True, export_image_format="AUTO",
                               export_texcoords=True, export_normals=True,
                               export_materials="EXPORT")
