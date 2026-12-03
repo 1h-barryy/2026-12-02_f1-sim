@@ -33,3 +33,5 @@ __pycache__/
 .claude/settings.local.json
 .worktrees/
 art/.venv/
+
+references/private/

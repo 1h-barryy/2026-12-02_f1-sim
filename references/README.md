@@ -24,3 +24,26 @@ What all four show (for the art rules, not the colors):
 - Black tires with a colored rim ring: a cheap, strong livery detail.
 - Not yet tested: toy proportions, the high diorama camera, smooth trees (the trees here
   are faceted, which does not match the smooth rule).
+
+## Round 2 - Hero car geometry sheets (2026-12-02)
+
+Two sidepod versions of the same original car. Each sheet has side, front, rear, top and 3/4
+views, two detail crops and four livery variants on the same geometry. The real-car photos
+Barry used for the sidepod are not stored in this repo (copyrighted photos with sponsor logos);
+their lesson is written below instead.
+
+- round2/R2-car-A-sheet.jpg: version A, compact sidepod with a downwash shelf. Simpler surfaces.
+- round2/R2-car-M-sheet.jpg: version M, elongated sculpted inlet and a deep undercut (canyon),
+  strong coke-bottle taper seen from the top.
+
+Sidepod rule for both versions (overrides the renders):
+- The inlet in the renders is too large and reads as a tunnel. Do not copy it.
+- Inlet = a small forward-facing mouth at the front of the sidepod, a narrow horizontal slot
+  high on the sidepod, roughly a quarter of the sidepod height at that point.
+- Undercut = solid bodywork curving inward and down toward the floor, never a hole.
+- Everything else (shape, proportions, colors, parts, style): follow the render.
+
+Livery variants on both sheets (same geometry): mint / coral / navy / cream;
+deep scarlet / white / navy / black; emerald-teal / chartreuse / ivory; silver / signal red /
+graphite black. Still missing from these sheets: wing flap open state, toy vs realistic
+proportion test.
