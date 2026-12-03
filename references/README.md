@@ -47,3 +47,18 @@ Livery variants on both sheets (same geometry): mint / coral / navy / cream;
 deep scarlet / white / navy / black; emerald-teal / chartreuse / ivory; silver / signal red /
 graphite black. Still missing from these sheets: wing flap open state, toy vs realistic
 proportion test.
+
+## Round 3 - Paddock kit and camera studies
+
+- round3/sheet-podium.jpg shows the 2-1-3 podium and tests one cup silhouette in gold, silver and bronze.
+- round3/sheet-trackside.jpg shows tire stacks, tire walls and barriers and tests joins on a bend and a straight.
+- round3/sheet-pit.jpg shows the pit board, jack and drawer cabinet and tests the board highlight against the resting state.
+- round3/sheet-structures.jpg shows the sector arch and start gantry and tests five sector sign states and the five-lamp start sequence.
+- round3/sheet-garage.jpg shows the open garage and three-cup shelf and tests the empty interior and room for future trophies.
+- round3/sheet-grandstand.jpg shows the covered stand and tests whether blocks of color read as a crowd.
+- round3/sheet-mechanic.jpg shows the silver-uniform mechanic in an A-pose and tests hand contact at the car's nose.
+- round3/shot-cohesion.jpg shows the assembled island and tests how the car and pit equipment read from above.
+- round3/shot-sunset.jpg shows the hero car on the main straight and tests the silver and red livery against warm backlight.
+- round3/shot1-overview.jpg shows the original island layout and tests the sightlines between the garage, track and podium.
+- round3/sheet-trees.jpg shows six canopy designs and tests whether silhouette and color distinguish them at a distance.
+- round3/sheet-mechanic-original.jpg shows the original crew turnaround and tests toy proportions and articulated joints.
