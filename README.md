@@ -6,6 +6,12 @@ Status: Milestone 2 (v2 core loop) is live on GitHub Pages. Milestone 3 (art and
 
 Live site: https://1h-barryy.github.io/2026-12-02_f1-sim/ (add `?debug=1` for the debug panel, `?demo=midweek` for a demo week).
 
+## Recording
+
+Open [your week](https://1h-barryy.github.io/2026-12-02_f1-sim/?record=1) or the [season demo](https://1h-barryy.github.io/2026-12-02_f1-sim/?demo=season&record=1). Add `&record=1` to any demo URL to hide the badge and developer controls. Normal check-in and race screens stay visible.
+
+Press G for the garage, T for the track or P for the podium. The camera glides to each shot. These keys also work with `?debug=1`. In demo or debug mode, N advances a day, F finishes the week, R starts replay and 1/2/4/8 change playback speed.
+
 ## Where things live
 
 Code (code lane)

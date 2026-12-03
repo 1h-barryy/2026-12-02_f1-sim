@@ -1,4 +1,6 @@
 export const palette = {
+  pit: "#727b81",
+  rubber: "#22282c",
   asphalt: "#535a60",
   kerbRed: "#cc584e",
   kerbWhite: "#f2eee0",

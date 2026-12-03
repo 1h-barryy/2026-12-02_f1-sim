@@ -22,6 +22,8 @@ import { carDay } from "./playback";
 import { pitLane, pitLaneOffset, pitLaneHalfWidth } from "./pit";
 import { usePitDrag } from "./usePitDrag";
 import { checkInLane, sectorAt } from "./sectors";
+import { acceptsShortcut } from "./keyboard";
+import { carName, useModel } from "./useModel";
 export type View = "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
 const podium: XYZ[] = [
@@ -77,20 +79,18 @@ function TrackSector({
   useEffect(() => () => geometry.dispose(), [geometry]);
   const marker = useMemo(() => pointAt(start, 0), [start]);
   const flash = useRef<Mesh>(null);
-  const feel = checkInLap?.sectors[sector]?.feel;
+  const entry = checkInLap?.sectors[sector];
+  const color = entry?.isBreak ? p.pit : entry && feelColors[entry.feel];
   useFrame(() => {
     flash.current!.visible =
-      !!feel &&
+      !!color &&
       lapProgress.current >= 0 &&
       sectorAt(lapProgress.current) === sector;
   });
   return (
     <>
       <mesh ref={flash} visible={false} geometry={geometry} position-y={0.009}>
-        <meshBasicMaterial
-          color={feel ? feelColors[feel] : p.asphalt}
-          side={DoubleSide}
-        />
+        <meshBasicMaterial color={color ?? p.asphalt} side={DoubleSide} />
       </mesh>
       <mesh
         position={[marker.position.x, 0.02, marker.position.z]}
@@ -102,7 +102,12 @@ function TrackSector({
     </>
   );
 }
-export function Terrain(props: LapProps) {
+export function Terrain({
+  stand,
+  ...props
+}: LapProps & { stand: Object3D | null }) {
+  const garage = useModel("BL_Garage_A");
+
   return (
     <>
       <Block pos={[0, -0.26, 0]} size={[20, 0.48, 12]} color={p.grass} />
@@ -110,7 +115,7 @@ export function Terrain(props: LapProps) {
         a={pitLaneOffset - pitLaneHalfWidth}
         b={pitLaneOffset + pitLaneHalfWidth}
         y={0}
-        color="#727b81"
+        color={p.pit}
       />
       <Road a={-0.84} b={-0.8} y={0.006} color={p.kerbWhite} />
       {sectorIds.map((sector, index) => (
@@ -129,26 +134,44 @@ export function Terrain(props: LapProps) {
         size={[1.15, 0.012, 0.85]}
         color={p.concrete}
       />
-      <Block pos={[-3, 0.7, -0.17]} size={[3, 1.4, 0.14]} color={p.concrete} />
-      <Block
-        pos={[-4.44, 0.7, 0.65]}
-        size={[0.12, 1.4, 1.7]}
-        color={p.concrete}
-      />
-      <Block
-        pos={[-1.56, 0.7, 0.65]}
-        size={[0.12, 1.4, 1.7]}
-        color={p.concrete}
-      />
-      <Block pos={[-3, 1.45, 0.78]} size={[3.25, 0.12, 2]} color={p.concrete} />
-      {podium.map(([x, y, z]) => (
-        <Block
-          key={x}
-          pos={[x, y / 2, z]}
-          size={[1.4, y, 1.05]}
-          color={p.concrete}
-        />
-      ))}
+      {garage ? (
+        <primitive object={garage} position={[-3, 0, 0.75]} />
+      ) : (
+        <>
+          <Block
+            pos={[-3, 0.7, -0.17]}
+            size={[3, 1.4, 0.14]}
+            color={p.concrete}
+          />
+          <Block
+            pos={[-4.44, 0.7, 0.65]}
+            size={[0.12, 1.4, 1.7]}
+            color={p.concrete}
+          />
+          <Block
+            pos={[-1.56, 0.7, 0.65]}
+            size={[0.12, 1.4, 1.7]}
+            color={p.concrete}
+          />
+          <Block
+            pos={[-3, 1.45, 0.78]}
+            size={[3.25, 0.12, 2]}
+            color={p.concrete}
+          />
+        </>
+      )}
+      {stand ? (
+        <primitive object={stand} position={[2, 0, 0.95]} />
+      ) : (
+        podium.map(([x, y, z]) => (
+          <Block
+            key={x}
+            pos={[x, y / 2, z]}
+            size={[1.4, y, 1.05]}
+            color={p.concrete}
+          />
+        ))
+      )}
     </>
   );
 }
@@ -165,6 +188,7 @@ export function Car({
   times,
   day,
   outcome,
+  compactPodium,
   onClick,
   onPitDrag,
   inPit,
@@ -176,6 +200,7 @@ export function Car({
   times: GhostTimes;
   day: number;
   outcome?: RaceResult["outcome"];
+  compactPodium: boolean;
   onClick?: () => void;
   onPitDrag?: () => void;
   inPit: boolean;
@@ -183,6 +208,18 @@ export function Car({
   const group = useRef<Group>(null),
     player = id === "you",
     rank = result.positionsByDay[id][6];
+  const model = useModel(carName, !player);
+  const previous = useRef<{ position: Vector3; yaw: number } | null>(null);
+  const rig = useMemo(() => {
+    if (!model || !player) return null;
+    const node = (suffix: string) =>
+      model.getObjectByName(carName + "_" + suffix);
+    return {
+      wheels: ["WheelFL", "WheelFR", "WheelRL", "WheelRR"].map(node),
+      steering: ["SteerFL", "SteerFR"].map(node),
+      flap: node("DRSFlap"),
+    };
+  }, [model, player]);
   const { progress, lane } = carDay(result, times, id, day),
     { position, direction } = pointAt(progress, lane);
   const dragging = usePitDrag(
@@ -209,7 +246,9 @@ export function Car({
       car.rotation.y = Math.atan2(ahead.x - here.x, ahead.z - here.z);
     } else if (outcome === "podium" && rank <= 3) {
       const [x, y, z] = podium[rank - 1];
-      car.position.set(x, y + 0.03, z);
+      // A meter-scale awards stand holds people. Park the cars in front.
+      if (compactPodium) car.position.set(2 + (x - 2) * 0.6, 0.04, z + 0.9);
+      else car.position.set(x, y + 0.03, z);
       car.rotation.y = -0.25;
     } else if (outcome === "finish" && player) {
       car.position.lerp(target, 1 - Math.exp(-dt * 2));
@@ -220,6 +259,32 @@ export function Car({
       car.position.copy(position);
       car.position.y = 0.05;
       car.rotation.y = Math.atan2(direction.x, direction.z);
+    }
+    if (rig) {
+      const last = previous.current;
+      if (last) {
+        const distance = car.position.distanceTo(last.position);
+        const turn = car.rotation.y - last.yaw;
+        const steer =
+          distance > 0.00001
+            ? Math.atan2(Math.sin(turn), Math.cos(turn)) / distance
+            : 0;
+        for (const wheel of rig.wheels)
+          if (wheel) wheel.rotateX(distance / 0.065);
+        for (const pin of rig.steering)
+          if (pin) pin.rotation.y = Math.max(-0.5, Math.min(0.5, steer * 0.45));
+        if (rig.flap)
+          rig.flap.rotation.x =
+            distance > 0.00001 && Math.abs(steer) < 0.12
+              ? ((rig.flap.userData.open_deg ?? -35) * Math.PI) / 180
+              : 0;
+        last.position.copy(car.position);
+        last.yaw = car.rotation.y;
+      } else
+        previous.current = {
+          position: car.position.clone(),
+          yaw: car.rotation.y,
+        };
     }
   });
   function part(pos: XYZ, size: XYZ, color: string) {
@@ -237,11 +302,21 @@ export function Car({
   }
   return (
     <group ref={group}>
-      {part([0, 0.21, 0], [0.43, 0.25, 0.85], player ? p.team : p.ghost)}
-      {[-0.25, 0.25].flatMap((x) =>
-        [-0.25, 0.25].map((z) =>
-          part([x, 0.14, z], [0.13, 0.24, 0.21], player ? "#343a40" : p.ghost),
-        ),
+      {model ? (
+        <primitive object={model} />
+      ) : (
+        <>
+          {part([0, 0.21, 0], [0.43, 0.25, 0.85], player ? p.team : p.ghost)}
+          {[-0.25, 0.25].flatMap((x) =>
+            [-0.25, 0.25].map((z) =>
+              part(
+                [x, 0.14, z],
+                [0.13, 0.24, 0.21],
+                player ? "#343a40" : p.ghost,
+              ),
+            ),
+          )}
+        </>
       )}
       {!player && (
         <Html
@@ -262,22 +337,50 @@ export function Car({
     </group>
   );
 }
-export function Camera({ view }: { view: View }) {
+const eyes: Record<Exclude<View, "free">, XYZ> = {
+  track: [11, 17, 19],
+  garage: [-2, 2.7, 9],
+  podium: [6, 4, 8],
+};
+const targets: Record<Exclude<View, "free">, XYZ> = {
+  track: [0, 0, 0],
+  garage: [-3, 0.3, 1],
+  podium: [2, 0.6, 0.95],
+};
+export function Camera({
+  view,
+  cameraKeys,
+}: {
+  view: View;
+  cameraKeys: boolean;
+}) {
   const ref = useRef<CameraControls>(null);
   useEffect(() => {
-    if (view === "free") return;
-    const eyes: Record<Exclude<View, "free">, XYZ> = {
-      track: [11, 17, 19],
-      garage: [-2, 2.7, 9],
-      podium: [6, 4, 8],
-    };
-    const targets: Record<Exclude<View, "free">, XYZ> = {
-      track: [0, 0, 0],
-      garage: [-3, 0.3, 1],
-      podium: [2, 0.6, 0.95],
-    };
-    void ref.current?.setLookAt(...eyes[view], ...targets[view], true);
-  }, [view]);
+    function move(shot: Exclude<View, "free">) {
+      void ref.current?.setLookAt(...eyes[shot], ...targets[shot], true);
+    }
+    if (view !== "free") move(view);
+    if (!cameraKeys) return;
+    function shortcut(event: KeyboardEvent) {
+      if (!acceptsShortcut(event)) return;
+      switch (event.key.toLowerCase()) {
+        case "g":
+          move("garage");
+          break;
+        case "t":
+          move("track");
+          break;
+        case "p":
+          move("podium");
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [view, cameraKeys]);
   return (
     <CameraControls
       ref={ref}

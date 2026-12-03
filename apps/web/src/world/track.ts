@@ -27,7 +27,8 @@ export function pointAt(progress: number, lane: number) {
 }
 export function ribbon(left: number, right: number, start = 0, end = 1) {
   const vertices: number[] = [],
-    indices: number[] = [];
+    indices: number[] = [],
+    uvs: number[] = [];
   const segments = Math.max(1, Math.ceil((end - start) * 160));
   for (let i = 0; i <= segments; i++) {
     for (const lane of [left, right])
@@ -37,6 +38,7 @@ export function ribbon(left: number, right: number, start = 0, end = 1) {
           lane,
         ).position.toArray(),
       );
+    uvs.push(i / segments, 0, i / segments, 1);
     if (i) {
       const n = 2 * i;
       indices.push(n - 2, n - 1, n, n, n - 1, n + 1);
@@ -44,6 +46,7 @@ export function ribbon(left: number, right: number, start = 0, end = 1) {
   }
   const mesh = new BufferGeometry();
   mesh.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+  mesh.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
   mesh.setIndex(indices);
   mesh.computeVertexNormals();
   return mesh;

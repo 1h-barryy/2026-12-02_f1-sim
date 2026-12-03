@@ -134,3 +134,35 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - pnpm check passed with 41 tests passing and 9 todo. Chrome opened all six URLs under the production base path. Exit demo restored the byte-identical real save after every preset. The podium replay ran at 8x; the season showed ten finishes. See agents/screenshots/M2-04-demo.jpg.
 - Independent review identified date drift between visits and a direct storage access that failed with storage disabled. Demo persistence now records the simulated calendar date. A rollover regression and a Chrome check with storage blocked verified both fixes.
 - Midweek and season open on Wednesday; completed races open on Sunday. First use begins on Monday. Shortcuts leave typing and browser modifier commands alone. Vite reports its existing bundle-size warning for the 3D app.
+
+## Milestone 3 code lane
+
+Summary: M3-C3 model loading, M3-C1 check-in fixes, M3-C2 tire marks and M3-C5 recording mode are complete. Each task passed pnpm check and a spec review before its merge. The final suite has 54 passing tests and 9 existing sector-score todos. Four browser screenshots are in agents/screenshots/. M3-C4 is postponed. Barry merges the integration PR.
+
+Cleanup: removed the clean dev, Art/M3-00 and Art/M3-00b worktrees and pruned. Kept Art/M3-01-claude because origin/HEAD..HEAD listed four commits (also on its remote comparison branch). Left the active Art/M3-01 worktree alone. Deleted 19 merged local branches: all six a/M1 branches, all four a/M2 branches, both b/M1 branches, b/M2-03-world, c/M3-00-art-setup, c/M3-00b-pipeline-fixes, 1h-barryy/dev, dev, m/T-01-tidy and the old night/2026-12-02. Kept main and the checked-out 1h-barryy/Art. Recreated night/2026-12-02 from PR #7's merge commit for this run.
+
+### M3-C3 - done - b/M3-C3-models
+
+- Named GLBs replace the car, garage and podium independently. Keep the original geometry until the corresponding file loads. Share merged geometry and one material across the ghost meshes.
+- The player keeps wheel, steering and flap pivots. Use the exported flap stop. Park cars in front of the compact awards stand so the full-size cars do not intersect.
+- Support CA_Car_Hero from main and CA_Car_A from the art branch. An isolated copy of the art pipeline produced a 263684-byte CA_Car_A with 12 meshes. Chrome loaded it on the production base path; its ghost has one mesh. No export shipped.
+- Self-review against the spec: checked scale, palette and vertex colors, fallback, pivots, ghost bounds and draw count. pnpm check passed (45 tests, 9 existing todos). Screenshot: agents/screenshots/M3-C3-fallback.jpg.
+
+### M3-C1 - done - a/M3-C1-checkin
+
+- A break can be saved with no feel, by hand or after dragging to pit. Removing the only selection clears the row. The store saves the edited day in one write.
+- Breaks recover wear and count as logged. The answer, track flash and rhythm grid identify pit stops. Mixed rhythm cells average ordinary feels and also identify breaks.
+- Compare cumulative time to the best ghost through the same day (tied or ahead). Check the current and prior two calendar days for untouched focus items, starting Wednesday. Pick one line in tires, planned stop, pace, focus order.
+- Self-review: tested an empty drag, preserved feel, save and undo, wear, summary, rhythm and all rule priorities. pnpm check passed (49 tests, 9 existing todos). Chrome screenshot: agents/screenshots/M3-C1-break.jpg.
+
+### M3-C2 - done - b/M3-C2-tiremarks
+
+- Each visible week draws two soft rubber tracks on one ribbon, with periodic noise along each wheel path. A fixed weekly offset separates the pairs. The shader uses single-pass transparency.
+- Fade starts at the same opacity for every week. Lower quality increases the fade rate; the mesh disappears at eight weeks.
+- Self-review: checked age-only placement, seam, draw count and cutoff. pnpm check passed (51 tests, 9 existing todos). Chrome screenshot: agents/screenshots/M3-C2-season.jpg from ?demo=season.
+
+### M3-C5 - done - b/M3-C5-record
+
+- Record mode hides the demo badge, debug panel, frame meter and idle replay controls. Normal replay controls appear during a race. Record and debug enable G (garage), T (track) and P (podium), including repeat shots after manually moving the camera.
+- Documented recording URLs and keys in README.md. The existing demo/debug replay shortcuts keep their bindings. Form inputs keep keyboard focus.
+- Self-review: exercised record plus debug plus season in Chrome and checked all three smooth camera targets, form typing and the ordinary UI in tests. pnpm check passed (54 tests, 9 existing todos). Screenshot: agents/screenshots/M3-C5-record.jpg.

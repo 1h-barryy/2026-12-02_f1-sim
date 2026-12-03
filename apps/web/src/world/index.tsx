@@ -5,6 +5,7 @@ import type { DayCheckIn, RaceResult } from "../data/types";
 import type { GhostTimes } from "../engine/race";
 import { Camera, Car, Confetti, Terrain, type View } from "./Scene";
 import { TireMarks, type Mark } from "./TireMarks";
+import { useModel } from "./useModel";
 import { usePlayback } from "./usePlayback";
 import { checkInLapSeconds } from "./sectors";
 
@@ -66,6 +67,8 @@ function Meter() {
   );
 }
 interface Props {
+  cameraKeys: boolean;
+  showMeter: boolean;
   checkInLap?: DayCheckIn;
   view?: View;
   result: RaceResult;
@@ -79,6 +82,8 @@ interface Props {
 }
 export function World({
   view = "track",
+  cameraKeys,
+  showMeter,
   checkInLap,
   result,
   ghostTimes,
@@ -89,8 +94,8 @@ export function World({
   onPitDrag,
   inPit = false,
 }: Props) {
+  const stand = useModel("PR_Podium_A");
   const lapProgress = useRef(-1);
-  const debug = new URLSearchParams(location.search).get("debug") === "1";
   return (
     <>
       <div style={{ position: "fixed", inset: 0, zIndex: 0 }}>
@@ -110,11 +115,16 @@ export function World({
             progress={lapProgress}
             cancel={!!outcome || controls.playing || inPit}
           />
-          <Terrain checkInLap={checkInLap} lapProgress={lapProgress} />
+          <Terrain
+            stand={stand}
+            checkInLap={checkInLap}
+            lapProgress={lapProgress}
+          />
           <TireMarks weeks={tireMarks} />
           {Object.keys(result.positionsByDay).map((id) => (
             <Car
               key={id}
+              compactPodium={!!stand}
               checkInLap={checkInLap}
               lapProgress={lapProgress}
               id={id}
@@ -128,8 +138,8 @@ export function World({
             />
           ))}
           {outcome === "podium" && <Confetti />}
-          <Camera view={view} />
-          {debug && <Meter />}
+          <Camera view={view} cameraKeys={cameraKeys} />
+          {showMeter && <Meter />}
         </Canvas>
       </div>
     </>

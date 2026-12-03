@@ -259,3 +259,63 @@ it("runs debug keyboard controls and leaves form typing alone", () => {
   fireEvent.keyDown(window, { key: "f" });
   expect(useStore.getState().weeks.at(-1)?.status).toBe("finished");
 });
+
+it("opens an empty dragged sector as a break with no selected feel", () => {
+  const save = vi.fn();
+  render(
+    <CheckIn
+      date="2026-12-07"
+      focus={[]}
+      pitSector="afternoon"
+      onSave={save}
+      onClose={() => {}}
+    />,
+  );
+  click("Save check-in");
+  expect(save.mock.calls[0][0].sectors).toEqual({
+    afternoon: { isBreak: true },
+  });
+});
+
+it("saves and removes a break without a feel through daily check-in", async () => {
+  render(<Dashboard />);
+  click("Set up my car");
+  click("Skip");
+  click("Daily check-in");
+  const toggleBreak = () =>
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "morning" })).getByRole(
+        "button",
+        { name: "Break" },
+      ),
+    );
+  toggleBreak();
+  click("Save check-in");
+  expect(useStore.getState().weeks[0].checkIns[0].sectors).toEqual({
+    morning: { isBreak: true },
+  });
+  expect(screen.getByText("morning · pit stop")).toBeTruthy();
+  click("Your week");
+  expect(await screen.findByText("pit stop")).toBeTruthy();
+  click("Close");
+  click("Daily check-in");
+  toggleBreak();
+  click("Save check-in");
+  expect(useStore.getState().weeks[0].checkIns[0].sectors).toEqual({});
+});
+
+it("keeps the normal UI and hides developer overlays while recording a demo", () => {
+  useStore.getState().setSetup("balanced", [], []);
+  window.history.replaceState(null, "", "/?demo=season&debug=1");
+  const app = render(<Dashboard />);
+  expect(screen.getByLabelText("Debug controls")).toBeTruthy();
+  expect(screen.getByText("Demo")).toBeTruthy();
+  window.history.replaceState(null, "", "/?demo=season&debug=1&record=1");
+  app.rerender(<Dashboard />);
+  expect(screen.queryByLabelText("Debug controls")).toBeNull();
+  expect(screen.queryByText("Demo")).toBeNull();
+  expect(screen.queryByLabelText("Replay controls")).toBeNull();
+  expect(screen.getByRole("button", { name: "Daily check-in" })).toBeTruthy();
+  fireEvent.keyDown(window, { key: "r" });
+  expect(screen.getByLabelText("Replay controls")).toBeTruthy();
+});

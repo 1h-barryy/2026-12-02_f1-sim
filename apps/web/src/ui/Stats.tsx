@@ -20,7 +20,7 @@ export default function Stats({
     week,
   ];
   const rhythm = Array.from({ length: 7 }, () =>
-    sectorIds.map(() => ({ count: 0, total: 0 })),
+    sectorIds.map(() => ({ count: 0, total: 0, breaks: 0 })),
   );
   for (const w of weeks) {
     const dates = weekDates(w.id);
@@ -28,7 +28,8 @@ export default function Stats({
       const row = rhythm[dates.indexOf(day.date)];
       sectorIds.forEach((sector, i) => {
         const entry = day.sectors[sector];
-        if (entry) {
+        if (entry?.isBreak) row[i].breaks++;
+        else if (entry) {
           row[i].count++;
           row[i].total += feels.indexOf(entry.feel);
         }
@@ -81,21 +82,24 @@ export default function Stats({
         {weekDates(week.id).map((date, d) => (
           <Fragment key={date}>
             <b>{dayName(date)}</b>
-            {rhythm[d].map(({ total, count }, i) => {
+            {rhythm[d].map(({ total, count, breaks }, i) => {
               const feel = count ? feels[Math.round(total / count)] : undefined;
+              const label = [feel, breaks ? "pit stop" : undefined]
+                .filter(Boolean)
+                .join(" / ");
               return (
                 <span
-                  className={"rhythm-cell " + (feel ?? "")}
+                  className={"rhythm-cell " + (feel ?? (breaks ? "pit" : ""))}
                   key={i}
                   aria-label={
                     dayName(date) +
                     " " +
                     sectorIds[i] +
                     ": " +
-                    (feel ?? "unlogged")
+                    (label || "unlogged")
                   }
                 >
-                  {feel ?? "—"}
+                  {label || "—"}
                 </span>
               );
             })}
