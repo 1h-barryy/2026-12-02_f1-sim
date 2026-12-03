@@ -1,0 +1,17 @@
+{
+  "name": "BL_SectorGate_A",
+  "family": "trackside structures",
+  "tier": "T2",
+  "size_m": [12, 5, 0.8],
+  "tolerance": 0.05,
+  "pivot": "bottom-center",
+  "tri_max": 600,
+  "max_palette_cells": 4,
+  "named_nodes": [
+    {"name": "BL_SectorGate_A_Sign", "pivot": [0, -0.32, 4.45]},
+    {"name": "BL_SectorGate_A_Num1", "pivot": [-0.81, -0.38, 4.45]},
+    {"name": "BL_SectorGate_A_Num2", "pivot": [0, -0.38, 4.45]},
+    {"name": "BL_SectorGate_A_Num3", "pivot": [0.81, -0.38, 4.45]}
+  ],
+  "references": []
+}
