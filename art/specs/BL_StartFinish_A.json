@@ -1,0 +1,18 @@
+{
+  "name": "BL_StartFinish_A",
+  "family": "buildings and structures",
+  "tier": "T2",
+  "size_m": [14, 6, 1],
+  "tolerance": 0.05,
+  "pivot": "bottom-center",
+  "tri_max": 900,
+  "max_palette_cells": 4,
+  "named_nodes": [
+    {"name": "BL_StartFinish_A_Light1", "pivot": [-1.76, -0.4, 4.75]},
+    {"name": "BL_StartFinish_A_Light2", "pivot": [-0.88, -0.4, 4.75]},
+    {"name": "BL_StartFinish_A_Light3", "pivot": [0, -0.4, 4.75]},
+    {"name": "BL_StartFinish_A_Light4", "pivot": [0.88, -0.4, 4.75]},
+    {"name": "BL_StartFinish_A_Light5", "pivot": [1.76, -0.4, 4.75]}
+  ],
+  "references": ["round3/sheet-structures.jpg", "round3/shot1-overview.jpg"]
+}
