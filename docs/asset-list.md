@@ -1,7 +1,7 @@
-# F1 Interactive World - Asset List and Tiers (v1.2)
+# F1 Interactive World - Asset List and Tiers (v1.3)
 
 **Owner / final approval:** Barry
-**Last updated:** 2026-12-02 (v1.2: budgets raised for the smooth style, after a pipeline test where a 4-tire stack with one rounded bevel needed 464 tris)
+**Last updated:** 2026-12-02 (v1.3: two hero car sidepods, shared running gear and livery roles)
 **Status:** approved to start (2026-12-02). Items marked Open or draft are decided later with Barry.
 **Read with:** `art-direction.md` (how things look and how they are checked), `design.md` (what each scene does)
 
@@ -53,7 +53,8 @@ What: things that fill the world and should recede: barriers, tire walls, grands
 
 ### 3.1 Car
 
-- CA_Car_Hero
+- CA_Car_A, CA_Car_M
+  - Variants: A has a compact downwash shelf. M (next task) has an elongated inlet and deeper undercut.
   - Tier: T1
   - Scene: everywhere
   - Job: the user's week; ghosts reuse the same mesh with the ghost material
@@ -61,7 +62,7 @@ What: things that fill the world and should recede: barriers, tire walls, grands
   - Max tris: 8,000 (raised from 4,000 for smooth aero detail; 5 cars stay under 40k)
   - Priority: P1
   - Look: an original car in the shape language of a modern (2025-2026 era) F1 car. Readable aero surfaces: front wing elements, nose, halo, sidepod undercut, floor edge, engine cover, rear wing with a DRS flap. Low poly but smooth-shaded, with no hard edges; detail and color trims where the eye goes. No real team design or livery.
-  - Named nodes: 4 wheels (spin; the 2 front wheels also steer), rear wing flap (hinge pivot, opens 30-45 degrees on straights), front wing flap (hinge pivot; only if Barry picks the 2026 style), rear rain light, livery parts (switched on by season growth).
+  - Named nodes: 4 wheels with hub pivots, 2 front kingpins, rear upper flap (trailing-edge hinge, closed or 28 degrees open), fixed front wing, rear rain light, livery parts (switched on by season growth).
   - Made by the pipeline for now (decided 2026-12-02). As the most important asset it gets its own detailed brief: more instructions, more detail and color detail than any other T1 asset. Hand-made in Maya stays a later option.
 
 ### 3.2 Garage (home screen)
@@ -202,7 +203,7 @@ One unlock per week with 3+ check-in days, in this order. Growth never depends o
 1. Tire stack in the garage corner (reuses PR_TireStack_A)
 2. Toolbox (PR_Toolbox_A)
 3. Second crew member (CH_Crew_A variant)
-4. Livery stripe on the car (CA_Car_Hero livery node)
+4. Livery stripe on the car (CA_Car_A or CA_Car_M livery node)
 5. Trolley jack (PR_TrolleyJack_A)
 6. Team flag or banner on the garage wall (new T2 asset, to add)
 7. Timing screen in the garage (new T2 asset, to add)
