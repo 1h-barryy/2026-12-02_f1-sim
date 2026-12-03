@@ -81,3 +81,4 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: time is short, and sectorScore covers the course's "code written by Barry" part.
 - 2026-12-02: Tidy the repo: one map in README.md, two lanes (code and art), finished task specs in agents/done/.
   Why: less to read before each task; agents and Barry find things in one place.
+- 2026-12-02: tire wall budget 600, to match the tire stack's round tires.
