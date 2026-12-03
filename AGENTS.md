@@ -9,22 +9,28 @@ Agents are named by **role letter**, not by tool. Your prompt tells you which ro
 Read **Part 0** (everyone) and **your own Part**. Skip the rest unless your task touches it.
 
 - **A - App & Data**
-  - What it does: Project setup, CI, data and saving, race engine (except Barry's part), all 2D screens, tests
-  - Tool (current plan): Codex
+  - What it does: Data and saving, race engine (except Barry's part), all 2D screens, CI, tests
+  - Tool: Codex
 - **B - World**
-  - What it does: The 3D scene as code: track, car movement, ghosts, race playback, camera, podium animation
-  - Tool (current plan): Claude Code
+  - What it does: The 3D scene as code: track, car movement, ghosts, race playback, camera, podium, model loading, shaders (including the tire-mark shader)
+  - Tool: Codex
 - **C - Art**
   - What it does: 3D models: Blender scripts, palette, `.glb` exports, art checks
-  - Tool (current plan): Claude Code **and** Codex on the same first task, then Barry picks
+  - Tool: Codex (won the side-by-side comparison with Claude Code on 2026-12-02)
 - **R - References**
-  - What it does: Maintains the index of Barry's reference images
-  - Tool (current plan): Repository editor
+  - What it does: Keeps references/README.md in sync with Barry's reference images (Barry makes the images with an image tool)
+- **Review passes**
+  - What it does: Reviews the app against the docs and fixes clear small problems; taste-heavy refinement
+  - Tool: Claude Code
 - **Barry**
-  - What it does: `lapScore.ts`, the tire-mark shader, art approval, merging
-- **Manager**
-  - What it does: Writes tasks and prompts, reviews PRs, keeps the docs up to date
-  - Tool (current plan): Planning chat
+  - What it does: `sectorScore.ts` and its tests, art approval, merging
+- **Managers**
+  - What they do: Write tasks and prompts, review PRs, keep the docs up to date. One manager chat for the project and the code lane, one art manager chat for the art lane.
+
+**Two lanes**
+- Code lane: roles A and B, branches `a/...` and `b/...`, folders `apps/web/` and `.github/`. Current tasks: `agents/TASKS-M3.md`.
+- Art lane: role C (and R), branches `c-codex/...`, folders `art/` and `references/`. Tasks come from the art manager.
+- Finished task specs are in `agents/done/`. Logs: `agents/NIGHT-LOG.md`, per-task notes in `agents/notes/`, screenshots in `agents/screenshots/`.
 
 ---
 
@@ -43,7 +49,7 @@ If a task conflicts with the docs or seems wrong, stop and say so in your PR. Do
 1. **Only change files in your own folders** (listed in your Part). You can read anything.
 2. **No new libraries, tools or skills** beyond `design.md` section 9.1 and your task. Need one? Ask in your PR under "Needs Barry".
 3. **Shared data types** (`apps/web/src/data/types.ts`) belong to Agent A. Others ask for changes, they don't edit.
-4. **Never write inside Barry's files** (`apps/web/src/engine/lapScore.ts`, `apps/web/src/world/shaders/tireMarks*`) except where the task says to create a placeholder.
+4. **Never write inside Barry's files** (`apps/web/src/engine/sectorScore.ts` and `sectorScore.test.ts`).
 5. **No files over 20 MB** in git.
 6. One task = one branch = one pull request. Branch name: `<role>/<task-id>-<short-name>`, e.g. `a/M1-01-setup`. Use your own copy of the repo (git worktree) so agents never step on each other.
 7. Keep files minimal: when a task or asset is approved, delete the extra files you made (temp renders, failed variants, scratch scripts). Keep only the fewest files that can regenerate everything.
@@ -81,21 +87,21 @@ Needs Barry: <decisions, approvals, anything you need>
 **Read:** `design.md` sections 5, 7, 9
 
 - The race engine is plain functions: no React, no storage, no randomness.
-- `lapScore.ts` is Barry's. Create it as a stub that throws `"Not implemented yet (Barry)"`, and write its tests as `it.todo` so CI stays green until he's done.
+- `sectorScore.ts` is Barry's. Its tests stay `it.todo` until he turns them into real tests.
 - All saved data goes through the Zustand store in `apps/web/src/data/`; results are always recalculated, never saved.
 - Quick actions are panels and buttons, not 3D trips.
 - Keep the debug panel working: next day, fake history, reset.
 
 ## Part B - World
 
-**Your folders:** `apps/web/src/world/` (except `apps/web/src/world/shaders/tireMarks*`)
+**Your folders:** `apps/web/src/world/` (including `shaders/`)
 **Read:** `design.md` sections 4-8; `art-direction.md`
 
 - The scene only **shows** data. It gets results from the engine and never calculates them itself.
 - Until approved models exist, use clearly placeholder grey boxes.
 - Load models only from `apps/web/public/models/`.
 - Keep an on-screen debug readout (frames per second, draw calls, triangles) behind a dev flag.
-- Leave a clean spot for Barry's tire-mark shader: a mesh along the track with a material that can be swapped in.
+- Shaders start with a short comment block explaining each step, so Barry can read them in one sitting.
 
 ## Part C - Art
 
@@ -105,7 +111,7 @@ Needs Barry: <decisions, approvals, anything you need>
 - Every model has a JSON spec in `art/specs/` and a Blender Python script in `art/generators/`. To fix a model, fix the script and run it again. Never edit the exported file by hand.
 - Run the checks and make the contact sheet (`art-direction.md` section 5), attach both to the PR, and add the label `needs-barry-review`.
 - Commit scripts, specs and the palette. Don't commit exports or reports (they're regenerated).
-- **First task is a comparison:** Claude Code and Codex each do the same task on separate branches (`c-claude/...` and `c-codex/...`). Barry compares the results with the same checks and picks one. Don't look at the other branch.
+- Art branches are `c-codex/<task-id>-<short-name>`. The `c-claude/M3-01-car` branch is kept as comparison evidence; don't build on it.
 
 ## Part R - References
 
@@ -128,43 +134,6 @@ You are Agent <letter> (<role name>) on the F1 Interactive World repo.
 If anything in the task conflicts with the docs, stop and ask.
 ```
 
-The manager writes the exact prompt for each task.
+The manager writes the exact prompt for each task. Unattended runs follow the "Run rules" in the current task file.
 
 ---
-
-## Task list - Milestone 1 (testing version)
-
-- M1-00a
-  - Who: A (Claude Code)
-  - Task: Set up git from scratch with the manager-provided files, first push
-  - Waits for: nothing
-- M1-00
-  - Who: R
-  - Task: Reference images (first round)
-  - Waits for: nothing; can start now
-- M1-01
-  - Who: A
-  - Task: Project setup, CI, data types, saving, debug panel, engine with tests (Barry's part stubbed)
-  - Waits for: repo exists
-- M1-02
-  - Who: B
-  - Task: Grey-box 3D world: track, cars, ghosts, camera views, race playback from fake data
-  - Waits for: M1-01
-- M1-03
-  - Who: A
-  - Task: Screens: Sunday setup, daily check-in, race result, "one thing to carry", basic stats
-  - Waits for: M1-01
-- M1-04
-  - Who: C (Claude Code and Codex, compared)
-  - Task: Palette + first track pieces + checking scripts
-  - Waits for: M1-01, palette direction from M1-00
-- B-01
-  - Who: Barry
-  - Task: `lapScore.ts` until its tests pass (manager walks through it)
-  - Waits for: M1-01
-- M1-05
-  - Who: B
-  - Task: Hook up the real engine + screens + world into one loop
-  - Waits for: M1-02, M1-03, B-01
-
-**Milestone 2 (look and feel):** final art kit and car, Barry's tire-mark shader (B-02), celebration and camera polish, stats page polish.

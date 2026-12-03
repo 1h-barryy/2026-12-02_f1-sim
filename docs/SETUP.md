@@ -6,17 +6,11 @@ New tools, libraries and skills are decided in the manager chat first, then give
 
 ---
 
-## 1. Setup checklist (before any agent starts)
+## 1. Setup checklist
 
-1. Create a **public** GitHub repo, default branch `main`. (On a free GitHub account, branch protection and GitHub Pages only work on public repos. Private also works if you have GitHub Pro, e.g. through the Student Developer Pack.) (Who: Barry. Status: to do.)
-2. Unzip the manager-provided folder and have an agent set up git and push (task M1-00a) (Who: Barry + agent. Status: to do.)
-3. Protect `main`: changes only through pull requests, CI must pass (turn on "require status checks" after the first CI run exists) (Who: Barry. Status: to do.)
-4. Create labels: `role-a`, `role-b`, `role-c`, `role-r`, `barry`, `milestone-1`, `needs-barry-review`, `blocked` (Who: Barry. Status: to do.)
-5. Install locally: Node (LTS) + pnpm, Blender 4.x (Who: Barry. Status: to do.)
-6. Tell the manager the repo name so it can be connected here and the manager can read pull requests (Who: Barry. Status: to do.)
-7. Send the manager the needed parts of the lowpoly skill (section 3) (Who: Barry. Status: to do.)
-8. Prepare reference images (Who: Barry. Status: to do.)
-9. Team name and colors (Who: Barry. Status: open.)
+Done on 2026-12-02: public repo, CI, GitHub Pages deploy, labels, local Node, pnpm and Blender. Branch "auto-delete after merge" is on.
+
+Still open: team name and colors (after the reference images).
 
 No API keys are needed for the course version.
 
@@ -50,10 +44,7 @@ See art/README.md for palette generation, export, checks and review commands.
 
 ## 6. Comparing Claude Code and Codex (art, first task)
 
-1. Both get the **same prompt** for task M1-04, on separate branches: `c-claude/M1-04-...` and `c-codex/M1-04-...`.
-2. Both run the same checks and produce a contact sheet.
-3. Barry scores both with the art review table (`art-direction.md` section 6) and tells the manager which one wins (or which parts of each).
-4. The losing branch is closed, not merged. The winner keeps role C.
+Done on 2026-12-02 with the hero car (PR #5 Codex, PR #6 Claude Code, same prompt and checks). Codex won on body volume and rear wing construction and keeps role C. PR #6 was closed, not merged, and its branch is kept as evidence.
 
 ## 7. Approved skills and tools
 
@@ -62,4 +53,4 @@ See art/README.md for palette generation, export, checks and review commands.
   - Status: Available in .claude/skills/f1-art-pipeline/
 - Playwright (browser screenshots)
   - For: Agent B, for checking the scene
-  - Status: Decide at M1-02
+  - Status: agents used Chrome for screenshots in Milestones 1 and 2
