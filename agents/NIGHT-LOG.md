@@ -137,6 +137,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 
 ## Milestone 3 code lane
 
+Summary: M3-C3 model loading, M3-C1 check-in fixes, M3-C2 tire marks and M3-C5 recording mode are complete. Each task passed pnpm check and a spec review before its merge. The final suite has 54 passing tests and 9 existing sector-score todos. Four browser screenshots are in agents/screenshots/. M3-C4 is postponed. Barry merges the integration PR.
+
+Cleanup: removed the clean dev, Art/M3-00 and Art/M3-00b worktrees and pruned. Kept Art/M3-01-claude because origin/HEAD..HEAD listed four commits (also on its remote comparison branch). Left the active Art/M3-01 worktree alone. Deleted 19 merged local branches: all six a/M1 branches, all four a/M2 branches, both b/M1 branches, b/M2-03-world, c/M3-00-art-setup, c/M3-00b-pipeline-fixes, 1h-barryy/dev, dev, m/T-01-tidy and the old night/2026-12-02. Kept main and the checked-out 1h-barryy/Art. Recreated night/2026-12-02 from PR #7's merge commit for this run.
+
 ### M3-C3 - done - b/M3-C3-models
 
 - Named GLBs replace the car, garage and podium independently. Keep the original geometry until the corresponding file loads. Share merged geometry and one material across the ghost meshes.
