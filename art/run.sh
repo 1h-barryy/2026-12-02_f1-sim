@@ -18,13 +18,23 @@ glb="$art/exports/$asset.glb"
 report="$art/reports/$asset"
 generator="$art/generators/$asset.py"
 [[ -f "$generator" && -f "$spec" ]] || { echo "Missing generator or spec for $asset" >&2; exit 1; }
-mkdir -p "$art/exports" "$report"
+mkdir -p "$art/exports" "$art/reports"
 # Stage the export so a generator that silently writes nothing cannot reuse a stale GLB.
 stage=$(mktemp -d "$art/exports/.build.XXXXXX")
 trap 'rm -r "$stage"' EXIT
 build() { "$blender" -b --factory-startup --python-exit-code 1 -P "$@"; }
-build "$generator" -- "$spec" "$stage/$asset.glb"
+status=0
+build "$generator" -- "$spec" "$stage/$asset.glb" || status=1
+[[ -f "$stage/$asset.glb" ]] || { echo "Generator produced no GLB" >&2; exit 1; }
 mv "$stage/$asset.glb" "$glb"
-build "$art/verify/check_asset.py" -- "$spec" "$glb" "$report"
-build "$art/verify/render.py" -- "$spec" "$glb" "$report"
-"$python" "$art/verify/contact_sheet.py" "$spec" "$report"
+# Start each review with empty panels so a failed render cannot reuse older images.
+fresh="$stage/review"
+mkdir "$fresh"
+set -- "$spec" "$fresh"
+if [[ "$status" == 1 ]]; then set -- "$@" generator; fi
+build "$art/verify/check_asset.py" -- "$spec" "$glb" "$fresh" || status=1
+build "$art/verify/render.py" -- "$spec" "$glb" "$fresh" || status=1
+"$python" "$art/verify/contact_sheet.py" "$@" || status=1
+if [[ -d "$report" ]]; then mv "$report" "$stage/previous"; fi
+mv "$fresh" "$report"
+exit "$status"

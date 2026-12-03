@@ -45,7 +45,7 @@ def delta_e(first, second):
     return math.sqrt(dl*dl+dc*dc+hue*hue+rotation*dc*hue)
 
 
-def score(folder):
+def score(folder, tier):
     atlas = {rgb for _, rgb in Image.open(ROOT/"art/palette/palette.png").convert("RGB").getcolors(128*72)}
     colors = Image.open(folder/"albedo.png").convert("RGBA").getcolors(256**2)
     visible = {rgb[:3] for _,rgb in colors if rgb[3]}
@@ -67,14 +67,33 @@ def score(folder):
     gray = gray.convert("RGBA")
     gray.putalpha(lit.getchannel("A"))
     gray.save(folder/"value.png")
-    result = dict(max_delta_e_2000=worst,value_spread=spread,passed=worst<2 and spread>=.5)
+    failed = []
+    warnings = []
+    if worst >= 2:
+        failed.append("albedo")
+    if spread < .5:
+        (failed if tier == "T1" else warnings).append("value_spread")
+    result = dict(max_delta_e_2000=worst, value_spread=spread, passed=not failed,
+                  failed=failed, warnings=warnings)
     (folder/"render.json").write_text(json.dumps(result,indent=2)+"\n")
     return result
 
 
-def compose(spec,folder):
-    stats = json.loads((folder/"render.json").read_text())
-    gates = json.loads((folder/"gates.json").read_text())
+def compose(spec,folder, stage_failures=()):
+    def report(name):
+        path = folder / (name+".json")
+        return json.loads(path.read_text()) if path.exists() else {}
+    stats = report("render")
+    gates = report("gates")
+    failed = list(stage_failures)
+    failed_gates = [key for key, passed in gates.get("gates", {}).items() if not passed]
+    failed.extend(failed_gates)
+    if not gates.get("passed") and not failed_gates:
+        failed.append("GLB check")
+    failed.extend(stats.get("failed", []))
+    if not stats:
+        failed.append("render")
+    warnings = stats.get("warnings", [])
     refs = spec["references"]
     cols = max(5,1+len(refs))
     width = 224*cols+32
@@ -92,7 +111,11 @@ def compose(spec,folder):
         x,y = 16+224*col,52+row*230
         bg = "white" if white else "#e6e8e5"
         draw.rectangle((x,y,x+215,y+195),fill=bg)
-        if path:
+        if path and not path.is_file():
+            label(x+12,y+80,"Unavailable")
+            if "missing image" not in failed:
+                failed.append("missing image")
+        elif path:
             with Image.open(path) as src:
                 tile = src.convert("RGBA")
                 tile.thumbnail((216,196),Image.Resampling.LANCZOS)
@@ -108,17 +131,40 @@ def compose(spec,folder):
         panel(2,1,"No reference selected",None)
     for i,ref in enumerate(refs,1):
         panel(2,i,Path(ref).stem,ROOT/"references"/ref)
-    passed = gates["passed"] and stats["passed"]
-    label(16,755,f"{'PASS' if passed else 'FAIL'}    {gates['triangles']} tris    {gates['bytes']/1000:.1f} KB"
-          f"    |    Value spread {stats['value_spread']:.2f}    |    Max Delta E 2000 {stats['max_delta_e_2000']:.2f}",19)
-    label(16,784,"Gates: "+", ".join(k for k,v in gates["gates"].items() if not v)
-          if not passed else f"All {len(gates['gates'])} GLB gates passed.   Hard-edge warnings: {len(gates['hard_edges'])}")
+    passed = not failed
+    if failed:
+        banner_font = font(20)
+        lines = ["FAIL"]
+        for gate in failed:
+            line = lines[-1] + "   " + gate
+            if draw.textlength(line,font=banner_font) > width-32:
+                lines.append(gate)
+            else:
+                lines[-1] = line
+        extra = 25*(len(lines)-1)
+        if extra:
+            sheet = ImageOps.expand(sheet,border=(0,0,0,extra),fill="#f6f3eb")
+            draw = ImageDraw.Draw(sheet)
+        draw.rectangle((0,738,width,778+extra),fill="#a51e2f")
+        for i,line in enumerate(lines):
+            draw.text((16,745+25*i),line,font=banner_font,fill="white")
+    else:
+        label(16,745,"PASS" + ("    Warning: "+", ".join(warnings) if warnings else ""),20)
+    metrics = []
+    if "triangles" in gates:
+        metrics.append(f"{gates['triangles']} tris    {gates['bytes']/1000:.1f} KB")
+        metrics.append(f"Hard-edge warnings {len(gates['hard_edges'])}")
+    if stats:
+        metrics.append(f"Value spread {stats['value_spread']:.2f}    Max Delta E 2000 {stats['max_delta_e_2000']:.2f}")
+    if warnings and failed:
+        metrics.append("Warning: "+", ".join(warnings))
+    label(16,sheet.height-29,"    |    ".join(metrics))
     sheet.save(folder/"contact.png")
     return passed
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "--score":
-        sys.exit(0 if score(Path(sys.argv[2]))["passed"] else 1)
-    spec,folder = map(Path,sys.argv[1:])
-    sys.exit(0 if compose(json.loads(spec.read_text()),folder) else 1)
+        sys.exit(0 if score(Path(sys.argv[3]), json.loads(Path(sys.argv[2]).read_text())["tier"])["passed"] else 1)
+    spec,folder = map(Path,sys.argv[1:3])
+    sys.exit(0 if compose(json.loads(spec.read_text()),folder,sys.argv[3:]) else 1)

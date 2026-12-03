@@ -69,23 +69,37 @@ def bake_light(objects):
     bpy.context.view_layer.update()
     scene = bpy.context.scene
     deps = bpy.context.evaluated_depsgraph_get()
-    key = Vector((-0.4, -0.5, 0.8)).normalized()
     for obj in objects:
         mesh = obj.data
         colors = mesh.color_attributes.get("COLOR_0") or mesh.color_attributes.new(
             name="COLOR_0", type="BYTE_COLOR", domain="POINT")
         mesh.color_attributes.active_color = colors
+        basis = obj.matrix_world.to_3x3()
+        normal_matrix = basis.inverted().transposed()
+        # Anchor the sampling frame to a mesh edge, even when rotation is applied.
+        tangents = {}
+        for edge in mesh.edges:
+            a, b = edge.vertices
+            direction = basis @ (mesh.vertices[b].co - mesh.vertices[a].co)
+            for index in (a, b):
+                if index not in tangents:
+                    normal = (normal_matrix @ mesh.vertices[index].normal).normalized()
+                    tangent = direction - normal * direction.dot(normal)
+                    if tangent.length_squared > 1e-12:
+                        tangents[index] = tangent.normalized()
         for v in mesh.vertices:
             point = obj.matrix_world @ v.co
-            n = (obj.matrix_world.to_3x3().inverted().transposed() @ v.normal).normalized()
-            orient = n.to_track_quat("Z", "Y")
+            n = (normal_matrix @ v.normal).normalized()
+            tangent = tangents[v.index]
+            bitangent = n.cross(tangent)
             hits = 0
             for i in range(16):
                 z = (i+0.5)/16
                 r = math.sqrt(1-z*z)
-                ray = orient @ Vector((r*math.cos(i*2.39996), r*math.sin(i*2.39996), z))
+                ray = tangent*(r*math.cos(i*2.39996)) + bitangent*(r*math.sin(i*2.39996)) + n*z
                 hits += scene.ray_cast(deps, point+n*0.0002, ray, distance=0.6)[0]
-            light = (1-0.55*hits/16)*(0.29+0.71*max(0, n.dot(key)))
+            sky = 0.75 + 0.25*n.z
+            light = (1-0.55*hits/16)*sky
             colors.data[v.index].color = (light, light, light, 1)
 
 
