@@ -25,26 +25,39 @@ def shell(root, size):
     width, height, depth = size
     half, rear = width/2, depth/2
     front = -rear + 0.09  # Allow room for the sign ahead of the fascia.
+    # Sample each 90-degree outer return at 0, 45 and 90 degrees.
+    corner = .22
+    inset_45 = corner * (1 - cos(pi/4))
+    shoulder = 1.37
+
+    def outside(y, inset=0):
+        return arch(y, half-inset, 0, height-inset, shoulder-inset)
+
     rings = [
-        arch(rear, half-.08, .04, height-.08, 1.29),
-        arch(rear-.08, half, 0, height, 1.37),
-        arch(front+.48, half, 0, height, 1.37),
-        arch(front+.09, half, 0, height, 1.37),
-        arch(front, half-.09, .035, height-.09, 1.28),
+        outside(rear, corner),
+        outside(rear-inset_45, inset_45),
+        outside(rear-corner),
+        outside(front+.72),
+        outside(front+.48),
+        outside(front+corner),
+        outside(front+inset_45, inset_45),
+        outside(front, corner),
         arch(front, half-.52, .10, height-1.02, .78),
         arch(front+.07, half-.59, .12, height-1.09, .71),
-        arch(rear-.36, half-.59, .12, height-1.09, .71),
+        arch(rear-.43, half-.59, .12, height-1.09, .71),
+        arch(rear-.36, half-.66, .19, height-1.16, .64),
     ]
 
     def paint(section, edge):
-        if section < 2:
+        # The band stops at the roof shoulders above the vertical side panels.
+        if section == 3 and 1 <= edge < len(rings[0])-2:
             return "ink"
-        if section >= 5 and edge == len(rings[0])-1:
+        if section >= 8 and edge == len(rings[0])-1:
             return "concrete"
         return "cream"
 
     part = Surface()
-    part.loft(rings, paint, ("ink", "cream"))
+    part.loft(rings, paint, ("cream", "ink"))
     obj = part.finish(root, root.name+"_Shell")
     obj.data.set_sharp_from_angle(angle=radians(38))
     return obj
