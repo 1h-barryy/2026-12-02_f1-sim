@@ -303,3 +303,19 @@ it("saves and removes a break without a feel through daily check-in", async () =
   click("Save check-in");
   expect(useStore.getState().weeks[0].checkIns[0].sectors).toEqual({});
 });
+
+it("keeps the normal UI and hides developer overlays while recording a demo", () => {
+  useStore.getState().setSetup("balanced", [], []);
+  window.history.replaceState(null, "", "/?demo=season&debug=1");
+  const app = render(<Dashboard />);
+  expect(screen.getByLabelText("Debug controls")).toBeTruthy();
+  expect(screen.getByText("Demo")).toBeTruthy();
+  window.history.replaceState(null, "", "/?demo=season&debug=1&record=1");
+  app.rerender(<Dashboard />);
+  expect(screen.queryByLabelText("Debug controls")).toBeNull();
+  expect(screen.queryByText("Demo")).toBeNull();
+  expect(screen.queryByLabelText("Replay controls")).toBeNull();
+  expect(screen.getByRole("button", { name: "Daily check-in" })).toBeTruthy();
+  fireEvent.keyDown(window, { key: "r" });
+  expect(screen.getByLabelText("Replay controls")).toBeTruthy();
+});

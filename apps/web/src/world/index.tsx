@@ -67,6 +67,8 @@ function Meter() {
   );
 }
 interface Props {
+  cameraKeys: boolean;
+  showMeter: boolean;
   checkInLap?: DayCheckIn;
   view?: View;
   result: RaceResult;
@@ -80,6 +82,8 @@ interface Props {
 }
 export function World({
   view = "track",
+  cameraKeys,
+  showMeter,
   checkInLap,
   result,
   ghostTimes,
@@ -92,7 +96,6 @@ export function World({
 }: Props) {
   const stand = useModel("PR_Podium_A");
   const lapProgress = useRef(-1);
-  const debug = new URLSearchParams(location.search).get("debug") === "1";
   return (
     <>
       <div style={{ position: "fixed", inset: 0, zIndex: 0 }}>
@@ -135,8 +138,8 @@ export function World({
             />
           ))}
           {outcome === "podium" && <Confetti />}
-          <Camera view={view} />
-          {debug && <Meter />}
+          <Camera view={view} cameraKeys={cameraKeys} />
+          {showMeter && <Meter />}
         </Canvas>
       </div>
     </>
