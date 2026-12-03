@@ -28,7 +28,7 @@ Your week is a race and each day is a lap. A lap has three sectors: morning, aft
 6. **Works alone.** Your own past weeks fill the track, so it never feels empty.
 7. **Let it go.** Inspired by Warren Buffett's last letter: don't beat yourself up over past mistakes, learn at least a little from them, move on, and it's never too late to improve. In the app this means:
    - **Bad weeks fade.** A bad week races you only once (as "Last Week"), then leaves the grid. The grid keeps your best week and your average.
-   - **Tire marks fade.** Each past week leaves marks on the track. They fade over time, and bad weeks fade fastest. (This is Barry's shader.)
+   - **Tire marks fade.** Each past week leaves marks on the track. They fade over time, and bad weeks fade fastest. (A custom shader.)
    - **Carry one thing.** After a bad or unfinished week, one optional question: *"One thing to take into the next race?"* That single line shows up at next Sunday's setup. No long review.
    - **Monday is a clean start.** The car is repaired, the track is clean. No streaks to break, nothing to "lose".
 8. **Your words, your week.** The content is the user's own: what they care about this week, how each part of their day went. The app never invents goals for them.
@@ -183,7 +183,7 @@ No server, no database, no API keys. Everything runs in the browser.
 
 - Brand-new project: New repo
 - About 8+ hours of new work: Planned at 10-20 hours
-- Some code written or seriously changed by Barry: `apps/web/src/engine/sectorScore.ts` and the tire-mark shader in `apps/web/src/world/shaders/`
+- Some code written or seriously changed by Barry: `apps/web/src/engine/sectorScore.ts` and its tests (the tire-mark shader moved to Agent B on 2026-12-02 for time)
 - 3-5 meaningful automated tests: Race engine tests (see 9.6)
 - GitHub Actions CI, passing on the final commit: CI workflow from the first task
 - Multiple commits: One branch and PR per task
@@ -193,27 +193,20 @@ No server, no database, no API keys. Everything runs in the browser.
 
 ### 9.4 Folder layout
 
+The web app (full map of the repo: README.md "Where things live"):
+
 ```
-f1-world/
-  apps/web/
-    package.json       # Vite app scripts and dependencies
-    src/
-      engine/          # Plain TypeScript race engine
-        sectorScore.ts # Barry's scoring function
-      data/            # Types, saved weeks, fake history and debug actions
-      ui/              # Setup, check-in, results and stats
-      world/           # Scene, track, cars, camera and playback
-        shaders/       # Barry's tire-mark shader
-      main.tsx
-    public/models/     # Approved .glb models
-  package.json         # Commands run from the repo root
-  pnpm-workspace.yaml
-  pnpm-lock.yaml
-  art/                 # Blender scripts, specs, palette and checks
-  references/          # Mood and style references
-  docs/                # Design, setup and decisions
-  agents/              # Tasks and handoffs
-  .github/workflows/   # CI and Pages deployment
+apps/web/
+  package.json       # Vite app scripts and dependencies
+  src/
+    engine/          # Plain TypeScript race engine
+      sectorScore.ts # Barry's scoring function
+    data/            # Types, saved weeks, demo and fake history
+    ui/              # Setup, check-in, answer card, Your week
+    world/           # Scene, track, cars, camera, playback
+      shaders/       # Tire-mark shader (Agent B)
+    main.tsx
+  public/models/     # Approved .glb models
 ```
 
 ### 9.5 Saved data (in the browser)
@@ -284,11 +277,13 @@ The `sectorScore` tests are written first and start as "to do". Barry writes the
 **Milestone 1 - Testing version (done 2026-12-02)**
 The full v1 loop in grey-box 3D, deployed to GitHub Pages.
 
-**Milestone 2 - v2 core loop (current)**
-Focus items, sectors, pit sectors, 10-second check-in with an immediate answer, engineer lines, "Your week" page, demo mode. Barry writes `sectorScore.ts`.
+**Milestone 2 - v2 core loop (done 2026-12-02)**
+Focus items, sectors, pit sectors, 10-second check-in with an immediate answer, engineer lines, "Your week" page, demo mode.
 
-**Milestone 3 - Look and feel**
-Reference images, palette and team identity, generated art kit and hero car, tire-mark shader (Barry), season growth in the garage, camera and celebration polish.
+**Milestone 3 - Look and feel (current)**
+- Code lane (`agents/TASKS-M3.md`): check-in fixes, tire-mark shader, model loading, season growth data. Barry writes `sectorScore.ts` (B-01).
+- Art lane (art manager): reference images, palette and team identity, hero car, generated art kit, season growth assets.
+- Then: camera and celebration polish.
 
 **Milestone 4 - Ready to submit**
 Full click-through test, edge cases (empty history, missed days, reload mid-week), final CI green on main, deployed. Optional: Open-Meteo weather.
