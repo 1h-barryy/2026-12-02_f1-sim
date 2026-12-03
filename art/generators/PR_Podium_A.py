@@ -12,6 +12,7 @@ from common import bake_light, bevel, export_glb, palette_material, palette_uv, 
 NAVY = "mint_trim"
 BASE_HEIGHT = 0.18
 STEP_DEPTH = 1.42
+STEP_RADIUS = 0.18
 NUMBER_HEIGHT = 0.39
 RELIEF = 0.022
 
@@ -36,6 +37,14 @@ def block(center, size, radius, slot):
     obj.dimensions = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     bevel(obj, radius, 3)
+    if slot == "cream":
+        # Keep the foot planted and the number on a flat face, even on step 3.
+        floor = -size[2] / 2
+        for vertex in obj.data.vertices:
+            above_floor = vertex.co.z - floor
+            if above_floor <= radius + 1e-6:
+                vertex.co.z = floor + above_floor * 0.20
+        obj.data.update()
     obj.data.materials.append(palette_material())
     palette_uv(obj, slot)
     return obj
@@ -57,6 +66,12 @@ def number(rank, x, z):
     mesh.update()
     obj = bpy.data.objects.new(mesh.name, mesh)
     bpy.context.collection.objects.link(obj)
+    # The narrow relief shares corner normals across the cap and side faces.
+    for face in mesh.polygons:
+        face.use_smooth = True
+    bpy.context.view_layer.objects.active = obj
+    normals = obj.modifiers.new("Letter faces", "WEIGHTED_NORMAL")
+    bpy.ops.object.modifier_apply(modifier=normals.name)
     mesh.materials.append(palette_material())
     palette_uv(obj, NAVY)
     return obj
@@ -70,7 +85,7 @@ def build(spec):
     for rank, x, top in [(2, -pitch, 1.07), (1, 0, height), (3, pitch, .76)]:
         bottom = BASE_HEIGHT - .012
         parts.append(block((x, 0, (top + bottom) / 2),
-                           (pitch - .014, STEP_DEPTH, top - bottom), .068, "cream"))
+                           (pitch - .014, STEP_DEPTH, top - bottom), STEP_RADIUS, "cream"))
         parts.append(number(rank, x, (top + BASE_HEIGHT) / 2))
     # The static prop needs only one drawable and one ground-level pivot.
     bpy.ops.object.select_all(action="DESELECT")
