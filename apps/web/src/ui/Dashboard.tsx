@@ -19,6 +19,7 @@ import { engineerLine } from "../engine/engineer";
 import { demoPreset, exitDemoUrl } from "../data/demo";
 import { Result } from "./Result";
 
+import { acceptsShortcut } from "../world/keyboard";
 import { World } from "../world";
 import { usePlayback } from "../world/usePlayback";
 import { ReplayControls } from "./ReplayControls";
@@ -40,7 +41,9 @@ export function Dashboard() {
   const { weeks, rollover, nextDay, finishWeek } = s;
   const intro = !s.weeks.length && !s.introSeen;
   const demo = demoPreset(location.search);
-  const debug = new URLSearchParams(location.search).get("debug") === "1";
+  const params = new URLSearchParams(location.search);
+  const debug = params.get("debug") === "1";
+  const record = params.get("record") === "1";
   const [, refreshDate] = useState(0);
   useEffect(() => {
     const refresh = () => refreshDate((n) => n + 1);
@@ -109,16 +112,7 @@ export function Dashboard() {
   useEffect(() => {
     if (!debug && !demo) return;
     function shortcut(e: KeyboardEvent) {
-      if (
-        e.repeat ||
-        e.ctrlKey ||
-        e.metaKey ||
-        e.altKey ||
-        (e.target instanceof HTMLElement &&
-          (e.target.isContentEditable ||
-            e.target.closest("input,textarea,select")))
-      )
-        return;
+      if (!acceptsShortcut(e)) return;
       const key = e.key.toLowerCase();
       if (key === "n") {
         showRace(false);
@@ -190,6 +184,8 @@ export function Dashboard() {
   return (
     <>
       <World
+        cameraKeys={record || debug}
+        showMeter={debug && !record}
         checkInLap={lap}
         playback={playback}
         view={
@@ -210,7 +206,7 @@ export function Dashboard() {
         inPit={!finished && panel === "pit"}
       />
       <main className="dashboard">
-        {demo && (
+        {demo && !record && (
           <div className="demo-badge">
             <strong>Demo</strong>
             <button
@@ -390,8 +386,8 @@ export function Dashboard() {
         {answer && panel === "home" && !finished && (
           <AnswerCard answer={answer} dismiss={dismissAnswer} />
         )}
-        <Debug />
-        {(debug || demo || (watch && !ended)) && (
+        {debug && !record && <Debug />}
+        {(((debug || demo) && !record) || (watch && !ended)) && (
           <ReplayControls playback={playback} />
         )}
       </main>

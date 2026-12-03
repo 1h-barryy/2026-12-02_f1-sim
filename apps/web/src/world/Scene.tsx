@@ -22,6 +22,7 @@ import { carDay } from "./playback";
 import { pitLane, pitLaneOffset, pitLaneHalfWidth } from "./pit";
 import { usePitDrag } from "./usePitDrag";
 import { checkInLane, sectorAt } from "./sectors";
+import { acceptsShortcut } from "./keyboard";
 import { carName, useModel } from "./useModel";
 export type View = "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
@@ -336,22 +337,50 @@ export function Car({
     </group>
   );
 }
-export function Camera({ view }: { view: View }) {
+const eyes: Record<Exclude<View, "free">, XYZ> = {
+  track: [11, 17, 19],
+  garage: [-2, 2.7, 9],
+  podium: [6, 4, 8],
+};
+const targets: Record<Exclude<View, "free">, XYZ> = {
+  track: [0, 0, 0],
+  garage: [-3, 0.3, 1],
+  podium: [2, 0.6, 0.95],
+};
+export function Camera({
+  view,
+  cameraKeys,
+}: {
+  view: View;
+  cameraKeys: boolean;
+}) {
   const ref = useRef<CameraControls>(null);
   useEffect(() => {
-    if (view === "free") return;
-    const eyes: Record<Exclude<View, "free">, XYZ> = {
-      track: [11, 17, 19],
-      garage: [-2, 2.7, 9],
-      podium: [6, 4, 8],
-    };
-    const targets: Record<Exclude<View, "free">, XYZ> = {
-      track: [0, 0, 0],
-      garage: [-3, 0.3, 1],
-      podium: [2, 0.6, 0.95],
-    };
-    void ref.current?.setLookAt(...eyes[view], ...targets[view], true);
-  }, [view]);
+    function move(shot: Exclude<View, "free">) {
+      void ref.current?.setLookAt(...eyes[shot], ...targets[shot], true);
+    }
+    if (view !== "free") move(view);
+    if (!cameraKeys) return;
+    function shortcut(event: KeyboardEvent) {
+      if (!acceptsShortcut(event)) return;
+      switch (event.key.toLowerCase()) {
+        case "g":
+          move("garage");
+          break;
+        case "t":
+          move("track");
+          break;
+        case "p":
+          move("podium");
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [view, cameraKeys]);
   return (
     <CameraControls
       ref={ref}

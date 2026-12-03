@@ -156,3 +156,9 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Each visible week draws two soft rubber tracks on one ribbon, with periodic noise along each wheel path. A fixed weekly offset separates the pairs. The shader uses single-pass transparency.
 - Fade starts at the same opacity for every week. Lower quality increases the fade rate; the mesh disappears at eight weeks.
 - Self-review: checked age-only placement, seam, draw count and cutoff. pnpm check passed (51 tests, 9 existing todos). Chrome screenshot: agents/screenshots/M3-C2-season.jpg from ?demo=season.
+
+### M3-C5 - done - b/M3-C5-record
+
+- Record mode hides the demo badge, debug panel, frame meter and idle replay controls. Normal replay controls appear during a race. Record and debug enable G (garage), T (track) and P (podium), including repeat shots after manually moving the camera.
+- Documented recording URLs and keys in README.md. The existing demo/debug replay shortcuts keep their bindings. Form inputs keep keyboard focus.
+- Self-review: exercised record plus debug plus season in Chrome and checked all three smooth camera targets, form typing and the ordinary UI in tests. pnpm check passed (54 tests, 9 existing todos). Screenshot: agents/screenshots/M3-C5-record.jpg.

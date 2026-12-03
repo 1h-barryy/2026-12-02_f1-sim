@@ -2,7 +2,6 @@ import { useStore } from "../data/store";
 import { SECTOR_SCORE_IS_PLACEHOLDER } from "../engine/sectorScore";
 export function Debug() {
   const s = useStore();
-  if (new URLSearchParams(location.search).get("debug") !== "1") return null;
   return (
     <aside aria-label="Debug controls">
       <button onClick={s.nextDay}>Next day</button>
