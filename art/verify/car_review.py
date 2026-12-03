@@ -6,8 +6,54 @@ from pathlib import Path
 ART = Path(__file__).resolve().parents[1]
 
 
+def mesh_shells(obj):
+    """Recover individual closed solids after glTF has split UV seams."""
+    import bmesh
+    from mathutils.bvhtree import BVHTree
+
+    mesh = bmesh.new()
+    mesh.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(mesh, verts=list(mesh.verts), dist=1e-6)
+    remaining = set(mesh.verts)
+    result = []
+    while remaining:
+        vertices = [remaining.pop()]
+        for vert in vertices:
+            for edge in vert.link_edges:
+                neighbor = edge.other_vert(vert)
+                if neighbor in remaining:
+                    vertices.append(neighbor)
+                    remaining.remove(neighbor)
+        indices = {v:i for i,v in enumerate(vertices)}
+        points = [obj.matrix_world @ v.co for v in vertices]
+        faces = {face for v in vertices for face in v.link_faces}
+        tree = BVHTree.FromPolygons(points,[[indices[v] for v in f.verts] for f in faces])
+        result.append((obj.name,tree,points))
+    mesh.free()
+    return result
+
+
+def check_assembly(fixed, flap):
+    moving, = mesh_shells(flap)
+    plates = [tree for _,tree,points in fixed
+              if all(p.y >= 1.99 and .59 <= abs(p.x) <= .65 for p in points)]
+    assert len(plates)==2 and all(moving[1].overlap(plate) for plate in plates), "DRS end sockets"
+    # Every shell, including the optional decals, must physically touch a
+    # shell already connected to the assembly. Merely sharing a node is insufficient.
+    attached = [moving]
+    loose = list(fixed)
+    for _,tree,_ in attached:
+        for shell in loose.copy():
+            if tree.overlap(shell[1]):
+                attached.append(shell)
+                loose.remove(shell)
+    assert not loose, f"Disconnected solids: {[name for name,_,_ in loose]}"
+
+
 def photograph(asset, name, aim, shot, box):
     import bpy
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
 
     atlas = json.loads((ART/"palette/palette.json").read_text())
     block = atlas["livery_block"]
@@ -43,17 +89,46 @@ def photograph(asset, name, aim, shot, box):
         for i,row in enumerate(block["rows"]):
             for loop,v in uvs:
                 loop.uv.y = v+i*stride
-            aim((0,0,.46),(1.52,-.89,.46),5.50)
+            aim((0,0,.46),(1.52,-.89,.46),5.82)
             shot("paint-"+row,900)
         for loop,v in uvs:
             loop.uv.y = v
+        # Photograph the bare silhouette on transparent film for a consistent
+        # fit beside each reference crop. Rear elevation is for construction QA.
+        floor.hide_render = True
+        for view, direction in (("side",(1,0,.025)),("front",(0,-1,.022)),
+                                ("rear",(0,1,.055)),("top",(0,0,1)),
+                                ("three",(1.3,-.88,.24))):
+            aim((0,0,.5),direction,5.42)
+            if view in ("front","three"):
+                # Perspective lets the front axle mask the rear axle, as on the sheet.
+                scene.camera.data.type = "PERSP"
+                scene.camera.data.lens = 55
+            shot("match-"+view,1000)
+        floor.hide_render = False
+        aim((0,-.16,.69),(.83,-1,.75),1.72)
+        shot("halo-detail",900)
         # Keep the camera fixed; frame the hinge and central actuator together.
         aim((0,2.05,.73),(1,-.32,.14),2.05)
         tip = min(flap.data.vertices,key=lambda v:v.co.y).co.copy()
         closed = flap.matrix_world @ tip
+        frame = bpy.data.objects[name+"_Chassis"]
+        shell = BVHTree.FromObject(frame,bpy.context.evaluated_depsgraph_get())
+        fixed = [piece for obj in asset if obj.type=="MESH" and obj!=flap
+                 for piece in mesh_shells(obj)]
         for state in ("closed","open"):
             flap.rotation_euler.x = radians(flap[state+"_deg"])
             bpy.context.view_layer.update()
+            check_assembly(fixed,flap)
+            for v in flap.data.vertices:
+                point = flap.matrix_world @ v.co
+                if abs(v.co.x) < .60:
+                    continue
+                # Cast down through the fixed blade at the same longitudinal
+                # station. Both flap ends must fit under the local top edge.
+                start = Vector((v.co.x,point.y,1.05))
+                roof, _, _, _ = shell.ray_cast(start,Vector((0,0,-1)))
+                assert roof is not None and roof.z >= point.z, (state,point)
             shot("flap-"+state,900)
         opened = flap.matrix_world @ tip
         assert opened.z > closed.z+.10 and opened.y > closed.y
@@ -95,7 +170,7 @@ def compose(folder):
     titles = ["Silver / signal red","Mint / coral","Deep scarlet / white","Emerald / chartreuse"]
     for i,(row,title) in enumerate(zip(rows,titles)):
         x,y = 28+(i%2)*628,102+(i//2)*277
-        photo("paint-"+row,x,y,612,225,.51)
+        photo("paint-"+row,x,y,612,225,.50)
         label(x,y+232,title,22)
         for j,role in enumerate(atlas["livery_block"]["roles"]):
             draw.rounded_rectangle((x+482+j*33,y+237,x+506+j*33,y+251),radius=3,
@@ -107,3 +182,58 @@ def compose(folder):
         photo("flap-"+state,x,715,612,232,.44)
         label(x,956,["Closed   /   0 degrees","Open   /   28 degrees"][i],22)
     page.save(folder/"extra.jpg",quality=88,optimize=True)
+    compare(folder,font)
+
+
+def compare(folder,font):
+    from PIL import Image, ImageDraw
+
+    paper,ink = "#f6f4ef","#1c2732"
+    page = Image.new("RGB",(1400,1356),paper)
+    draw = ImageDraw.Draw(page)
+    draw.text((30,18),"Hero car A   /   Shape review",font=font(34),fill=ink)
+    draw.text((30,75),"A sheet",font=font(22),fill=ink)
+    draw.text((718,75),"Silver build",font=font(22),fill=ink)
+    reference = ART.parent/"references/round2/R2-car-A-sheet.jpg"
+
+    with Image.open(reference) as sheet:
+        # Reference boxes exclude the embedded labels and adjacent views.
+        for name,title,y,h,rect in [
+            ("side","Side",106,168,(54,227,736,431)),
+            ("front","Front",312,176,(58,443,408,648)),
+            ("top","Top",526,181,(788,262,1028,762)),
+            ("three","Front three-quarter",745,212,(55,658,751,902))]:
+            ref = sheet.crop(rect)
+            with Image.open(folder/("match-"+name+".png")) as src:
+                car = src.crop(src.getchannel("A").getbbox())
+            if name=="top":
+                ref = ref.transpose(Image.Transpose.ROTATE_270)
+                car = car.transpose(Image.Transpose.ROTATE_270)
+            # Use the reference vehicle's projected width as a ruler. The
+            # source crops also include the original shadows and view labels.
+            painted_width = {"side":619,"front":300,"top":488,"three":617}[name]
+            ratio = min((662-16)/ref.width,(h-12)/ref.height,
+                        (h-12)*car.width/(car.height*painted_width))
+            def centered(tile, x, scale, bg):
+                draw.rectangle((x,y,x+661,y+h-1),fill=bg)
+                size = tuple(round(n*scale) for n in tile.size)
+                tile = tile.resize(size,Image.Resampling.LANCZOS)
+                page.paste(tile,(x+(662-size[0])//2,y+(h-size[1])//2),
+                           tile if tile.mode=="RGBA" else None)
+            centered(ref,30,ratio,"#eeeae3")
+            centered(car,708,ratio*painted_width/car.width,"#e8e7e1")
+            draw.text((32,y+h+2),title,font=font(20),fill=ink)
+
+    draw.line((30,1003,1370,1003),fill="#bcc2c1")
+    draw.text((30,1021),"Wing and cockpit mounts",font=font(26),fill=ink)
+    for i,(name,title) in enumerate([("flap-closed","Rear flap closed"),
+                                     ("flap-open","Rear flap open   /   28 degrees"),
+                                     ("halo-detail","Halo   /   center pylon and rear feet")]):
+        x = 30+i*450
+        with Image.open(folder/(name+".png")) as tile:
+            cy = .42 if i<2 else .48
+            top = round(tile.height*cy-232*tile.width/436/2)
+            tile = tile.crop((0,top,tile.width,top+round(232*tile.width/436)))
+            page.paste(tile.resize((436,232),Image.Resampling.LANCZOS),(x,1064))
+        draw.text((x,1303),title,font=font(20),fill=ink)
+    page.save(folder/"compare.jpg",quality=91,optimize=True)

@@ -1,46 +1,61 @@
-# M3-01 hero car A
+# M3-01 hero car A - review round 1
 
-The A side crop set the rising nose, compact wheelbase, stepped airbox and high
-rear wing. The front crop set the paired pale wing planes and the front halo
-support. From the rear, the exhaust sits over a single red lamp between the
-diffuser fences. From above, the M stripe runs up the nose and picks up again
-along the shoulders as they taper ahead of the rear wheels. The rim rings and
-T-bar repeat the accent. The four livery views show the base growth state.
+## Shape and construction
 
-The private inlet reference sets the mouth size. A dark blind wall sits inside
-a rolled, forward-facing lip. Below it the surface turns inward, then fills
-out toward the floor. The slot is about 6 cm high over a local body depth of
-about 25-35 cm. The engine cover, cockpit and floor stay on the shared chassis
-when the sidepods are swapped.
+At the front axle the nose is about 37 cm deep, up from 21 cm. Its crown climbs
+into the cockpit surround. The engine cover swells behind the seat, peaks just
+behind the airbox, then narrows into the exhaust. The T-bar sets the 1 m height.
 
-## Geometry tradeoffs
+The sidepods start about 12 cm behind the front tires. Their crowns reach 77 cm,
+up from 65 cm. A swept lip rolls around a small, blind, forward-facing mouth.
+The shoulder overhangs a solid inward-curving waist. The lower flank flares back
+toward the floor. The rearward sweep of the shoulder stripe follows the M plan
+view. Only the A sidepod pair needs replacing for the M model.
 
-The first pass used 9,160 triangles. After the side and top checks at 64 px,
-the tire profiles lost redundant rings. Rounded shoulders, a dished hub and
-a broad accent ring survive at overview size. Each upright has three simple
-links. The cockpit has a recessed seat and halo. The double-zero stencil and
-the sill flash can each be hidden independently. The endplates and actuator
-stay fixed when the upper rear flap opens. The review rig checks that the
-leading edge moves up and back between the two stops.
+The halo has a center blade rooted in the nose and two rear feet seated in
+graphite sockets behind the driver. The pale front wing planes bow upward and
+sweep back into colored endplates. Two nose pylons pass through both planes.
+Each suspension link overlaps the monocoque or gearbox at one end and an
+upright at the other. The front uprights steer with their wheels.
 
-Final GLB triangles by mesh:
+The rear swan neck grows out of the crash structure and supports the main plane
+and actuator. The flap hinge is at Blender Y 2.457 m, Z 0.835 m. At 28 degrees
+open the leading edge rises about 13 cm and moves rearward about 2 cm. A relief
+in the leading edge of each endplate shows the slot from the side. The broad
+aft section retains the flap ends at both stops.
 
-- Chassis, including fixed wings, cockpit, suspension and diffuser: 4,152
-- Four wheels: 620 each, 2,480 total
-- A sidepod pair: 888
-- DRS flap: 96
-- Rain light: 68
-- Growth sill stripe: 120
-- Growth nose number: 160
-- Total: 7,964 of 8,000
+## Triangle split
+
+The tires keep 24 segments around the circumference. Simplifying the tread,
+bead and hub cross-section saved 960 triangles across four wheels. The larger
+nose and engine cover have more longitudinal sections, and each A sidepod now
+has 18 sections through the inlet roll, shoulder, waist and tail.
+
+- Shared chassis, including fixed wings, halo, links and rear uprights: 4,868
+- Front steering uprights: 44 each, 88 total
+- Wheels: 380 each, 1,520 total (previously 620 each)
+- A sidepod pair: 1,144 (previously 888)
+- Upper rear flap: 56
+- Rear rain light: 68
+- Optional sill stripe: 120
+- Optional nose number: 96
+- Total: 7,960 of 8,000
 
 ## Review
 
-- Measured width x height x length: 2.0072 x 1.0000 x 5.0000 m.
-- GLB: 260,816 bytes. Seven flat cells, one material, zero hard-edge warnings.
-- Maximum albedo Delta E 2000: 0. Grayscale value spread: 0.851.
-- Regenerate with art/run.sh CA_Car_A. The report folder contains contact.png
-  and extra.jpg. The contact JPG is an RGB conversion at Pillow quality 92.
-- Time spent: about 12 minutes from worktree creation through visual review.
-- Barry's decision: compare the compact shoulder, inlet depth and accent width
-  against the A sheet and approve the preferred version before app integration.
+- art/run.sh CA_Car_A regenerates contact.png, extra.jpg and compare.jpg.
+  The committed contact JPG uses Pillow RGB conversion at quality 92.
+- Bounds: 2.000 x 1.000 x 5.000 m. GLB: 263,684 bytes. Seven flat palette
+  cells, one material, zero topology defects or hard-edge warnings.
+- Maximum albedo Delta E 2000: 0. Value spread: 0.847.
+- The review rig recovers the connected solids from the reimported GLB at both
+  stops. It checks that every solid touches the assembly, the flap intersects
+  both endplates and each flap tip stays below its local endplate roof.
+- Front, side, top, rear and front three-quarter views were inspected.
+  compare.jpg pairs the four requested angles with public A-sheet crops at
+  matched projected vehicle widths. The last row enlarges both DRS stops
+  and the halo mounts. The four-livery sheet shows the base growth state.
+- Time spent: about 12 minutes on the initial build, followed by a separate
+  modeling and review pass for round 1.
+- Barry's decision: judge the fuller body, halo mounts and wing construction
+  against the A sheet before selecting a version for the app.
