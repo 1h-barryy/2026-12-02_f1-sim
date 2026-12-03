@@ -1,50 +1,61 @@
 # F1 Interactive World
 
-Your week is a race. On Sunday you set up your car for the coming week and pick a day or two to rest. Each day you check in in a few seconds. Your car runs a lap for each day against translucent ghost cars that are your own past weeks, and at the end of the week you see the race play out in a small, toy-like 3D F1 paddock.
+## About
 
-Status: Milestone 2 (v2 core loop) is live on GitHub Pages. Milestone 3 (art and feel) is in progress.
+I wanted something to keep track of my week that doesn't feel like a to-do app grading me.
 
-Live site: https://1h-barryy.github.io/2026-12-02_f1-sim/ (add `?debug=1` for the debug panel, `?demo=midweek` for a demo week).
+Most trackers count output: more tasks, longer streaks, higher scores. One bad week and it feels like you failed. So I tried a different frame: what if a week was a race?
 
-## Recording
+Each day is a lap, split into morning, afternoon and evening. You tap how each part went, and your car runs that lap. Push too long without stopping and your tires wear out and you slow down. Take a planned pit stop and you recover. In F1, a good pit stop can win the race, and I think rest works the same way. The podium comes from following your own plan, breaks included, not from doing more.
 
-Open [your week](https://1h-barryy.github.io/2026-12-02_f1-sim/?record=1) or the [season demo](https://1h-barryy.github.io/2026-12-02_f1-sim/?demo=season&record=1). Add `&record=1` to any demo URL to hide the badge and developer controls. Normal check-in and race screens stay visible.
+You race against your own past weeks as ghost cars. A bad week only races you once, then it leaves the grid, and its tire marks fade off the track. That part comes from Warren Buffett's last letter: don't beat yourself up over past mistakes, learn a little, move on.
 
-Press G for the garage, T for the track or P for the podium. The camera glides to each shot. These keys also work with `?debug=1`. In demo or debug mode, N advances a day, F finishes the week, R starts replay and 1/2/4/8 change playback speed.
+I also wanted it to be something I'd actually want to open every day, so instead of another dashboard it lives in a small, toy-like low-poly F1 paddock.
 
-## Where things live
+## Current Progress
 
-Code (code lane)
-- `apps/web/`: the web app (Vite + React + three.js). `src/engine/` race math, `src/data/` saving and demo data, `src/ui/` 2D screens, `src/world/` 3D scene and shaders.
-- `apps/web/src/engine/sectorScore.ts`: Barry's file.
-- `apps/web/public/models/`: approved `.glb` models only.
-- `.github/workflows/`: CI and Pages deployment.
+The core gameplay loop is working and deployed on GitHub Pages. I am currently working on the 3D environment, art direction, and overall experience.
 
-Art (art lane)
-- `art/`: Blender pipeline. `specs/` one JSON per asset, `generators/` one script per asset, `palette/`, `verify/` checks and contact sheets. How it works: `art/README.md`.
-- `references/`: reference images (`references/private/` stays local, not in git).
-- `.claude/skills/f1-art-pipeline/`: the art agent's step-by-step skill.
+[Live Demo](https://1h-barryy.github.io/2026-12-02_f1-sim/)
 
-Docs (what each one owns)
-- `AGENTS.md`: roles, lanes, rules for agents, report format.
-- `docs/design.md`: the product and the technical plan.
-- `docs/art-direction.md`: how it should look and how art is checked.
-- `docs/asset-list.md`: which assets to build, with tiers, sizes and budgets.
-- `docs/SETUP.md`: tools and setup.
-- `docs/DECISIONS.md`: dated design decisions (course evidence).
+[Season Demo](https://1h-barryy.github.io/2026-12-02_f1-sim/?demo=season&record=1)
 
-Agent work
-- `agents/TASKS-M3.md`: current code-lane tasks. `agents/done/`: finished task specs.
-- `agents/NIGHT-LOG.md`: log of unattended runs. `agents/notes/` per-task notes, `agents/screenshots/` proof screenshots.
+## Tech Stack
 
-## Branches
+- Vite, React, and TypeScript
+- Three.js for the 3D environment
+- Blender and Python for asset generation
+- GitHub Actions and GitHub Pages
 
-- `main` is the only long-lived branch. Every task branches from `main` and comes back through a pull request. Barry merges with "Create a merge commit".
-- Task branches: `a/...` and `b/...` (code), `c-codex/...` (art). Unattended runs use a temporary `night/<date>` branch that is merged as one PR, then deleted.
+## Project Structure
 
-## Run it
+- `apps/web/` — Main application, race logic, UI, and 3D world.
+- `art/` — Art assets, procedural generation, and asset verification.
+- `docs/` — Design, technical planning, and art direction.
+- `agents/` — Agent tasks and development records.
+- `AGENTS.md` — Agent workflow and collaboration guidelines.
 
-From the repo root, use Node 24 and pnpm. Run `pnpm install`, then `pnpm dev`.
-The Vite app lives in `apps/web/`. Run `pnpm check` to lint, type check, test
-and build all workspace apps. Run `pnpm preview` to serve the production build
-at `/2026-12-02_f1-sim/`.
+## Run Locally
+
+Requires Node 24 and pnpm.
+
+```
+pnpm install
+pnpm dev
+```
+
+Run `pnpm check` for linting, type checking, testing, and building.
+
+## Demo Controls
+
+Add `?debug=1` to the URL to enable debug controls.
+
+- `G` — Garage
+- `T` — Track
+- `P` — Podium
+- `N` — Advance a day
+- `F` — Finish the week
+- `R` — Replay
+- `1 / 2 / 4 / 8` — Playback speed
+
+Add `record=1` as a URL parameter for a clean recording without developer controls.
