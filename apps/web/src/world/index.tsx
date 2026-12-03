@@ -79,6 +79,7 @@ interface Props {
   onCarClick?: () => void;
   onPitDrag?: () => void;
   inPit?: boolean;
+  inGarage?: boolean;
 }
 export function World({
   view = "track",
@@ -93,6 +94,7 @@ export function World({
   onCarClick,
   onPitDrag,
   inPit = false,
+  inGarage = false,
 }: Props) {
   const stand = useModel("PR_Podium_A");
   const lapProgress = useRef(-1);
@@ -113,7 +115,7 @@ export function World({
           <LapClock
             entry={checkInLap}
             progress={lapProgress}
-            cancel={!!outcome || controls.playing || inPit}
+            cancel={!!outcome || controls.playing || inPit || inGarage}
           />
           <Terrain
             stand={stand}
@@ -134,6 +136,7 @@ export function World({
               outcome={outcome}
               onClick={onCarClick}
               onPitDrag={onPitDrag}
+              inGarage={inGarage}
               inPit={inPit}
             />
           ))}

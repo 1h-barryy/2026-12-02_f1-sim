@@ -30,7 +30,7 @@ const Stats = lazy(() => import("./Stats"));
 export function Dashboard() {
   const [lap, setLap] = useState<DayCheckIn>();
   const [pitSector, setPitSector] = useState<SectorId>();
-  const [answer, setAnswer] = useState<Answer>();
+  const [answer, setAnswer] = useState<Answer | string>();
   const dismissAnswer = useCallback(() => setAnswer(undefined), []);
   useEffect(() => {
     if (!answer) return;
@@ -61,7 +61,6 @@ export function Dashboard() {
   const dates = weekDates(id),
     day = dates.indexOf(date) + 1;
   const [panel, open] = useState(location.hash === "#setup" ? "setup" : "home"),
-    [homeView, setHomeView] = useState<"track" | "garage">("track"),
     [edit, setEdit] = useState(date),
     [watch, showRace] = useState(false),
     [resultId, showResult] = useState(
@@ -142,7 +141,6 @@ export function Dashboard() {
       s.rollover(weekId(parseISO(today(useStore.getState().offset))));
     }
     window.history.replaceState(null, "", "#setup");
-    setHomeView("garage");
     showResult("");
     showRace(false);
     play(false);
@@ -186,6 +184,7 @@ export function Dashboard() {
       <World
         cameraKeys={record || debug}
         showMeter={debug && !record}
+        inGarage={panel === "setup" && !finished && !watch}
         checkInLap={lap}
         playback={playback}
         view={
@@ -195,7 +194,9 @@ export function Dashboard() {
               ? "garage"
               : watch
                 ? "track"
-                : homeView
+                : panel === "setup" && !finished
+                  ? "garage"
+                  : "track"
         }
         result={watch && finished ? finished.result : result}
         ghostTimes={watch && finished ? finished.grid : grid}
@@ -333,6 +334,20 @@ export function Dashboard() {
                 carry={prior?.carryLine}
                 onSave={(mode, focus, pits) => {
                   s.setSetup(mode, focus, pits);
+                  setLap(undefined);
+                  seek(0);
+                  play(false);
+                  const count = (n: number, noun: string) =>
+                    n + " " + noun + (n === 1 ? "" : "s");
+                  setAnswer(
+                    mode[0].toUpperCase() +
+                      mode.slice(1) +
+                      " week · " +
+                      count(focus.length, "focus item") +
+                      " · " +
+                      count(pits.length, "pit stop") +
+                      " planned",
+                  );
                   window.history.replaceState(
                     null,
                     "",
@@ -370,7 +385,7 @@ export function Dashboard() {
                       grid.bestWeek?.[i],
                     ),
                   });
-                  setHomeView("track");
+                  seek(day);
                   window.history.replaceState(
                     null,
                     "",
@@ -383,7 +398,7 @@ export function Dashboard() {
             ) : null}
           </>
         )}
-        {answer && panel === "home" && !finished && (
+        {answer && panel === "home" && !finished && !watch && (
           <AnswerCard answer={answer} dismiss={dismissAnswer} />
         )}
         {debug && !record && <Debug />}
