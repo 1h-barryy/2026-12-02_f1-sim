@@ -18,27 +18,40 @@ def sidepod(part, side):
                (.52,.05),(.34,0),(.10,.11),(.02,.29)]
     # Y, inner edge, outer edge, belly, crown
     stations = [
-        (-.32,.335,.571,.471,.532),(-.407,.328,.58,.468,.536),
-        (-.419,.304,.607,.453,.551),(-.389,.282,.634,.425,.567),
-        (-.30,.206,.667,.236,.584),(-.15,.167,.701,.145,.611),
-        (.10,.15,.725,.121,.638),(.36,.144,.718,.127,.646),
-        (.62,.141,.681,.135,.621),(.89,.137,.605,.142,.559),
-        (1.16,.14,.492,.146,.476),(1.4,.138,.361,.16,.408),
-        (1.60,.121,.274,.177,.369),(1.76,.116,.231,.205,.343)]
-    # At the shoulder the red wedge starts as a hairline and sweeps
-    # inboard as the body tapers. These are shared edges, not decals.
-    widths = [0.01]*6 + [.012,.10,.22,.31,.32,.24,.12,.04]
+        (-.81,.291,.530,.483,.569),(-.92,.278,.537,.478,.572),
+        (-.942,.257,.553,.459,.593),(-.914,.235,.566,.434,.609),
+        (-.84,.19,.594,.242,.634),(-.71,.193,.626,.154,.662),
+        (-.49,.204,.674,.108,.699),(-.26,.226,.746,.105,.738),
+        (-.02,.232,.795,.104,.764),(.20,.235,.805,.108,.773),
+        (.42,.194,.789,.112,.767),(.62,.164,.746,.119,.743),
+        (.83,.103,.66,.13,.692),(1.03,.107,.563,.14,.613),
+        (1.23,.112,.462,.15,.537),(1.44,.115,.345,.163,.457),
+        (1.62,.115,.257,.179,.396),(1.78,.11,.195,.204,.353)]
+    widths = [.01]*8 + [.012,.05,.13,.23,.32,.32,.28,.19,.10,.04]
     rings = []
-    for (y,lo,hi,base,crown), width in zip(stations,widths):
+    for (y,lo,hi,base,crown), width in zip(stations,widths, strict=True):
         profile = list(outline)
         profile[4] = (.89-width,.90+width*.22)
-        rings.append([(side*(lo+(hi-lo)*u),y,base+(crown-base)*v) for u,v in profile])
+        # The shoulder rolls out above a concave waist. The rearward-growing
+        # belly gradually closes the undercut before the rear upright.
+        # Sweep the mouth back towards its outer corner. The upper lip
+        # overhangs the waist while the lower flank flares towards the floor.
+        front_sweep = max(0, min(1, (.10-y)/.7))
+        shelf = max(0, 1-abs(y-.05)/1.02)
+        profile[8] = (.88-.11*shelf, .58+.085*shelf)
+        profile[9] = (.78-.23*shelf, .48+.12*shelf)
+        recovery = min(1, max(0,(y+.64)/1.7))
+        profile[10] = (.75-.27*shelf, .28+.26*recovery)
+        profile[11] = (.71-.09*shelf, .09+.34*recovery)
+        profile[12] = (.69,.055)
+        rings.append([(side*(lo+(hi-lo)*u),y+.17*u*front_sweep,
+                       base+(crown-base)*v) for u,v in profile])
     def paint(i,j):
         if i < 1:
             return INK
-        if i>=6 and j==4:
+        if i>=8 and j==4:
             return ACCENT
-        return TRIM if 8<=j<=14 and i>=3 else BODY
+        return TRIM if 10<=j<=13 and i>=3 else BODY
     part.loft(rings,paint,(INK,TRIM))
 
 

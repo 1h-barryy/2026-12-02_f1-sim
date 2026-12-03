@@ -34,7 +34,7 @@ class Surface:
         count = len(rings[0])
         for ring in rings:
             self.vertices.extend(ring)
-        for i in range(len(rings) - 1):
+        for i in range(len(rings)-1):
             for j in range(count):
                 a = start + count*i + j
                 b = start + count*i + (j+1) % count
@@ -108,14 +108,13 @@ def wing(part, stations, color):
 
 def wheel(part, side, center, width, radius):
     # Cross section from upright to nut. The annular accent sits inside the tire bead.
-    profile = [(-.50,.83),(-.46,.96),(-.32,1),(.31,1),(.45,.97),
-               (.50,.89),(.50,.75),(.51,.72),(.51,.61),(.455,.58),
-               (.40,.27),(.48,.16),(.49,.09)]
+    profile = [(-.50,.84),(-.34,1),(.33,1),(.50,.88),(.50,.72),
+               (.50,.59),(.40,.26),(.49,.13)]
     segments = 24
     x,y,z = center
     rings = [[(x+side*d*width,y+radius*r*cos(TAU*j/segments),z+radius*r*sin(TAU*j/segments))
               for j in range(segments)] for d,r in profile]
-    part.loft(rings, lambda i,j: ACCENT if i in (7,8) else CARBON if i in (9,11) else INK,
+    part.loft(rings, lambda i,j: ACCENT if i==4 else CARBON if i==6 else INK,
               (INK,CARBON))
 
 
@@ -123,56 +122,61 @@ def cockpit(part):
     # Nested elliptical sections turn over the coaming into the closed seat well.
     rings = []
     for xrad, yrad, y, z, slope in [
-        (.21,.48,-.08,.32,.01),(.28,.56,-.08,.51,.055),
-        (.282,.55,-.08,.565,.06),(.244,.47,-.08,.59,.06),
-        (.194,.405,-.08,.57,.06),(.174,.374,-.08,.52,.06),
+        (.257,.51,-.08,.31,.01),(.323,.58,-.08,.57,.045),
+        (.325,.57,-.08,.634,.048),(.275,.50,-.08,.66,.052),
+        (.199,.415,-.08,.641,.054),(.177,.374,-.08,.54,.06),
         (.131,.27,-.06,.395,.025)]:
         rings.append([(xrad*sin(TAU*j/24),y+yrad*cos(TAU*j/24),
                        z+slope*cos(TAU*j/24)) for j in range(24)])
     part.loft(rings,lambda i,j: BODY if i<4 else INK,(BODY,INK))
-    hull(part,[(.08,0,.095,.40,.49),(.16,0,.14,.40,.55),(.24,0,.145,.41,.63),
-               (.29,0,.115,.44,.64)],INK,sections=10)
-    points = [(-.228,.22,.604),(-.251,.08,.704),(-.256,-.13,.747),
-              (-.226,-.31,.748),(-.128,-.427,.73),(0,-.468,.722),
-              (.128,-.427,.73),(.226,-.31,.748),(.256,-.13,.747),
-              (.251,.08,.704),(.228,.22,.604)]
-    # Round the plan-view bends without spending sections on straight runs.
-    rounded = [Vector(points[0])]
-    for a,b in zip(points,points[1:]):
-        a,b = Vector(a),Vector(b)
-        rounded.extend([a.lerp(b,.25),a.lerp(b,.75)])
-    rounded.append(Vector(points[-1]))
-    rail(part,rounded,[.036]*len(rounded),INK,8)
-    rail(part,[(0,-.586,.535),(0,-.543,.635),(0,-.468,.72)],[.03,.024,.029],INK)
+    hull(part,[(-.12,0,.115,.39,.485),(.04,0,.142,.40,.535),(.15,0,.153,.41,.64),
+               (.22,0,.139,.44,.676)],INK,sections=10)
+    # A horseshoe with flared rear feet embedded in the coaming.
+    half = [(.221,.367,.595,.058),(.237,.314,.673,.064),
+            (.237,.214,.733,.053),(.235,.094,.807,.046),
+            (.239,-.09,.838,.041),(.236,-.244,.847,.04),
+            (.199,-.362,.846,.04),(.146,-.446,.838,.041),
+            (.071,-.486,.830,.042)]
+    hoop = [(-x,y,z,r) for x,y,z,r in half] + [(0,-.497,.827,.043)] + half[::-1]
+    rail(part,[(x,y,z) for x,y,z,r in hoop],[r for x,y,z,r in hoop],INK,10)
+    for side in (-1,1):
+        rail(part,[(side*.215,.423,.591),(side*.224,.359,.652),
+                   (side*.236,.291,.702)],[.102,.086,.063],TRIM,8)
+    # A raked blade with a broad chassis foot carries the center of the hoop.
+    rail(part,[(0,-.675,.58),(0,-.626,.657),(0,-.575,.733),(0,-.5,.827)],
+         [.052,.046,.032,.04],INK,10)
 
 
 def chassis(part):
-    hull(part,[(-2.46,0,.064,.116,.174),(-2.42,0,.102,.10,.20),
-               (-2.18,0,.115,.12,.26),(-1.83,0,.137,.172,.353),
-               (-1.41,0,.166,.232,.443),(-1.02,0,.193,.263,.507),
-               (-.74,0,.222,.232,.553),(-.57,0,.235,.221,.557),
-               (-.48,0,.218,.203,.533),(-.37,0,.175,.179,.443)],
+    hull(part,[(-2.46,0,.078,.182,.258),(-2.425,0,.12,.169,.291),
+               (-2.34,0,.136,.166,.315),(-2.18,0,.151,.17,.357),
+               (-1.98,0,.172,.15,.41),(-1.76,0,.196,.174,.477),
+               (-1.55,0,.214,.189,.533),(-1.35,0,.235,.194,.582),
+               (-1.11,0,.259,.183,.622),(-.90,0,.277,.167,.643),
+               (-.71,0,.296,.161,.653),(-.59,0,.299,.165,.649),
+               (-.49,0,.281,.174,.614),(-.37,0,.238,.179,.502)],
          lambda i,j: ACCENT if j in (0,1,18,19) else TRIM if 7<=j<=12 else BODY,
-         sections=20,exponent=.68,caps=(BODY,BODY))
+         sections=20,exponent=.79,caps=(BODY,BODY))
     hull(part,[(-.72,0,.17,.109,.273),(-.46,0,.27,.088,.365),
                (.35,0,.32,.078,.38),(1.19,0,.27,.099,.39),
                (1.77,0,.15,.14,.37),(2.24,0,.12,.19,.34)],CARBON,sections=10)
-    # The graphite chin saddles the fixed main plane under the painted nose.
-    hull(part,[(-2.465,0,.067,.091,.133),(-2.40,0,.096,.087,.142),
-               (-2.19,0,.102,.102,.16)],TRIM,sections=10)
     cockpit(part)
-    hull(part,[(.20,0,.147,.36,.63),(.34,0,.235,.31,.75),(.48,0,.273,.25,.837),
-               (.68,0,.29,.19,.832),(.97,0,.264,.163,.77),(1.27,0,.211,.15,.648),
-               (1.61,0,.167,.15,.52),(1.94,0,.115,.19,.422),(2.21,0,.09,.25,.37)],
-         lambda i,j: ACCENT if j in (0,15) else BODY, caps=(BODY,BODY))
+    hull(part,[(.22,0,.178,.324,.641),(.30,0,.234,.273,.706),
+               (.382,0,.287,.226,.785),(.463,0,.342,.188,.872),
+               (.552,0,.378,.167,.911),(.67,0,.396,.15,.926),
+               (.79,0,.39,.144,.906),(.97,0,.361,.138,.865),
+               (1.17,0,.312,.141,.8),(1.37,0,.258,.149,.717),
+               (1.57,0,.204,.165,.617),(1.76,0,.162,.186,.528),
+               (1.96,0,.126,.207,.451),(2.21,0,.09,.249,.38)],
+         lambda i,j: ACCENT if j in (0,19) else BODY,sections=20,caps=(BODY,BODY))
     # Airbox lip turns into a shallow dark recess facing the cockpit.
-    hull(part,[(.297,0,.086,.795,.864),(.241,0,.092,.79,.87),
-               (.234,0,.108,.774,.883),(.263,0,.119,.762,.898),
-               (.39,0,.12,.745,.902),(.55,0,.098,.743,.875),(.70,0,.07,.757,.839)],
+    hull(part,[(0.385,0,.105,.821,.903),(0.296,0,.107,.816,.91),
+               (0.282,0,.125,.795,.926),(0.314,0,.143,.78,.938),
+               (0.440,0,.15,.745,.944),(0.600,0,.143,.743,.932),(0.780,0,.102,.755,.911)],
          lambda i,j: INK if i==0 else BODY,exponent=.67,caps=(INK,BODY))
-    rail(part,[(0,.351,.88),(0,.351,.97)],[.047,.038],CARBON)
-    hull(part,[(.295,0,.115,.958,.986),(.31,0,.151,.952,.998),
-               (.379,0,.151,.953,1),(.39,0,.12,.96,.988)],ACCENT,sections=12)
+    rail(part,[(0,.481,.898),(0,.481,.97)],[.047,.038],CARBON)
+    hull(part,[(0.425,0,.115,.958,.986),(0.440,0,.151,.952,.998),
+               (0.509,0,.151,.953,1),(0.520,0,.12,.96,.988)],ACCENT,sections=12)
     # Rolled exhaust lip and a blind, dark outlet above the rain lamp.
     hull(part,[(2.10,0,.058,.333,.423),(2.23,0,.074,.326,.446),
                (2.267,0,.071,.329,.441),(2.2675,0,.055,.344,.429),
@@ -187,35 +191,62 @@ def chassis(part):
          CARBON,exponent=.38,sections=12)
     for x in (-.45,-.23,0,.23,.45):
         hull(part,[(1.79,x,.01,.101,.174),(2.22,x,.013,.084,.236),
-                   (2.26,x,.009,.085,.225)],INK,sections=8)
+                   (2.26,x,.009,.085,.225)],INK,sections=6)
+
+
+DRS_HINGE = (0,2.457,.835)
+
+
+def rear_endplate(part, side):
+    # The relieved leading edge exposes the slot from the side. The broad
+    # aft blade carries the hinge socket through the full flap travel.
+    profile = [(2.00,.751),(2.022,.787),(2.084,.806),(2.144,.805),
+               (2.211,.818),(2.261,.835),(2.258,.852),(2.235,.861),
+               (2.190,.871),(2.162,.887),(2.148,.928),(2.17,.967),
+               (2.21,.987),(2.41,.995),(2.477,.979),(2.50,.945),
+               (2.49,.862),(2.439,.745),(2.295,.609),(2.195,.57),
+               (2.133,.579),(2.077,.632)]
+    rings = []
+    for x, inset in [(.599,.007),(.604,0),(.632,0),(.638,.006)]:
+        ring = []
+        for i, (y,z) in enumerate(profile):
+            a = Vector(profile[i-1]); b = Vector((y,z)); c = Vector(profile[(i+1)%len(profile)])
+            # Clockwise outline; inset along the right-hand normal.
+            t = ((b-a).normalized()+(c-b).normalized()).normalized()
+            ring.append((side*x,y+t.y*inset,z-t.x*inset))
+        rings.append(ring)
+    part.loft(rings,WING)
 
 
 def wings(part, flap):
-    front = [(-1,-2.29,.29,.091,.041,.021),(-.91,-2.30,.29,.089,.039,.025),
-             (-.57,-2.34,.29,.105,.027,.026),(-.28,-2.43,.27,.096,.028,.027),
-             (0,-2.50,.27,.081,.033,.023)]
+    # Both front planes sweep rearwards and rise over the outboard floor.
+    front = [(-.984,-2.295,.297,.096,.064,.025),(-.83,-2.306,.303,.102,.068,.028),
+             (-.62,-2.343,.303,.138,.061,.031),(-.44,-2.386,.299,.151,.049,.03),
+             (-.26,-2.449,.293,.122,.041,.027),(0,-2.50,.286,.080,.037,.025)]
     front += [(-x,y,c,z,r,h) for x,y,c,z,r,h in reversed(front[:-1])]
     wing(part,front,WING)
-    wing(part,[(x,y+.20,c*.66,z+.053,r+.038,h*.73) for x,y,c,z,r,h in front],TRIM)
-    for s in (-1,1):
-        x = s*.982
-        hull(part,[(-2.32,x,.014,.07,.097),(-2.27,x,.018,.067,.145),
-                   (-2.13,x,.018,.074,.218),(-1.98,x,.018,.082,.252),
-                   (-1.90,x,.016,.096,.251)],WING,exponent=.42,sections=12)
-        x = s*.624
-        hull(part,[(2.015,x,.012,.79,.821),(2.045,x,.017,.735,.87),
-                   (2.14,x,.02,.615,.902),(2.32,x,.02,.635,.933),
-                   (2.46,x,.017,.773,.95),(2.50,x,.012,.881,.947)],
-             WING,sections=12,exponent=.48)
-    wing(part,[(x,2.03+.045*abs(x)/.62,.355,.749+.057*(abs(x)/.62)**2,.092,.029)
-               for x in (-.624,-.52,-.31,0,.31,.52,.624)],WING)
-    wing(flap,[(x,2.191,.284,.891+.007*abs(x),.028,.027)
-               for x in (-.612,-.51,0,.51,.612)],ACCENT)
-    hull(part,[(1.99,0,.029,.36,.48),(2.055,0,.037,.31,.72),
-               (2.12,0,.033,.34,.792),(2.19,0,.023,.55,.79)],CARBON)
-    hull(part,[(2.074,0,.028,.784,.841),(2.112,0,.048,.775,.87),
-               (2.29,0,.041,.813,.883),(2.43,0,.022,.871,.908)],
-         CARBON,sections=12)
+    wing(part,[(x,y+.18,c*.68,z+.074,r+.035,h*.77) for x,y,c,z,r,h in front],WING)
+    for side in (-1,1):
+        x = side*.978
+        hull(part,[(-2.335,x,.014,.073,.116),(-2.275,x,.022,.068,.174),
+                   (-2.15,x,.022,.072,.253),(-2.03,x,.022,.076,.298),
+                   (-1.93,x,.022,.086,.313),(-1.896,x,.017,.098,.302)],
+             ACCENT,exponent=.45,sections=10)
+        rail(part,[(side*.091,-2.30,.108),(side*.087,-2.279,.153),
+                   (side*.082,-2.25,.214)],[.038,.027,.034],CARBON,6)
+        rear_endplate(part,side)
+    wing(part,[(x,2.02+.035*abs(x)/.62,.36,.675+.043*(abs(x)/.62)**2,.078,.028)
+               for x in (-.622,-.31,0,.31,.622)],WING)
+    wing(flap,[(x,2.178,.30,.811,.025,.021)
+               for x in (-.614,0,.614)],ACCENT)
+    # The swan neck rises from inside the crash structure, turns forward
+    # over the fixed plane, then carries the central actuator fairing.
+    rail(part,[(0,2.14,.30),(0,2.172,.484),(0,2.18,.644),
+               (0,2.16,.723),(0,2.108,.751),(0,2.076,.722)],
+         [.084,.064,.05,.049,.044,.033],CARBON,10)
+    hull(part,[(2.093,0,.032,.702,.754),(2.136,0,.054,.697,.787),
+               (2.23,0,.046,.727,.806),(2.365,0,.026,.782,.83),
+               (2.459,0,.017,.818,.843)],CARBON,sections=10)
 
 
 def running_gear(root, frame, side, front):
@@ -225,15 +256,20 @@ def running_gear(root, frame, side, front):
     center = (x,y,radius)
     parent = root
     pivot = (0,0,0)
+    upright = Surface() if front else frame
+    axle_x = side*(abs(x)-width*.5)
+    rail(upright,[(axle_x-side*.031,y,radius-.115),(axle_x,y,radius),
+                  (axle_x-side*.029,y,radius+.087)],[.039,.076,.041],CARBON,8)
     if front:
         pivot = (side*.71,y,.38)
-        parent = empty(root.name+"_Steer"+tag,root,pivot)
+        parent = upright.finish(root,root.name+"_Steer"+tag,pivot)
     tire = Surface()
     wheel(tire,side,center,width,radius)
     tire.finish(parent,root.name+"_Wheel"+tag,center,pivot)
-    for dy, dz, mount in [(-.31,-.092,.24),(.34,-.092,.19),(.27,.065,.39)]:
-        rail(frame,[(side*.15,y+dy,mount),(side*.75,y,radius+dz)],
-             [.025,.020],CARBON,6)
+    # Inboard points lie inside the tapered monocoque / gearbox at each station.
+    for dy, dz, mount in [(-.27,-.088,.308),(.31,-.078,.285),(.24,.065,.418)]:
+        rail(frame,[(side*.072,y+dy,mount),(axle_x-side*.026,y,radius+dz)],
+             [.027,.022],CARBON,6)
 
 
 def assemble(name, sidepods):
@@ -245,12 +281,12 @@ def assemble(name, sidepods):
         running_gear(root,frame,side,True)
         running_gear(root,frame,side,False)
         sidepods(pods,side)
-        rail(frame,[(side*.239,-.423,.524),(side*.372,-.41,.591)],[.012,.011],CARBON,6)
-        hull(frame,[(-.472,side*.383,.051,.582,.611),(-.45,side*.383,.072,.574,.63),
-                    (-.40,side*.383,.069,.579,.627)],TRIM,sections=10)
+        rail(frame,[(side*.193,-.975,.565),(side*.406,-1.013,.662)],[.012,.011],CARBON,6)
+        hull(frame,[(-1.045,side*.406,.056,.648,.684),(-1.01,side*.406,.073,.637,.699),
+                    (-.962,side*.406,.066,.644,.691)],TRIM,sections=10)
     frame.finish(root,name+"_Chassis")
     pods.finish(root,name+"_Sidepods")
-    mover = flap.finish(root,name+"_DRSFlap",(0,2.462,.918))
+    mover = flap.finish(root,name+"_DRSFlap",DRS_HINGE)
     mover["closed_deg"], mover["open_deg"] = 0,-28
     light = Surface()
     hull(light,[(2.231,0,.066,.228,.346),(2.264,0,.069,.22,.353),
@@ -273,6 +309,6 @@ def growth_parts(root):
         for dx,dy,ex,ey in [(-.017,-.042,.017,-.042),(-.017,.042,.017,.042),
                              (-.022,-.033,-.022,.033),(.022,-.033,.022,.033)]:
             def point(u,v):
-                return (x+u,-1.20+v,.486+v*.166-abs(x+u)*.09)
-            rail(number,[point(dx,dy),point(ex,ey)],[.0055,.0055],WING,6)
+                return (x+u,-1.20+v,.607+v*.166-abs(x+u)*.085)
+            rail(number,[point(dx,dy),point(ex,ey)],[.0055,.0055],WING,4)
     number.finish(root,root.name+"_LiveryNumber",(0,-1.20,.486))
