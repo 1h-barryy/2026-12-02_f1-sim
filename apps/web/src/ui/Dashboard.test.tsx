@@ -148,6 +148,7 @@ it("starts playback and keeps a saved new setup open after reload", () => {
     screen.getByRole("button", { name: "4x" }).getAttribute("aria-pressed"),
   ).toBe("true");
   click("Play");
+  click("Skip start");
   expect(screen.getByText("Race playing")).toBeTruthy();
   click("Continue");
   click("Save setup");
@@ -343,6 +344,7 @@ it("replays Monday through today from home and holds Wednesday's positions", () 
   useStore.getState().setSetup("balanced", [], []);
   render(<Dashboard />);
   click("Race");
+  click("Skip start");
   expect(screen.getByText("Race replay · Lap 1 of 3")).toBeTruthy();
   expect(
     screen.getByRole("slider", { name: "Replay day" }).getAttribute("max"),
@@ -351,4 +353,27 @@ it("replays Monday through today from home and holds Wednesday's positions", () 
   expect(screen.getByText("Race paused")).toBeTruthy();
   expect(screen.getByText("Scene day 3")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Race" })).toBeTruthy();
+});
+
+it("lists only You and Rookie on the first grid and reorders them as Rookie passes", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 9, 12));
+  useStore.getState().setSetup("balanced", [], []);
+  render(<Dashboard />);
+  click("Race");
+  const rows = () =>
+    within(screen.getByRole("list", { name: "Who you race" }))
+      .getAllByRole("listitem")
+      .map((row) => row.textContent);
+  expect(rows()).toEqual([
+    "P1YouThis week up to today, from your check-ins",
+    "P2RookieA steady pace car. Leaves after your 2nd finished week.",
+  ]);
+  click("Pause");
+  click("Skip start");
+  expect(screen.queryByText("Starting grid")).toBeNull();
+  expect(screen.getByText("Race playing")).toBeTruthy();
+  act(() => vi.advanceTimersByTime(1100));
+  expect(rows()[0]).toMatch(/^P1Rookie/);
+  expect(rows()[1]).toMatch(/^P2You/);
 });

@@ -517,3 +517,63 @@ button.feel[aria-pressed="true"] {
 .demo-badge button {
   padding: 4px 8px;
 }
+
+.racing nav,
+.racing .toolbar {
+  display: none;
+}
+.race-panel {
+  align-self: flex-end;
+  width: min(320px, 100%);
+  padding: 12px;
+}
+.race-panel strong {
+  text-transform: none;
+}
+.race-field {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.race-field li {
+  display: grid;
+  grid-template-columns: 24px 9px 1fr;
+  align-items: center;
+  gap: 3px 7px;
+  padding: 8px 0;
+  border-top: 1px solid #d6ded2;
+  font-size: 14px;
+  font-weight: 650;
+}
+.race-field i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.field-position {
+  font-variant-numeric: tabular-nums;
+  color: #526057;
+}
+.race-field small {
+  grid-column: 3;
+  line-height: 1.35;
+  font-size: 12px;
+  font-weight: 400;
+}
+@media (max-width: 600px) {
+  .race-panel {
+    width: max-content;
+    max-width: 100%;
+    padding: 8px;
+  }
+  .race-panel .row {
+    gap: 8px;
+  }
+  .race-field small {
+    display: none;
+  }
+  .race-field li {
+    padding: 4px 0;
+    font-size: 12px;
+  }
+}

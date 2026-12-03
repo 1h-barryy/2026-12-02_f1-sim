@@ -22,12 +22,15 @@ import { Result } from "./Result";
 import { acceptsShortcut } from "../world/keyboard";
 import { World } from "../world";
 import { usePlayback } from "../world/usePlayback";
+import { startingOrder, raceField } from "../world/grid";
+import { RaceField } from "./RaceField";
 import { ReplayControls } from "./ReplayControls";
 import { Debug } from "./Debug";
 import "./style.css";
 const Stats = lazy(() => import("./Stats"));
 
 export function Dashboard() {
+  const [lightsReady, setLightsReady] = useState(false);
   const [lap, setLap] = useState<DayCheckIn>();
   const [pitSector, setPitSector] = useState<SectorId>();
   const [answer, setAnswer] = useState<Answer | string>();
@@ -102,14 +105,13 @@ export function Dashboard() {
     );
     open("setup");
   }, [intro, saved, id, priorId, weeks, rollover]);
-  const { setSpeed } = playback;
+  const { setSpeed, start } = playback;
   const startReplay = useCallback(() => {
     open("home");
     dismissAnswer();
-    seek(0);
-    play(true);
+    start(lightsReady);
     showRace(true);
-  }, [play, seek, dismissAnswer]);
+  }, [start, dismissAnswer, lightsReady]);
   useEffect(() => {
     if (!debug && !demo) return;
     function shortcut(e: KeyboardEvent) {
@@ -164,6 +166,15 @@ export function Dashboard() {
   const inGarage = panel === "setup" && !finished && !watch;
   const ended = watch && playback.day === endDay;
   const outcome = ended ? finished?.result.outcome : undefined;
+  const replayResult = finished?.result ?? result;
+  const replayTimes = finished?.grid ?? grid;
+  const order = useMemo(
+    () => startingOrder(replayTimes, endDay),
+    [replayTimes, endDay],
+  );
+  const field = watch
+    ? raceField(replayResult, replayTimes, order, playback.day)
+    : undefined;
   const monday = dates[0];
   const marks = useMemo(
     () =>
@@ -185,6 +196,8 @@ export function Dashboard() {
   return (
     <>
       <World
+        field={field}
+        onLightsReady={setLightsReady}
         cameraKeys={record || debug}
         showMeter={debug && !record}
         inGarage={inGarage}
@@ -195,17 +208,19 @@ export function Dashboard() {
             ? "podium"
             : outcome || inGarage
               ? "garage"
-              : "track"
+              : watch && playback.starting
+                ? "grid"
+                : "track"
         }
         result={watch && finished ? finished.result : result}
         ghostTimes={watch && finished ? finished.grid : grid}
         outcome={outcome}
         tireMarks={marks}
-        onCarClick={intro || finished ? undefined : tapCar}
-        onPitDrag={intro || finished ? undefined : pitDrag}
+        onCarClick={intro || watch || finished ? undefined : tapCar}
+        onPitDrag={intro || watch || finished ? undefined : pitDrag}
         inPit={!finished && panel === "pit"}
       />
-      <main className="dashboard">
+      <main className={"dashboard" + (watch && !ended ? " racing" : "")}>
         {demo && !record && (
           <div className="demo-badge">
             <strong>Demo</strong>
@@ -257,7 +272,9 @@ export function Dashboard() {
                   value={result.wearByDay[dates.indexOf(date)]}
                 />
               </label>
-              <button onClick={() => open("stats")}>Your week</button>
+              <button disabled={watch && !ended} onClick={() => open("stats")}>
+                Your week
+              </button>
             </header>
             <nav aria-label="Race week">
               {dates.map((d) => {
@@ -325,15 +342,33 @@ export function Dashboard() {
               >
                 <Stats week={week} history={all} close={() => open("home")} />
               </Suspense>
-            ) : watch && !ended ? (
-              <section className="panel">
+            ) : field && !ended ? (
+              <section className="panel race-panel" aria-label="Race standings">
                 <div className="row">
                   <strong>
-                    Race replay · Lap{" "}
-                    {Math.min(endDay, Math.floor(playback.day) + 1)} of {endDay}
+                    {playback.starting
+                      ? "Starting grid"
+                      : `Race replay · Lap ${Math.min(endDay, Math.floor(playback.day) + 1)} of ${endDay}`}
                   </strong>
-                  <button onClick={next}>Continue</button>
+                  {playback.starting ? (
+                    <button
+                      onClick={() => {
+                        seek(0);
+                        play(true);
+                      }}
+                    >
+                      Skip start
+                    </button>
+                  ) : (
+                    <button onClick={next}>Continue</button>
+                  )}
                 </div>
+                <RaceField
+                  field={field}
+                  times={replayTimes}
+                  history={all}
+                  weekId={replayResult.weekId}
+                />
               </section>
             ) : finished ? (
               <Result
