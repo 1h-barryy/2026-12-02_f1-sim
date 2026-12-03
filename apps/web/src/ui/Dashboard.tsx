@@ -30,7 +30,7 @@ const Stats = lazy(() => import("./Stats"));
 export function Dashboard() {
   const [lap, setLap] = useState<DayCheckIn>();
   const [pitSector, setPitSector] = useState<SectorId>();
-  const [answer, setAnswer] = useState<Answer>();
+  const [answer, setAnswer] = useState<Answer | string>();
   const dismissAnswer = useCallback(() => setAnswer(undefined), []);
   useEffect(() => {
     if (!answer) return;
@@ -61,7 +61,6 @@ export function Dashboard() {
   const dates = weekDates(id),
     day = dates.indexOf(date) + 1;
   const [panel, open] = useState(location.hash === "#setup" ? "setup" : "home"),
-    [homeView, setHomeView] = useState<"track" | "garage">("track"),
     [edit, setEdit] = useState(date),
     [watch, showRace] = useState(false),
     [resultId, showResult] = useState(
@@ -81,7 +80,8 @@ export function Dashboard() {
   );
   const finished =
     currentRace ?? all.find((entry) => entry.week.id === resultId);
-  const playback = usePlayback(day),
+  const endDay = finished ? 7 : day;
+  const playback = usePlayback(day, endDay),
     { seek, play } = playback;
   useEffect(() => {
     if (!watch) {
@@ -105,10 +105,11 @@ export function Dashboard() {
   const { setSpeed } = playback;
   const startReplay = useCallback(() => {
     open("home");
+    dismissAnswer();
     seek(0);
     play(true);
     showRace(true);
-  }, [play, seek]);
+  }, [play, seek, dismissAnswer]);
   useEffect(() => {
     if (!debug && !demo) return;
     function shortcut(e: KeyboardEvent) {
@@ -129,8 +130,8 @@ export function Dashboard() {
     return () => window.removeEventListener("keydown", shortcut);
   }, [debug, demo, intro, nextDay, finishWeek, startReplay, setSpeed]);
   useEffect(() => {
-    if (watch && !finished && playback.day === 7) showRace(false);
-  }, [watch, finished, playback.day]);
+    if (watch && !finished && playback.day === endDay) showRace(false);
+  }, [watch, finished, playback.day, endDay]);
   function next() {
     if (watch && !finished) {
       showRace(false);
@@ -142,7 +143,6 @@ export function Dashboard() {
       s.rollover(weekId(parseISO(today(useStore.getState().offset))));
     }
     window.history.replaceState(null, "", "#setup");
-    setHomeView("garage");
     showResult("");
     showRace(false);
     play(false);
@@ -161,7 +161,8 @@ export function Dashboard() {
     setEdit(date);
     open("pit");
   }, [date]);
-  const ended = watch && playback.day === 7;
+  const inGarage = panel === "setup" && !finished && !watch;
+  const ended = watch && playback.day === endDay;
   const outcome = ended ? finished?.result.outcome : undefined;
   const monday = dates[0];
   const marks = useMemo(
@@ -186,16 +187,15 @@ export function Dashboard() {
       <World
         cameraKeys={record || debug}
         showMeter={debug && !record}
+        inGarage={inGarage}
         checkInLap={lap}
         playback={playback}
         view={
           outcome === "podium"
             ? "podium"
-            : outcome
+            : outcome || inGarage
               ? "garage"
-              : watch
-                ? "track"
-                : homeView
+              : "track"
         }
         result={watch && finished ? finished.result : result}
         ghostTimes={watch && finished ? finished.grid : grid}
@@ -290,12 +290,30 @@ export function Dashboard() {
               })}
             </nav>
             <div className="toolbar">
-              <button disabled={!!finished} onClick={() => open("setup")}>
+              <button
+                disabled={!!finished}
+                onClick={() => {
+                  dismissAnswer();
+                  open("setup");
+                }}
+              >
                 Car setup
               </button>
               <button disabled={!!finished} onClick={() => check(date)}>
                 Daily check-in
               </button>
+              {panel === "home" && !watch && (
+                <>
+                  <button className="primary" onClick={startReplay}>
+                    Race
+                  </button>
+                  {!grid.lastWeek && (
+                    <small className="rookie-note">
+                      Your ghost cars appear after your first finished week.
+                    </small>
+                  )}
+                </>
+              )}
             </div>
             {panel === "stats" ? (
               <Suspense
@@ -312,7 +330,7 @@ export function Dashboard() {
                 <div className="row">
                   <strong>
                     Race replay · Lap{" "}
-                    {Math.min(7, Math.floor(playback.day) + 1)} of 7
+                    {Math.min(endDay, Math.floor(playback.day) + 1)} of {endDay}
                   </strong>
                   <button onClick={next}>Continue</button>
                 </div>
@@ -333,6 +351,20 @@ export function Dashboard() {
                 carry={prior?.carryLine}
                 onSave={(mode, focus, pits) => {
                   s.setSetup(mode, focus, pits);
+                  setLap(undefined);
+                  seek(0);
+                  play(false);
+                  const count = (n: number, noun: string) =>
+                    n + " " + noun + (n === 1 ? "" : "s");
+                  setAnswer(
+                    mode[0].toUpperCase() +
+                      mode.slice(1) +
+                      " week · " +
+                      count(focus.length, "focus item") +
+                      " · " +
+                      count(pits.length, "pit stop") +
+                      " planned",
+                  );
                   window.history.replaceState(
                     null,
                     "",
@@ -370,7 +402,7 @@ export function Dashboard() {
                       grid.bestWeek?.[i],
                     ),
                   });
-                  setHomeView("track");
+                  seek(day);
                   window.history.replaceState(
                     null,
                     "",
@@ -383,7 +415,7 @@ export function Dashboard() {
             ) : null}
           </>
         )}
-        {answer && panel === "home" && !finished && (
+        {answer && panel === "home" && !finished && !watch && (
           <AnswerCard answer={answer} dismiss={dismissAnswer} />
         )}
         {debug && !record && <Debug />}

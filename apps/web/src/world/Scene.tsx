@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from "react";
 import { CameraControls, Html } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import {
+  CubicBezierCurve3,
   DoubleSide,
   Group,
   Mesh,
@@ -184,6 +185,16 @@ const names: Record<string, string> = {
   average: "Average",
   rookie: "Rookie",
 };
+// Stage just beyond the stripe so the back-to-back gantries leave the car in view.
+const gridOffset = 0.045;
+const gridPose = pointAt(gridOffset, -0.24);
+const garageExit = new CubicBezierCurve3(
+  new Vector3(-3, 0, 0.75),
+  new Vector3(-3, 0, pitLane.z + 1),
+  gridPose.position.clone().addScaledVector(gridPose.direction, -1.6),
+  gridPose.position,
+);
+
 export function Car({
   id,
   result,
@@ -193,6 +204,7 @@ export function Car({
   compactPodium,
   onClick,
   onPitDrag,
+  inGarage,
   inPit,
   checkInLap,
   lapProgress,
@@ -205,6 +217,7 @@ export function Car({
   compactPodium: boolean;
   onClick?: () => void;
   onPitDrag?: () => void;
+  inGarage: boolean;
   inPit: boolean;
 }) {
   const group = useRef<Group>(null),
@@ -223,18 +236,38 @@ export function Car({
     };
   }, [model, player]);
   const { progress, lane } = carDay(result, times, id, day),
-    { position, direction } = pointAt(progress, lane);
+    { position, direction } = pointAt(progress + gridOffset, lane);
   const dragging = usePitDrag(
     group,
     player ? onClick : undefined,
     player ? onPitDrag : undefined,
   );
+  const departure = useRef(1);
   const pitBox = new Vector3(-3, 0.06, pitLane.z);
   const target = new Vector3(-3, 0.08, 0.75);
   useFrame((_, dt) => {
     const car = group.current!;
     if (dragging.current) return;
-    if (inPit && player) {
+    if (player && inGarage) {
+      departure.current = 0;
+      car.position.copy(garageExit.v0);
+      car.position.y = 0.05;
+      car.rotation.y = 0;
+    } else if (
+      player &&
+      day === 0 &&
+      !inPit &&
+      !checkInLap &&
+      departure.current < 1
+    ) {
+      departure.current = Math.min(1, departure.current + dt / 1.6);
+      const t = departure.current;
+      const eased = t * t * (3 - 2 * t);
+      garageExit.getPoint(eased, car.position);
+      car.position.y = 0.05;
+      const heading = garageExit.getTangent(eased);
+      car.rotation.y = Math.atan2(heading.x, heading.z);
+    } else if (inPit && player) {
       car.position.lerp(pitBox, 1 - Math.exp(-dt * 8));
       car.rotation.y = Math.PI / 2;
     } else if (player && checkInLap && lapProgress.current >= 0) {
@@ -258,6 +291,7 @@ export function Car({
       car.position.set(-3.4, 0.09, 0.85);
       car.rotation.y = 0.25;
     } else {
+      departure.current = 1;
       car.position.copy(position);
       car.position.y = 0.05;
       car.rotation.y = Math.atan2(direction.x, direction.z);

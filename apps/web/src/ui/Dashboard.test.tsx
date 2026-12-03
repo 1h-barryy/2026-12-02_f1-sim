@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {
+  act,
   cleanup,
   render,
   screen,
@@ -15,12 +16,16 @@ import { season } from "../engine/ghosts";
 import { today, weekId } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
 vi.mock("../world", () => ({
-  World: ({ playback }: { playback: { playing: boolean } }) => (
-    <output>{playback.playing ? "Race playing" : "Race paused"}</output>
+  World: ({ playback }: { playback: { playing: boolean; day: number } }) => (
+    <>
+      <output>{playback.playing ? "Race playing" : "Race paused"}</output>
+      <output>Scene day {playback.day}</output>
+    </>
   ),
 }));
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   window.history.replaceState(null, "", "/");
   useStore.getState().reset();
 });
@@ -38,6 +43,11 @@ it("bounds focus items at three and saves independently selected pit sectors", (
   click("Mon evening");
   click("Wed afternoon");
   click("Save setup");
+  expect(
+    screen.getByText("Balanced week · 3 focus items · 3 pit stops planned"),
+  ).toBeTruthy();
+  click("Dismiss setup summary");
+  expect(screen.queryByText(/pit stops planned/)).toBeNull();
   const week = useStore.getState().weeks[0];
   expect(week.focus.map((f) => f.text)).toEqual([
     "Focus 1",
@@ -54,6 +64,12 @@ it("replaces one sector on edit and keeps its neighbors", () => {
   render(<Dashboard />);
   click("Set up my car");
   click("Skip");
+  expect(
+    screen.getByText("Balanced week · 0 focus items · 0 pit stops planned"),
+  ).toBeTruthy();
+  expect(
+    screen.getByText("Your ghost cars appear after your first finished week."),
+  ).toBeTruthy();
   click("Daily check-in");
   const feel = (sector: string, name: string) =>
     fireEvent.click(
@@ -174,13 +190,14 @@ it("keeps the intro available until dismissed and shows setup on dismissal", () 
 });
 
 it("allows debug scrubbing and hides controls when a normal replay ends", () => {
+  vi.setSystemTime(new Date(2026, 11, 9, 12));
   window.history.replaceState(null, "", "/?debug=1");
   useStore.getState().setSetup("easy", [], []);
   render(<Dashboard />);
   fireEvent.change(screen.getByRole("slider", { name: "Replay day" }), {
-    target: { value: "4.5" },
+    target: { value: "2.5" },
   });
-  expect(screen.getByText("4.5 / 7")).toBeTruthy();
+  expect(screen.getByText("2.5 / 3")).toBeTruthy();
   cleanup();
   window.history.replaceState(null, "", "/");
   useStore.getState().finishWeek();
@@ -318,4 +335,20 @@ it("keeps the normal UI and hides developer overlays while recording a demo", ()
   expect(screen.getByRole("button", { name: "Daily check-in" })).toBeTruthy();
   fireEvent.keyDown(window, { key: "r" });
   expect(screen.getByLabelText("Replay controls")).toBeTruthy();
+});
+
+it("replays Monday through today from home and holds Wednesday's positions", () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 9, 12));
+  useStore.getState().setSetup("balanced", [], []);
+  render(<Dashboard />);
+  click("Race");
+  expect(screen.getByText("Race replay · Lap 1 of 3")).toBeTruthy();
+  expect(
+    screen.getByRole("slider", { name: "Replay day" }).getAttribute("max"),
+  ).toBe("3");
+  act(() => vi.advanceTimersByTime(4000));
+  expect(screen.getByText("Race paused")).toBeTruthy();
+  expect(screen.getByText("Scene day 3")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Race" })).toBeTruthy();
 });
