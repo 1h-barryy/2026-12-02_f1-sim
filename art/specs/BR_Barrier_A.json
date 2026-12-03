@@ -1,0 +1,12 @@
+{
+  "name": "BR_Barrier_A",
+  "family": "barrier",
+  "tier": "T3",
+  "size_m": [2.0, 0.9, 0.6],
+  "tolerance": 0.05,
+  "pivot": "start-bottom",
+  "tri_max": 200,
+  "max_palette_cells": 2,
+  "named_nodes": [],
+  "references": ["round1/R1-car-silver-red.jpg"]
+}
