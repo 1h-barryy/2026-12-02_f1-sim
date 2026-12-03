@@ -131,7 +131,7 @@ What: things that fill the world and should recede: barriers, tire walls, grands
   - Scene: track
   - Job: edges the track and frames the corners
   - Size: 2.0 module length x about 0.8 x 0.8
-  - Max tris: 300
+  - Max tris: 600
   - Priority: P0
   - Notes: must tile in a straight line and bend around a curve without gaps (pivot at the start end, bottom)
 - BR_Barrier_A
@@ -215,7 +215,7 @@ Trophies are not unlocks: they come from podiums and always go on the shelf.
 
 ## 5. Scene budget check
 
-Everything listed in P0 and P1, with 10 barrier modules, 20 tire wall modules, 3 sector gates, 8 trees, 10 trophies and 5 cars (player plus 4 ghosts), comes to about 65k triangles at full budget (the 5 cars are 40k of that). The scene limit is 150k (art-direction section 4), so there is room for growth items and later detail. Repeated modules (tire walls, barriers, trees) must be drawn as instances so they stay inside the 80 draw call limit.
+Everything listed in P0 and P1, with 10 barrier modules, 20 tire wall modules, 3 sector gates, 8 trees, 10 trophies and 5 cars (player plus 4 ghosts), comes to about 71k triangles at full budget (the 5 cars are 40k of that). The scene limit is 150k (art-direction section 4), so there is room for growth items and later detail. Repeated modules (tire walls, barriers, trees) must be drawn as instances so they stay inside the 80 draw call limit.
 
 ## 6. What the reference images must cover
 
