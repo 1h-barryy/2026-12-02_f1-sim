@@ -29,10 +29,11 @@ export function carDay(
   }
   const next = Math.min(7, whole + 1),
     passing = whole > 0 && ranks[next - 1] < ranks[whole - 1];
+  // Leave room for the outside wheels and nose as ghosts pass through a curved gate.
   return {
     progress: distance(whole) + (distance(next) - distance(whole)) * fraction,
     lane:
       (id === "you" ? -0.24 : 0.18) +
-      (passing ? 0.47 * Math.sin(Math.PI * fraction) : 0),
+      (passing ? 0.41 * Math.sin(Math.PI * fraction) : 0),
   };
 }

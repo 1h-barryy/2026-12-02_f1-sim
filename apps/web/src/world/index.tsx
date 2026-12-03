@@ -138,7 +138,7 @@ export function World({
             />
           ))}
           {outcome === "podium" && <Confetti />}
-          <Camera view={view} cameraKeys={cameraKeys} />
+          <Camera view={view} cameraKeys={cameraKeys} compactPodium={!!stand} />
           {showMeter && <Meter />}
         </Canvas>
       </div>

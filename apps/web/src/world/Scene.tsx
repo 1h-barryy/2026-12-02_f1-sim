@@ -24,6 +24,7 @@ import { usePitDrag } from "./usePitDrag";
 import { checkInLane, sectorAt } from "./sectors";
 import { acceptsShortcut } from "./keyboard";
 import { carName, useModel } from "./useModel";
+import { Trackside } from "./Trackside";
 export type View = "garage" | "track" | "podium" | "free";
 type XYZ = [number, number, number];
 const podium: XYZ[] = [
@@ -96,7 +97,7 @@ function TrackSector({
         position={[marker.position.x, 0.02, marker.position.z]}
         rotation-y={Math.atan2(marker.direction.x, marker.direction.z)}
       >
-        <boxGeometry args={[1.6, 0.014, 0.12]} />
+        <boxGeometry args={[1.6, 0.014, index === 0 ? 0.2 : 0.12]} />
         <meshStandardMaterial color={p.kerbWhite} />
       </mesh>
     </>
@@ -134,6 +135,7 @@ export function Terrain({
         size={[1.15, 0.012, 0.85]}
         color={p.concrete}
       />
+      <Trackside />
       {garage ? (
         <primitive object={garage} position={[-3, 0, 0.75]} />
       ) : (
@@ -247,7 +249,7 @@ export function Car({
     } else if (outcome === "podium" && rank <= 3) {
       const [x, y, z] = podium[rank - 1];
       // A meter-scale awards stand holds people. Park the cars in front.
-      if (compactPodium) car.position.set(2 + (x - 2) * 0.6, 0.04, z + 0.9);
+      if (compactPodium) car.position.set(2 + (x - 2) * 0.32, 0.01, z + 0.68);
       else car.position.set(x, y + 0.03, z);
       car.rotation.y = -0.25;
     } else if (outcome === "finish" && player) {
@@ -350,14 +352,20 @@ const targets: Record<Exclude<View, "free">, XYZ> = {
 export function Camera({
   view,
   cameraKeys,
+  compactPodium = false,
 }: {
+  compactPodium?: boolean;
   view: View;
   cameraKeys: boolean;
 }) {
   const ref = useRef<CameraControls>(null);
   useEffect(() => {
     function move(shot: Exclude<View, "free">) {
-      void ref.current?.setLookAt(...eyes[shot], ...targets[shot], true);
+      if (shot === "podium" && compactPodium) {
+        void ref.current?.setLookAt(3.6, 2.1, 5.0, 2, 0.15, 1.35, true);
+      } else {
+        void ref.current?.setLookAt(...eyes[shot], ...targets[shot], true);
+      }
     }
     if (view !== "free") move(view);
     if (!cameraKeys) return;
@@ -380,7 +388,7 @@ export function Camera({
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, [view, cameraKeys]);
+  }, [view, cameraKeys, compactPodium]);
   return (
     <CameraControls
       ref={ref}

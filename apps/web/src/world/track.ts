@@ -6,16 +6,19 @@ import {
 } from "three";
 const curve = new CatmullRomCurve3(
   [
-    [-7, 3],
-    [-3, 4],
-    [5, 4],
-    [8, 1],
-    [6, -3],
-    [1, -2],
-    [-4, -4],
-    [-8, -2],
+    [-6.8, 2.8],
+    [-2, 4],
+    [4, 4],
+    [8, 0.8],
+    [5.5, -3],
+    [0.5, -2.7],
+    [-4, -3.7],
+    [-8, -1.7],
   ].map(([x, z]) => new Vector3(x, 0, z)),
   true,
+  // Keep the inside turn radius wider than the full pit-lane offset.
+  "catmullrom",
+  0.64,
 );
 export function pointAt(progress: number, lane: number) {
   const t = ((progress % 1) + 1) % 1,

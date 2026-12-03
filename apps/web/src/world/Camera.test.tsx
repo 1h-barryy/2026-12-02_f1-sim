@@ -46,3 +46,12 @@ it("leaves ordinary sessions, form typing and replay shortcuts alone", () => {
     fireEvent.keyDown(window, { key });
   expect(setLookAt).not.toHaveBeenCalled();
 });
+
+it("frames the meter-scale podium for both playback and the P shortcut", () => {
+  render(<Camera view="podium" cameraKeys compactPodium />);
+  const shot = [3.6, 2.1, 5, 2, 0.15, 1.35, true];
+  expect(setLookAt).toHaveBeenLastCalledWith(...shot);
+  fireEvent.keyDown(window, { key: "T" });
+  fireEvent.keyDown(window, { key: "P" });
+  expect(setLookAt).toHaveBeenLastCalledWith(...shot);
+});
