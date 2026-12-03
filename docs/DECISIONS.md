@@ -74,3 +74,5 @@ A short, dated record of design decisions and why. This is our evidence of human
   Why: Barry can compare the same checks and camera views.
 - 2026-12-02: Bake ambient occlusion and an up-normal sky gradient into COLOR_0.
   Why: modules rotate along the track, and the real-time light already gives direction.
+- 2026-12-02: Split the hero car into CA_Car_A and CA_Car_M (asset list v1.3): same car and budget, different sidepods. Base livery silver / signal red / graphite; the other three sheet liveries become unlockable. Only the upper rear flap moves (real DRS), about 28 degrees open.
+  Why: Barry wants both sidepod styles from the round 2 sheets, and one shared parts script keeps the two versions identical everywhere else.

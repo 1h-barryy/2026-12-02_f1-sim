@@ -1,0 +1,31 @@
+{
+  "name": "CA_Car_A",
+  "family": "car",
+  "tier": "T1",
+  "size_m": [
+    2.0,
+    1.0,
+    5.0
+  ],
+  "tolerance": 0.05,
+  "pivot": "bottom-center",
+  "tri_max": 8000,
+  "max_palette_cells": 8,
+  "named_nodes": [
+    {"name": "CA_Car_A_SteerFL", "pivot": [-0.78, -1.25, 0.41], "motion": "steer about Z (kingpin); parent of CA_Car_A_WheelFL"},
+    {"name": "CA_Car_A_SteerFR", "pivot": [0.78, -1.25, 0.41], "motion": "steer about Z (kingpin); parent of CA_Car_A_WheelFR"},
+    {"name": "CA_Car_A_WheelFL", "pivot": [-0.83, -1.25, 0.41], "motion": "spin about X (axle)"},
+    {"name": "CA_Car_A_WheelFR", "pivot": [0.83, -1.25, 0.41], "motion": "spin about X (axle)"},
+    {"name": "CA_Car_A_WheelRL", "pivot": [-0.79, 1.85, 0.41], "motion": "spin about X (axle)"},
+    {"name": "CA_Car_A_WheelRR", "pivot": [0.79, 1.85, 0.41], "motion": "spin about X (axle)"},
+    {"name": "CA_Car_A_DRSFlap", "pivot": [0.0, 2.448, 0.932], "motion": "rotate about X at the hinge line; end stops closed 0 deg (rest) and open -28 deg (leading edge up)"},
+    {"name": "CA_Car_A_RainLight", "pivot": [0.0, 2.335, 0.3], "motion": "none; blink or glow in the app"},
+    {"name": "CA_Car_A_LiveryStripe", "pivot": [0.0, 0.0, 0.0], "motion": "growth part; hidden until unlocked"},
+    {"name": "CA_Car_A_LiveryNumber", "pivot": [0.0, 0.0, 0.0], "motion": "growth part; hidden until unlocked"}
+  ],
+  "drs_open_deg": -28,
+  "livery_rows": 4,
+  "references": [
+    "round2/R2-car-A-sheet.jpg"
+  ]
+}
