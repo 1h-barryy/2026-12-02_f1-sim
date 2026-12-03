@@ -387,6 +387,10 @@ nav b {
 .feel-choices {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.pit {
+  --feel: #525e68;
+  --tint: #dce2e7;
+}
 .great {
   --feel: #76519e;
   --tint: #eae1f5;

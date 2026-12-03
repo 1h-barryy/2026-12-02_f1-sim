@@ -30,15 +30,24 @@ export function AnswerCard({
             {Math.round(answer.wear[1] * 100)}%
           </span>
           <span className="answer-sectors">
-            {sectorIds.map((id) => (
-              <span
-                key={id}
-                className={"sector-tag " + (answer.day.sectors[id]?.feel ?? "")}
-              >
-                <i />
-                {id} · {answer.day.sectors[id]?.feel ?? "unlogged"}
-              </span>
-            ))}
+            {sectorIds.map((id) => {
+              const entry = answer.day.sectors[id];
+              const label = entry?.isBreak
+                ? "pit stop"
+                : (entry?.feel ?? "unlogged");
+              return (
+                <span
+                  key={id}
+                  className={
+                    "sector-tag " +
+                    (entry?.isBreak ? "pit" : (entry?.feel ?? ""))
+                  }
+                >
+                  <i />
+                  {id} · {label}
+                </span>
+              );
+            })}
           </span>
           {answer.line && <span>{answer.line}</span>}
         </span>

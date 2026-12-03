@@ -78,20 +78,18 @@ function TrackSector({
   useEffect(() => () => geometry.dispose(), [geometry]);
   const marker = useMemo(() => pointAt(start, 0), [start]);
   const flash = useRef<Mesh>(null);
-  const feel = checkInLap?.sectors[sector]?.feel;
+  const entry = checkInLap?.sectors[sector];
+  const color = entry?.isBreak ? p.pit : entry && feelColors[entry.feel];
   useFrame(() => {
     flash.current!.visible =
-      !!feel &&
+      !!color &&
       lapProgress.current >= 0 &&
       sectorAt(lapProgress.current) === sector;
   });
   return (
     <>
       <mesh ref={flash} visible={false} geometry={geometry} position-y={0.009}>
-        <meshBasicMaterial
-          color={feel ? feelColors[feel] : p.asphalt}
-          side={DoubleSide}
-        />
+        <meshBasicMaterial color={color ?? p.asphalt} side={DoubleSide} />
       </mesh>
       <mesh
         position={[marker.position.x, 0.02, marker.position.z]}
@@ -116,7 +114,7 @@ export function Terrain({
         a={pitLaneOffset - pitLaneHalfWidth}
         b={pitLaneOffset + pitLaneHalfWidth}
         y={0}
-        color="#727b81"
+        color={p.pit}
       />
       <Road a={-0.84} b={-0.8} y={0.006} color={p.kerbWhite} />
       {sectorIds.map((sector, index) => (

@@ -150,3 +150,40 @@ it("applies wear in sector order and penalizes a worn-out lap", () => {
   expect(r.lapTimes[0]).toBeCloseTo(91.575);
   expect(r.lapTimes[1]).toBeCloseTo(103.5);
 });
+
+it("counts a break without a feel as a logged sector and recovers wear", () => {
+  const week: Week = {
+    ...w,
+    checkIns: days.slice(0, 3).map((date) => ({
+      date,
+      sectors: { evening: { isBreak: true } },
+    })),
+  };
+  const result = race(week);
+  expect(result.outcome).toBe("podium");
+  expect(result.wearByDay.slice(0, 3)).toEqual([0, 0, 0]);
+});
+
+it("checks best pace before a gentle focus reminder and after a planned stop", () => {
+  const week: Week = {
+    ...w,
+    focus: [{ id: "walk", text: "Walk outside", colorSlot: 0 }],
+  };
+  expect(engineerLine(week, days[1], 201, 200)).toBeUndefined();
+  expect(engineerLine(week, days[2], 300, 300)).toMatch(/on pace/);
+  expect(engineerLine(week, days[2], 301, 300)).toMatch(/Walk outside/);
+  week.pitSectors.push({ date: days[3], sector: "morning" });
+  expect(engineerLine(week, days[2], 299, 300)).toMatch(/tomorrow/);
+  week.checkIns[2] = {
+    date: days[2],
+    sectors: {
+      morning: { feel: "okay", isBreak: false },
+      afternoon: { feel: "drained", isBreak: false },
+      evening: { feel: "okay", isBreak: false },
+    },
+  };
+  expect(engineerLine(week, days[2], 299, 300)).toMatch(/Tires/);
+  week.checkIns[2].sectors.evening = { isBreak: true, focusId: "walk" };
+  week.pitSectors = [];
+  expect(engineerLine(week, days[2])).toBeUndefined();
+});
