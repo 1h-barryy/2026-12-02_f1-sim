@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-export function usePlayback(initial = 0) {
+export function usePlayback(initial: number, endDay: number) {
   const [day, seek] = useState(initial),
     [playing, play] = useState(false),
     [speed, setSpeed] = useState(1);
@@ -10,14 +10,22 @@ export function usePlayback(initial = 0) {
     function tick(now: number) {
       const dt = (now - last) / 1000;
       last = now;
-      seek((d) => Math.min(7, d + dt * speed));
+      seek((d) => Math.min(endDay, d + dt * speed));
       frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, speed]);
+  }, [playing, speed, endDay]);
   useEffect(() => {
-    if (day === 7) play(false);
-  }, [day]);
-  return { day, seek, playing, play, speed, setSpeed };
+    if (day >= endDay) play(false);
+  }, [day, endDay]);
+  return {
+    endDay,
+    day: Math.min(day, endDay),
+    seek,
+    playing,
+    play,
+    speed,
+    setSpeed,
+  };
 }

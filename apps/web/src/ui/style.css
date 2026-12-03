@@ -119,6 +119,18 @@ nav b {
   padding: 4px;
   display: flex;
   gap: 4px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  width: max-content;
+}
+.toolbar:has(.rookie-note) {
+  width: min(345px, 100%);
+}
+.rookie-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: #526057;
+  padding: 2px 7px 4px;
 }
 .toolbar button {
   border: 0;

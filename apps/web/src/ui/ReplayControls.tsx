@@ -4,13 +4,13 @@ export function ReplayControls({
 }: {
   playback: ReturnType<typeof usePlayback>;
 }) {
-  const { day, seek, playing, play, speed, setSpeed } = playback;
+  const { endDay, day, seek, playing, play, speed, setSpeed } = playback;
   return (
     <section className="panel replay-controls" aria-label="Replay controls">
       <button
         className="primary replay-toggle"
         onClick={() => {
-          if (day === 7) seek(0);
+          if (day === endDay) seek(0);
           play(!playing);
         }}
       >
@@ -18,12 +18,15 @@ export function ReplayControls({
         {playing ? "Pause" : "Play"}
       </button>
       <label>
-        Replay day <output>{day.toFixed(1)} / 7</output>
+        Replay day{" "}
+        <output>
+          {day.toFixed(1)} / {endDay}
+        </output>
         <input
           aria-label="Replay day"
           type="range"
           min="0"
-          max="7"
+          max={endDay}
           step=".01"
           value={day}
           onChange={(e) => seek(e.target.valueAsNumber)}
