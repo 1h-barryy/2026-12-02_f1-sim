@@ -143,3 +143,10 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - The player keeps wheel, steering and flap pivots. Use the exported flap stop. Park cars in front of the compact awards stand so the full-size cars do not intersect.
 - Support CA_Car_Hero from main and CA_Car_A from the art branch. An isolated copy of the art pipeline produced a 263684-byte CA_Car_A with 12 meshes. Chrome loaded it on the production base path; its ghost has one mesh. No export shipped.
 - Self-review against the spec: checked scale, palette and vertex colors, fallback, pivots, ghost bounds and draw count. pnpm check passed (45 tests, 9 existing todos). Screenshot: agents/screenshots/M3-C3-fallback.jpg.
+
+### M3-C1 - done - a/M3-C1-checkin
+
+- A break can be saved with no feel, by hand or after dragging to pit. Removing the only selection clears the row. The store saves the edited day in one write.
+- Breaks recover wear and count as logged. The answer, track flash and rhythm grid identify pit stops. Mixed rhythm cells average ordinary feels and also identify breaks.
+- Compare cumulative time to the best ghost through the same day (tied or ahead). Check the current and prior two calendar days for untouched focus items, starting Wednesday. Pick one line in tires, planned stop, pace, focus order.
+- Self-review: tested an empty drag, preserved feel, save and undo, wear, summary, rhythm and all rule priorities. pnpm check passed (49 tests, 9 existing todos). Chrome screenshot: agents/screenshots/M3-C1-break.jpg.

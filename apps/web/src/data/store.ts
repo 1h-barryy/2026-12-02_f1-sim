@@ -32,7 +32,7 @@ interface State {
     pitSectors: Week["pitSectors"],
   ) => void;
   logSector: (date: string, sector: SectorId, entry: SectorEntry) => void;
-  setNote: (date: string, text: string) => void;
+  saveCheckIn: (day: DayCheckIn) => void;
   setCarryLine: (text: string, id?: string) => void;
   finishWeek: () => void;
   rollover: (id: string) => void;
@@ -83,7 +83,7 @@ export const useStore = create<State>()(
             ...day,
             sectors: { ...day.sectors, [sector]: entry },
           })),
-        setNote: (date, note) => updateDay(date, (day) => ({ ...day, note })),
+        saveCheckIn: (day) => updateDay(day.date, () => day),
         setCarryLine: (carryLine, id) =>
           update((w) => ({ ...w, carryLine }), id),
         finishWeek: () => update((w) => ({ ...w, status: "finished" })),

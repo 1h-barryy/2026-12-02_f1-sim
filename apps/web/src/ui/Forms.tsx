@@ -162,16 +162,17 @@ export function CheckIn({
 }) {
   const [sectors, setSectors] = useState<DayCheckIn["sectors"]>(() => {
     const draft = { ...entry?.sectors };
-    if (pitSector)
-      draft[pitSector] = { feel: "okay", ...draft[pitSector], isBreak: true };
+    if (pitSector) draft[pitSector] = { ...draft[pitSector], isBreak: true };
     return draft;
   });
   const [note, setNote] = useState(entry?.note ?? "");
-  function update(id: SectorId, change: Partial<SectorEntry>) {
-    setSectors((previous) => ({
-      ...previous,
-      [id]: { feel: "okay", isBreak: false, ...previous[id], ...change },
-    }));
+  function update(id: SectorId, entry?: SectorEntry) {
+    setSectors((previous) => {
+      const next = { ...previous };
+      if (entry) next[id] = entry;
+      else delete next[id];
+      return next;
+    });
   }
   return (
     <section className="panel check-sheet" aria-label="Daily check-in">
@@ -187,7 +188,9 @@ export function CheckIn({
                   key={feel}
                   className={"feel " + feel}
                   aria-pressed={row?.feel === feel}
-                  onClick={() => update(id, { feel })}
+                  onClick={() =>
+                    update(id, { ...row, feel, isBreak: row?.isBreak ?? false })
+                  }
                 >
                   {feel}
                 </button>
@@ -200,7 +203,9 @@ export function CheckIn({
                   disabled={!row}
                   aria-pressed={row?.focusId === item.id}
                   onClick={() =>
+                    row &&
                     update(id, {
+                      ...row,
                       focusId: row?.focusId === item.id ? undefined : item.id,
                     })
                   }
@@ -210,9 +215,17 @@ export function CheckIn({
                 </button>
               ))}
               <button
-                disabled={!row}
                 aria-pressed={row?.isBreak ?? false}
-                onClick={() => update(id, { isBreak: !row?.isBreak })}
+                onClick={() =>
+                  update(
+                    id,
+                    row?.isBreak
+                      ? row.feel
+                        ? { ...row, feel: row.feel, isBreak: false }
+                        : undefined
+                      : { ...row, isBreak: true },
+                  )
+                }
               >
                 Break
               </button>

@@ -259,3 +259,47 @@ it("runs debug keyboard controls and leaves form typing alone", () => {
   fireEvent.keyDown(window, { key: "f" });
   expect(useStore.getState().weeks.at(-1)?.status).toBe("finished");
 });
+
+it("opens an empty dragged sector as a break with no selected feel", () => {
+  const save = vi.fn();
+  render(
+    <CheckIn
+      date="2026-12-07"
+      focus={[]}
+      pitSector="afternoon"
+      onSave={save}
+      onClose={() => {}}
+    />,
+  );
+  click("Save check-in");
+  expect(save.mock.calls[0][0].sectors).toEqual({
+    afternoon: { isBreak: true },
+  });
+});
+
+it("saves and removes a break without a feel through daily check-in", async () => {
+  render(<Dashboard />);
+  click("Set up my car");
+  click("Skip");
+  click("Daily check-in");
+  const toggleBreak = () =>
+    fireEvent.click(
+      within(screen.getByRole("group", { name: "morning" })).getByRole(
+        "button",
+        { name: "Break" },
+      ),
+    );
+  toggleBreak();
+  click("Save check-in");
+  expect(useStore.getState().weeks[0].checkIns[0].sectors).toEqual({
+    morning: { isBreak: true },
+  });
+  expect(screen.getByText("morning · pit stop")).toBeTruthy();
+  click("Your week");
+  expect(await screen.findByText("pit stop")).toBeTruthy();
+  click("Close");
+  click("Daily check-in");
+  toggleBreak();
+  click("Save check-in");
+  expect(useStore.getState().weeks[0].checkIns[0].sectors).toEqual({});
+});

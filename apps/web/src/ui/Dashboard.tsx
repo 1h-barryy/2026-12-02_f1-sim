@@ -9,12 +9,12 @@ import {
 import { parseISO, subWeeks, differenceInCalendarWeeks } from "date-fns";
 import { today, weekId, weekDates } from "../data/dates";
 import { useStore, newWeek } from "../data/store";
-import { race } from "../engine/race";
+import { race, totals } from "../engine/race";
 import { season } from "../engine/ghosts";
 import { Setup, CheckIn, dayName } from "./Forms";
 import { AnswerCard, type Answer } from "./Answer";
 import { sectorForHour } from "../world/sectors";
-import { sectorIds, type DayCheckIn, type SectorId } from "../data/types";
+import type { DayCheckIn, SectorId } from "../data/types";
 import { engineerLine } from "../engine/engineer";
 import { demoPreset, exitDemoUrl } from "../data/demo";
 import { Result } from "./Result";
@@ -353,11 +353,7 @@ export function Dashboard() {
                 date={edit}
                 entry={week.checkIns.find((c) => c.date === edit)}
                 onSave={(c) => {
-                  for (const id of sectorIds) {
-                    const sector = c.sectors[id];
-                    if (sector) s.logSector(c.date, id, sector);
-                  }
-                  s.setNote(c.date, c.note ?? "");
+                  s.saveCheckIn(c);
                   const updated = useStore
                     .getState()
                     .weeks.find((w) => w.id === week.id)!;
@@ -371,7 +367,12 @@ export function Dashboard() {
                       after.positionsByDay.you[i],
                     ],
                     wear: [result.wearByDay[i], after.wearByDay[i]],
-                    line: engineerLine(updated, c.date),
+                    line: engineerLine(
+                      updated,
+                      c.date,
+                      totals(after.lapTimes)[i],
+                      grid.bestWeek?.[i],
+                    ),
                   });
                   setHomeView("track");
                   window.history.replaceState(

@@ -1,7 +1,12 @@
 import { config } from "./config";
 import { sectorIds, type Week } from "../data/types";
 import { weekDates } from "../data/dates";
-export function engineerLine(week: Week, date: string): string | undefined {
+export function engineerLine(
+  week: Week,
+  date: string,
+  elapsed?: number,
+  bestElapsed?: number,
+): string | undefined {
   let tough = 0;
   const dates = weekDates(week.id);
   for (const d of dates) {
@@ -21,4 +26,22 @@ export function engineerLine(week: Week, date: string): string | undefined {
   }
   if (week.pitSectors.some((p) => p.date === dates[dates.indexOf(date) + 1]))
     return "You have a pit stop planned tomorrow.";
+  if (
+    elapsed !== undefined &&
+    bestElapsed !== undefined &&
+    elapsed <= bestElapsed
+  )
+    return "You are on pace with your best week.";
+  const index = dates.indexOf(date);
+  if (index < 2) return;
+  const recent = dates.slice(index - 2, index + 1);
+  const touched = new Set(
+    week.checkIns
+      .filter((day) => recent.includes(day.date))
+      .flatMap((day) =>
+        Object.values(day.sectors).map((entry) => entry.focusId),
+      ),
+  );
+  const focus = week.focus.find((item) => !touched.has(item.id));
+  if (focus) return `If you like, make a little room for "${focus.text}".`;
 }

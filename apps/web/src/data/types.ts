@@ -9,11 +9,9 @@ export interface FocusItem {
   text: string;
   colorSlot: 0 | 1 | 2;
 }
-export interface SectorEntry {
-  feel: Feel;
-  isBreak: boolean;
-  focusId?: string;
-}
+export type SectorEntry = { focusId?: string } & (
+  { isBreak: true; feel?: Feel } | { isBreak: false; feel: Feel }
+);
 export interface DayCheckIn {
   date: string;
   sectors: Partial<Record<SectorId, SectorEntry>>;
