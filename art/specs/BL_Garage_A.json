@@ -1,0 +1,15 @@
+{
+  "name": "BL_Garage_A",
+  "family": "garage",
+  "tier": "T2",
+  "scene": "garage",
+  "size_m": [8, 5, 10],
+  "pivot": "bottom-center",
+  "tolerance": 0.05,
+  "tri_max": 2000,
+  "max_palette_cells": 4,
+  "named_nodes": [
+    {"name": "BL_Garage_A_Sign", "pivot": [0, -4.9, 4.48]}
+  ],
+  "references": []
+}
