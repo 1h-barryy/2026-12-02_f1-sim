@@ -150,3 +150,9 @@ Chrome smoke tests covered all three race outcomes, editing a missed day, reload
 - Breaks recover wear and count as logged. The answer, track flash and rhythm grid identify pit stops. Mixed rhythm cells average ordinary feels and also identify breaks.
 - Compare cumulative time to the best ghost through the same day (tied or ahead). Check the current and prior two calendar days for untouched focus items, starting Wednesday. Pick one line in tires, planned stop, pace, focus order.
 - Self-review: tested an empty drag, preserved feel, save and undo, wear, summary, rhythm and all rule priorities. pnpm check passed (49 tests, 9 existing todos). Chrome screenshot: agents/screenshots/M3-C1-break.jpg.
+
+### M3-C2 - done - b/M3-C2-tiremarks
+
+- Each visible week draws two soft rubber tracks on one ribbon, with periodic noise along each wheel path. A fixed weekly offset separates the pairs. The shader uses single-pass transparency.
+- Fade starts at the same opacity for every week. Lower quality increases the fade rate; the mesh disappears at eight weeks.
+- Self-review: checked age-only placement, seam, draw count and cutoff. pnpm check passed (51 tests, 9 existing todos). Chrome screenshot: agents/screenshots/M3-C2-season.jpg from ?demo=season.
