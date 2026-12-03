@@ -131,6 +131,10 @@ def compose(spec,folder, stage_failures=()):
         panel(2,1,"No reference selected",None)
     for i,ref in enumerate(refs,1):
         panel(2,i,Path(ref).stem,ROOT/"references"/ref)
+    if (folder/"car-top.png").exists() and len(refs) == 1:
+        for col, (name, title) in enumerate((("car-top","Plan view"),
+                ("side64","Side / 64 px"),("top64","Top / 64 px")),2):
+            panel(2,col,title,folder/(name+".png"),white=True)
     passed = not failed
     if failed:
         banner_font = font(20)
@@ -160,6 +164,9 @@ def compose(spec,folder, stage_failures=()):
         metrics.append("Warning: "+", ".join(warnings))
     label(16,sheet.height-29,"    |    ".join(metrics))
     sheet.save(folder/"contact.png")
+    if (folder/"flap-open.png").exists():
+        from car_review import compose as compose_car
+        compose_car(folder)
     return passed
 
 
