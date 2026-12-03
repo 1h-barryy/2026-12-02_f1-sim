@@ -198,23 +198,21 @@ DRS_HINGE = (0,2.457,.835)
 
 
 def rear_endplate(part, side):
-    # The relieved leading edge exposes the slot from the side. The broad
-    # aft blade carries the hinge socket through the full flap travel.
-    profile = [(2.00,.751),(2.022,.787),(2.084,.806),(2.144,.805),
-               (2.211,.818),(2.261,.835),(2.258,.852),(2.235,.861),
-               (2.190,.871),(2.162,.887),(2.148,.928),(2.17,.967),
-               (2.21,.987),(2.41,.995),(2.477,.979),(2.50,.945),
-               (2.49,.862),(2.439,.745),(2.295,.609),(2.195,.57),
-               (2.133,.579),(2.077,.632)]
-    rings = []
-    for x, inset in [(.599,.007),(.604,0),(.632,0),(.638,.006)]:
-        ring = []
-        for i, (y,z) in enumerate(profile):
-            a = Vector(profile[i-1]); b = Vector((y,z)); c = Vector(profile[(i+1)%len(profile)])
-            # Clockwise outline; inset along the right-hand normal.
-            t = ((b-a).normalized()+(c-b).normalized()).normalized()
-            ring.append((side*x,y+t.y*inset,z-t.x*inset))
-        rings.append(ring)
+    # One continuous blade per side. The foot is buried in the diffuser
+    # edge; the upper face covers the full chord through the flap's sweep.
+    # Height, lateral center, half-thickness, front and rear edges (meters).
+    stations = [
+        (.167,.430,.026,2.043,2.209),
+        (.224,.464,.034,2.014,2.241),(.302,.484,.029,2.022,2.267),
+        (.444,.530,.025,2.040,2.329),(.557,.587,.026,2.036,2.401),
+        (.645,.616,.026,2.015,2.452),(.692,.621,.026,2.000,2.473),
+        (.805,.621,.026,2.001,2.494),(.914,.621,.026,2.035,2.500),
+        (.967,.621,.025,2.084,2.494),(.985,.621,.022,2.118,2.477),
+        (.992,.621,.015,2.149,2.450)]
+    section = [(.76,0),(1,.027),(1,.973),(.76,1),
+               (-.76,1),(-1,.973),(-1,.027),(-.76,0)]
+    rings = [[(side*(center+u*thick),front+v*(rear-front),z) for u,v in section]
+             for z,center,thick,front,rear in stations]
     part.loft(rings,WING)
 
 

@@ -35,9 +35,27 @@ def mesh_shells(obj):
 
 def check_assembly(fixed, flap):
     moving, = mesh_shells(flap)
-    plates = [tree for _,tree,points in fixed
-              if all(p.y >= 1.99 and .59 <= abs(p.x) <= .65 for p in points)]
-    assert len(plates)==2 and all(moving[1].overlap(plate) for plate in plates), "DRS end sockets"
+    from mathutils import Vector
+
+    # Identify each continuous, full-height blade independently of node names.
+    plates = [piece for piece in fixed if all(p.y >= 1.99 for p in piece[2])
+              and min(p.z for p in piece[2]) < .20 and max(p.z for p in piece[2]) > .98]
+    assert len(plates) == 2, "Expected two full-height endplates"
+    floor, = [piece for piece in fixed if max(p.z for p in piece[2]) < .24
+              and max(p.y for p in piece[2]) > 2.2 and min(p.y for p in piece[2]) < 0]
+    plane, = [piece for piece in fixed if min(p.y for p in piece[2]) > 2
+              and min(p.x for p in piece[2]) < -.60 and max(p.x for p in piece[2]) > .60]
+    for _,plate,points in plates:
+        side = 1 if points[0].x > 0 else -1
+        assert plate.overlap(floor[1]), "Endplate must enter the diffuser edge"
+        for _,tree,vertices in (plane,moving):
+            assert plate.overlap(tree), "Wing element must enter both endplates"
+            # Both plate skins must enclose the entire tip profile, including
+            # its leading and trailing edges, in the reimported pose.
+            for tip in (v for v in vertices if v.x*side > .60):
+                for direction in (-1,1):
+                    hit,_,_,_ = plate.ray_cast(tip,Vector((direction,0,0)))
+                    assert hit is not None, f"Exposed wing tip at {tip}"
     # Every shell, including the optional decals, must physically touch a
     # shell already connected to the assembly. Merely sharing a node is insufficient.
     attached = [moving]
@@ -109,7 +127,6 @@ def photograph(asset, name, aim, shot, box):
         aim((0,-.16,.69),(.83,-1,.75),1.72)
         shot("halo-detail",900)
         # Keep the camera fixed; frame the hinge and central actuator together.
-        aim((0,2.05,.73),(1,-.32,.14),2.05)
         tip = min(flap.data.vertices,key=lambda v:v.co.y).co.copy()
         closed = flap.matrix_world @ tip
         frame = bpy.data.objects[name+"_Chassis"]
@@ -129,7 +146,13 @@ def photograph(asset, name, aim, shot, box):
                 start = Vector((v.co.x,point.y,1.05))
                 roof, _, _, _ = shell.ray_cast(start,Vector((0,0,-1)))
                 assert roof is not None and roof.z >= point.z, (state,point)
+            aim((0,2.05,.73),(1,-.32,.14),2.05)
             shot("flap-"+state,900)
+            aim((0,2.13,.54),(.69,1,.30),1.98)
+            shot("rear-quarter-"+state,900)
+            if state == "closed":
+                aim((0,2.13,.49),(0,1,.045),2.21)
+                shot("rear-mounts",900)
         opened = flap.matrix_world @ tip
         assert opened.z > closed.z+.10 and opened.y > closed.y
         for side in ("L","R"):
@@ -189,7 +212,7 @@ def compare(folder,font):
     from PIL import Image, ImageDraw
 
     paper,ink = "#f6f4ef","#1c2732"
-    page = Image.new("RGB",(1400,1356),paper)
+    page = Image.new("RGB",(1400,1776),paper)
     draw = ImageDraw.Draw(page)
     draw.text((30,18),"Hero car A   /   Shape review",font=font(34),fill=ink)
     draw.text((30,75),"A sheet",font=font(22),fill=ink)
@@ -236,4 +259,14 @@ def compare(folder,font):
             tile = tile.crop((0,top,tile.width,top+round(232*tile.width/436)))
             page.paste(tile.resize((436,232),Image.Resampling.LANCZOS),(x,1064))
         draw.text((x,1303),title,font=font(20),fill=ink)
+    draw.line((30,1350,1370,1350),fill="#bcc2c1")
+    draw.text((30,1363),"Rear wing to diffuser",font=font(26),fill=ink)
+    for i,(name,title) in enumerate([("rear-quarter-closed","Rear three-quarter   /   closed"),
+                                     ("rear-quarter-open","Rear three-quarter   /   open"),
+                                     ("rear-mounts","Rear   /   endplates and center pillar")]):
+        x = 30+i*450
+        with Image.open(folder/(name+".png")) as tile:
+            panel = tile.crop((0,150,tile.width,790))
+            page.paste(panel.resize((436,310),Image.Resampling.LANCZOS),(x,1411))
+        draw.text((x,1730),title,font=font(20),fill=ink)
     page.save(folder/"compare.jpg",quality=91,optimize=True)
